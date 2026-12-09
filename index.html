@@ -1,0 +1,2759 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Esmalteria Karla Curvelo · Área do Admin</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Skip artifact shell — fixed styles served beside every artifact.
+   Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
+   override --accent for their own identity. */
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-text: color-mix(in srgb, var(--accent) 72%, #000);
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --text: #14171f;
+  --text-muted: #5b6472;
+  --border: rgba(20, 23, 31, 0.10);
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(20, 23, 31, 0.08);
+  --space: 16px;
+  --success: #0a7a35;
+  --danger: #c0262d;
+  --warning: #8a5300;
+}
+/* Theme resolution. Without data-theme the viewer's system preference decides,
+   as it always did. With it, the artifact's own choice wins in BOTH directions:
+   a page that hardcodes one palette must not be handed the opposite set of
+   tokens by the machine it happens to be opened on. The dark values appear
+   twice because a media query cannot be folded into a selector list.
+   The attribute sits inside :where() so these blocks keep the specificity of a
+   bare :root — the page's own <style> is linked after this file and must go on
+   overriding any token it wants, exactly as it could before. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+    --bg: #101318;
+    --surface: #181c23;
+    --text: #eef1f6;
+    --text-muted: #9aa4b2;
+    --border: rgba(238, 241, 246, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --success: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+  }
+}
+:root:where([data-theme="dark"]) {
+  color-scheme: dark;
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+  --bg: #101318;
+  --surface: #181c23;
+  --text: #eef1f6;
+  --text-muted: #9aa4b2;
+  --border: rgba(238, 241, 246, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+:root:where([data-theme="light"]) { color-scheme: light; }
+/* Pages generated before the shell had its own components still link the
+   basecoat CDN, which reads its own tokens and switches theme only on a
+   .dark class. Bridged to the shell's, whatever of it those pages use takes
+   the page's accent and follows the declared theme. Its --accent token is a
+   hover tint, renamed in its theme as --color-accent; the shell's --accent is
+   the brand colour, so the tint is derived from it here. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --secondary-foreground: var(--text);
+  --muted: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --muted-foreground: var(--text-muted);
+  --color-accent: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --color-accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--accent);
+}
+* { box-sizing: border-box; }
+/* The reset the pages were written against: they all linked basecoat, which
+   ships Tailwind's. Its components now live here, so the reset does too. */
+*, ::before, ::after, ::backdrop { margin: 0; padding: 0; border: 0 solid; }
+/* Preflight's rule too: without it a component class that sets display
+   (.alert, .card, .btn…) beats the hidden attribute and shows the element. */
+[hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+.hidden { display: none !important; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+a { color: inherit; text-decoration: inherit; }
+b, strong { font-weight: bolder; }
+ol, ul, menu { list-style: none; }
+svg, video, canvas, iframe { display: block; vertical-align: middle; }
+button, input, select, textarea { color: inherit; background-color: transparent; border-radius: 0; }
+table { border-collapse: collapse; }
+hr { height: 0; color: inherit; border-top-width: 1px; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+
+.shell-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.shell-section { padding: calc(var(--space) * 2) 0; }
+.shell-grid { display: grid; gap: var(--space); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.shell-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: var(--space); }
+.shell-footer { padding: 24px 0 40px; color: var(--text-muted); font-size: 13px; }
+
+.shell-hero { padding: calc(var(--space) * 3) 0 calc(var(--space) * 2); }
+.shell-hero h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.shell-hero p { color: var(--text-muted); max-width: 60ch; margin: 0; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space);
+}
+
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi .kpi-value { font-size: clamp(22px, 2.3vw, 28px); font-weight: 650; line-height: 1.1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kpi .kpi-label { font-size: 13px; color: var(--text-muted); }
+.kpi .kpi-delta { font-size: 12.5px; font-weight: 600; }
+.kpi .kpi-delta.up { color: var(--success); }
+.kpi .kpi-delta.down { color: var(--danger); }
+
+table.shell-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.shell-table th {
+  text-align: left; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 600;
+}
+table.shell-table th, table.shell-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); }
+table.shell-table td.num, table.shell-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+.chart-box { width: 100%; min-height: 220px; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.chart-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.muted { color: var(--text-muted); }
+.accent { color: var(--accent-text); }
+.shell-badge, .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text);
+}
+/* A pill keeps its content width inside flex and grid columns, which would
+   otherwise stretch it across the card; a centred parent still centres it. */
+.shell-badge, .eyebrow, .badge { width: fit-content; max-width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell-fade { animation: shell-fade 400ms ease both; }
+  @keyframes shell-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Layout and type utilities: what the pages kept spelling in style="".
+   Spacing and type sizes follow Tailwind's scale; there is no Tailwind. */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: var(--space); }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 0; min-width: 0; }
+.cols-2, .cols-3, .cols-4, .cols-5 { display: grid; gap: var(--space); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) {
+  .cols-2, .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) { .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
+.m-0 { margin: 0; }
+.mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+.mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+.p-2 { padding: 8px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; } .p-6 { padding: 24px; }
+.text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; }
+.text-lg { font-size: 18px; } .text-xl { font-size: 20px; line-height: 1.35; }
+.text-2xl { font-size: 24px; line-height: 1.25; } .text-3xl { font-size: 30px; line-height: 1.2; }
+.font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+.text-right { text-align: right; } .text-center { text-align: center; }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.w-full { width: 100%; }
+.text-success { color: var(--success); } .text-danger { color: var(--danger); } .text-warning { color: var(--warning); }
+
+/* Components, with basecoat 1.0 markup (variants and sizes are data
+   attributes) and the shell tokens, so a page needs neither component CSS
+   nor a CSS framework. An older page that also links basecoat gets these
+   rules after it, over the same properties. */
+button, input, select, textarea { font: inherit; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: calc(var(--radius) - 2px);
+  background: var(--accent); color: var(--accent-contrast);
+  font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn:hover { background: color-mix(in srgb, var(--accent) 86%, #000); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.btn[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.btn[data-variant="secondary"]:hover { background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
+.btn[data-variant="outline"] { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn[data-variant="ghost"] { background: transparent; color: var(--text); }
+.btn[data-variant="outline"]:hover, .btn[data-variant="ghost"]:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.btn[data-variant="destructive"] { background: var(--danger); color: var(--bg); }
+.btn[data-variant="destructive"]:hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); }
+.btn[data-variant="link"] { height: auto; padding: 0; background: none; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.btn[data-size="sm"] { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn[data-size="lg"] { height: 42px; padding: 0 20px; font-size: 15px; }
+.btn[data-size="icon"] { width: 36px; padding: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-contrast);
+  font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.badge[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.badge[data-variant="outline"] { background: transparent; color: var(--text); border-color: var(--border); }
+.badge[data-variant="destructive"] { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+
+.alert {
+  display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+.alert h2, .alert h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.alert p, .alert section { margin: 0; color: var(--text-muted); }
+.alert[data-variant="destructive"] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); color: var(--danger); }
+
+.card {
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.card > header, .card > section, .card > footer { padding: 0 20px; }
+.card > header { display: grid; gap: 4px; }
+.card > header h2, .card > header h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.card > header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+.card > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.input {
+  width: 100%; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+textarea.input { min-height: 84px; resize: vertical; }
+.input::placeholder { color: var(--text-muted); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field [role="alert"] { color: var(--danger); font-size: 13px; }
+
+dialog.dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.dialog > div { display: grid; gap: 16px; padding: 24px; }
+dialog.dialog header { display: grid; gap: 4px; }
+dialog.dialog header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+dialog.dialog header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+dialog.dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.tabs { display: grid; gap: 12px; }
+.tabs > [role="tablist"] {
+  display: inline-flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; overflow-x: auto;
+  border-radius: var(--radius); background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.tabs [role="tab"] {
+  padding: 6px 12px; border: 0; border-radius: calc(var(--radius) - 4px); background: transparent;
+  color: var(--text-muted); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.tabs [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tabs [role="tabpanel"][hidden] { display: none; }
+
+.accordion > details { border-bottom: 1px solid var(--border); }
+.accordion > details > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 0; font-weight: 500; list-style: none; cursor: pointer;
+}
+.accordion > details > summary::-webkit-details-marker { display: none; }
+.accordion > details > summary::after { content: "+"; color: var(--text-muted); font-size: 18px; line-height: 1; }
+.accordion > details[open] > summary::after { content: "\2212"; }
+.accordion > details > :not(summary) { margin: 0 0 14px; color: var(--text-muted); }
+
+.toaster {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column-reverse; gap: 8px;
+  width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+.toaster .toast { pointer-events: auto; transition: opacity 200ms ease, transform 200ms ease; }
+.toaster .toast[aria-hidden="true"] { opacity: 0; transform: translateY(8px); }
+.toaster .toast-content {
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font-size: 13px;
+}
+.toaster .toast-content h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.toaster .toast-content p { margin: 0; color: var(--text-muted); }
+
+/* skipUI building blocks. */
+.skip-table-search { max-width: 320px; margin-bottom: 12px; }
+.skip-table-wrap { overflow-x: auto; }
+table.shell-table th[data-sort] { cursor: pointer; user-select: none; }
+table.shell-table th[aria-sort="ascending"]::after { content: " \25B2"; font-size: 9px; }
+table.shell-table th[aria-sort="descending"]::after { content: " \25BC"; font-size: 9px; }
+table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: center; padding: 24px 0; }
+.skip-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+.toaster .toast[data-type="success"] .toast-content { border-left: 3px solid var(--success); }
+.toaster .toast[data-type="error"] .toast-content { border-left: 3px solid var(--danger); }
+
+</style>
+<script>
+/* Skip artifact shell — fixed helpers served beside every artifact. */
+(function () {
+  "use strict";
+
+  var fmt = {
+    num: function (v, opts) { return new Intl.NumberFormat("pt-BR", opts || {}).format(v); },
+    brl: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v); },
+    pct: function (v) { return new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 }).format(v); },
+    compact: function (v) { return new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(v); },
+    brlCompact: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(v); }
+  };
+
+  // axisLabels formats the five y-axis ticks in the unit the chart declared
+  // (percent, BRL or plain numbers), compact so long values never clip, with
+  // the fewest decimals that still print every tick exactly (1,5 mi, not 2 mi).
+  function axisLabels(format, ticks) {
+    function at(digits) {
+      var opts = { notation: "compact", maximumFractionDigits: digits };
+      if (format === "pct") opts = { style: "percent", maximumFractionDigits: digits };
+      else if (format === "brl") opts = { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: digits };
+      var nf = new Intl.NumberFormat("pt-BR", opts);
+      return ticks.map(function (t) { return nf.format(t); });
+    }
+    for (var digits = 0; digits < 2; digits++) {
+      if (at(digits).join("|") === at(digits + 1).join("|")) return at(digits);
+    }
+    return at(2);
+  }
+
+  // yAxisPad formats the ticks and measures the left padding they need from
+  // the longest one; drawYAxis then draws the grid and the labels.
+  function yAxisPad(format, max) {
+    var labels = axisLabels(format, [0, max / 4, max / 2, (max * 3) / 4, max]);
+    var longest = labels.reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+    return { labels: labels, padL: Math.max(40, Math.round(longest * 6.2) + 14) };
+  }
+  function drawYAxis(svg, axis, W, padR, padT, plotH) {
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + plotH - (plotH * g) / 4;
+      svg.appendChild(svgEl("line", { x1: axis.padL, y1: gy, x2: W - padR, y2: gy, stroke: "currentColor", "stroke-opacity": 0.08 }));
+      var lbl = svgEl("text", { x: axis.padL - 8, y: gy + 4, "text-anchor": "end", "font-size": 10, fill: mutedColor() });
+      lbl.textContent = axis.labels[g];
+      svg.appendChild(lbl);
+    }
+  }
+
+  // xLabelStep: show every k-th category label so labels never overlap, and
+  // always the last one (counted back from the end).
+  function xLabelStep(labels, step) {
+    var longest = labels.reduce(function (m, l) { return Math.max(m, String(l).length); }, 0);
+    return Math.max(1, Math.ceil((longest * 6.4 + 8) / Math.max(step, 1)));
+  }
+  function drawXLabel(svg, text, x, y, W, edgeGuard) {
+    var anchor = "middle";
+    var half = String(text).length * 3.2;
+    if (edgeGuard && x - half < 4) anchor = "start";
+    if (edgeGuard && x + half > W - 4) anchor = "end";
+    var tx = svgEl("text", { x: x, y: y, "text-anchor": anchor, "font-size": 11, fill: mutedColor() });
+    tx.textContent = text;
+    svg.appendChild(tx);
+  }
+  // categoryLines fits a bar's category name in its slot: one line, two lines
+  // split at a space, or cut with "…". A bar without its name can't be read, so
+  // categories are never skipped; null when the slot is too narrow for that.
+  function categoryLines(text, slot) {
+    var fit = Math.floor((slot - 6) / 6.4);
+    var s = String(text);
+    if (fit < 4) return null;
+    if (s.length <= fit) return [s];
+    var cut = function (t) { return t.length <= fit ? t : t.slice(0, fit - 1).trimEnd() + "…"; };
+    var best = -1;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === " " && (best < 0 || Math.abs(s.length / 2 - i) < Math.abs(s.length / 2 - best))) best = i;
+    }
+    if (best < 0) return [cut(s)];
+    return [cut(s.slice(0, best)), cut(s.slice(best + 1))];
+  }
+  function legend(el, items) {
+    var box = document.createElement("div");
+    box.className = "chart-legend";
+    items.forEach(function (it) {
+      var row = document.createElement("span");
+      var dot = document.createElement("i");
+      dot.style.background = it.color;
+      row.appendChild(dot);
+      row.appendChild(document.createTextNode((it.label || "") + (it.value ? " " : "")));
+      if (it.value) {
+        var v = document.createElement("b");
+        v.textContent = it.value;
+        row.appendChild(v);
+      }
+      box.appendChild(row);
+    });
+    resolve(el).appendChild(box);
+  }
+  var seriesPalette = ["#1baf7a", "#eda100", "#e34948", "#4a3aa7", "#e87ba4", "#0ea5b7"];
+
+  // format accepts a function OR one of the fmt names ("num" | "brl" | "pct").
+  // A page's function may return nothing or throw: the chart prints its
+  // number instead of taking the rest of the page script down with it.
+  function coerceFormat(spec) {
+    if (typeof spec === "function") {
+      return function (v) {
+        try {
+          var out = spec(v);
+          return out == null ? "" : String(out);
+        } catch (e) {
+          return fmt.num(v);
+        }
+      };
+    }
+    if (typeof spec === "string" && fmt[spec]) return fmt[spec];
+    return function (v) { return fmt.num(v); };
+  }
+
+  function accent() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
+  }
+  function mutedColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() || "#5b6472";
+  }
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function frame(el, w, h) {
+    var svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, role: "img" });
+    el = resolve(el);
+    el.innerHTML = "";
+    el.appendChild(svg);
+    return svg;
+  }
+
+  // maxOf guards the axis scale: empty values would give -Infinity (truthy,
+  // so "|| 1" can't catch it) and a non-positive max would flip the chart.
+  // finite reads a chart value as a number, 0 when it is not one (NaN,
+  // Infinity, a stray string), so one bad value cannot blank the axis.
+  function finite(v) {
+    var n = +v;
+    return isFinite(n) ? n : 0;
+  }
+
+  function maxOf(values) {
+    var m = values.length ? Math.max.apply(null, values.map(finite)) : 0;
+    return m > 0 ? m : 1;
+  }
+
+  // labelsFor pads or trims the category names to the n points drawn: pages
+  // pass labels and values of different lengths, and one throw here loses
+  // every section the page renders after the chart.
+  function labelsFor(cfg, n) {
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(cfg.labels && cfg.labels[i] != null ? String(cfg.labels[i]) : "");
+    return out;
+  }
+
+  // niceMax rounds the scale up so the four grid steps land on round values
+  // (1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 × 10^k) and the tick labels read exactly.
+  function niceMax(max) {
+    var raw = max / 4;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var res = raw / mag;
+    var steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    var nice = steps.filter(function (s) { return s >= res - 1e-9; })[0];
+    return nice * mag * 4;
+  }
+
+  // bar(el, {labels:[], values:[], color?, format?}) — vertical bar chart.
+  function bar(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 12;
+    var max = niceMax(maxOf(cfg.values));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = cfg.values.length;
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR;
+    var step = plotW / n, bw = Math.min(step * 0.62, 64);
+    var names = labels.map(function (l) { return categoryLines(l, step); });
+    var named = names.every(Boolean);
+    if (named && names.some(function (l) { return l.length > 1; })) padB = 42;
+    var plotH = H - padT - padB;
+    var color = cfg.color || accent();
+    var f = coerceFormat(cfg.format);
+    var every = xLabelStep(labels, step);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    cfg.values.forEach(function (v, i) {
+      var bh = Math.max(0, (finite(v) / max) * plotH);
+      var x = axis.padL + i * step + (step - bw) / 2;
+      var y = padT + plotH - bh;
+      var r = svgEl("rect", { x: x, y: y, width: bw, height: bh, rx: 4, fill: (cfg.colors && cfg.colors[i]) || color });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + f(v);
+      r.appendChild(t);
+      svg.appendChild(r);
+      if (named) {
+        names[i].forEach(function (text, li) {
+          drawXLabel(svg, text, x + bw / 2, padT + plotH + 18 + li * 13, W, false);
+        });
+      } else if ((n - 1 - i) % every === 0) {
+        drawXLabel(svg, labels[i], x + bw / 2, H - 10, W, false);
+      }
+    });
+  }
+
+  // line(el, {labels:[], values:[] | series:[{label, values, color?}], color?, format?})
+  // — one line, or several series on one scale with a legend under the chart.
+  function line(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 16;
+    var series = cfg.series && cfg.series.length
+      ? cfg.series
+      : [{ label: "", values: cfg.values || [], color: cfg.color }];
+    var all = [];
+    series.forEach(function (s) { all = all.concat(s.values || []); });
+    var max = niceMax(maxOf(all));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = series.reduce(function (m, s) { return Math.max(m, (s.values || []).length); }, 0);
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR, plotH = H - padT - padB;
+    var f = coerceFormat(cfg.format);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    var xs = labels.map(function (_, i) { return axis.padL + (n === 1 ? plotW / 2 : (plotW * i) / (n - 1)); });
+    var every = xLabelStep(labels, n > 1 ? plotW / (n - 1) : plotW);
+    labels.forEach(function (label, i) {
+      if ((n - 1 - i) % every === 0) drawXLabel(svg, label, xs[i], H - 10, W, true);
+    });
+    var colors = series.map(function (s, si) {
+      return s.color || (si === 0 ? (cfg.color || accent()) : seriesPalette[(si - 1) % seriesPalette.length]);
+    });
+    series.forEach(function (s, si) {
+      var color = colors[si];
+      var pts = (s.values || []).map(function (v, i) { return [xs[i], padT + plotH - (finite(v) / max) * plotH]; });
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+      svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+      pts.forEach(function (p, i) {
+        var c = svgEl("circle", { cx: p[0], cy: p[1], r: 3.5, fill: color });
+        var t = svgEl("title", {});
+        t.textContent = (s.label ? s.label + " · " : "") + labels[i] + ": " + f(s.values[i]);
+        c.appendChild(t);
+        svg.appendChild(c);
+      });
+    });
+    if (series.length > 1) {
+      legend(el, series.map(function (s, si) { return { label: s.label, color: colors[si] }; }));
+    }
+  }
+
+  // donut(el, {labels:[], values:[], colors?, format?, center?, centerLabel?, legend?})
+  // — donut with a short total in the centre (compact, in the declared unit)
+  // and, with legend: true, the labels and shares listed under it.
+  function donut(el, cfg) {
+    var W = 320, H = 280, cx = W / 2, cy = H / 2, R = 92, r = 58;
+    var svg = frame(el, W, H);
+    // At 100% of a wide container the donut outgrows the height pages give
+    // the box and spills over the next section: keep it at its own size.
+    svg.style.maxWidth = W + "px";
+    svg.style.margin = "0 auto";
+    var values = cfg.values.map(finite);
+    var labels = labelsFor(cfg, values.length);
+    var sum = values.reduce(function (a, b) { return a + b; }, 0);
+    var total = sum || 1;
+    var palette = cfg.colors || [accent()].concat(seriesPalette);
+    // The hover keeps the full value; the centre has room for a short one.
+    var full = coerceFormat(cfg.format);
+    var short = typeof cfg.format === "function" ? full : cfg.format === "brl" ? fmt.brlCompact : fmt.compact;
+    var a0 = -Math.PI / 2;
+    values.forEach(function (v, i) {
+      var a1 = a0 + (v / total) * Math.PI * 2;
+      var large = a1 - a0 > Math.PI ? 1 : 0;
+      var p = ["M", cx + R * Math.cos(a0), cy + R * Math.sin(a0),
+        "A", R, R, 0, large, 1, cx + R * Math.cos(a1), cy + R * Math.sin(a1),
+        "L", cx + r * Math.cos(a1), cy + r * Math.sin(a1),
+        "A", r, r, 0, large, 0, cx + r * Math.cos(a0), cy + r * Math.sin(a0), "Z"].join(" ");
+      var path = svgEl("path", { d: p, fill: palette[i % palette.length] });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + full(v) + " (" + fmt.pct(v / total) + ")";
+      path.appendChild(t);
+      svg.appendChild(path);
+      a0 = a1;
+    });
+    // A share chart has no total worth printing: without its own centre text
+    // the caption alone takes the middle.
+    var text = cfg.center != null ? String(cfg.center) : (cfg.format === "pct" ? "" : short(sum));
+    if (text) {
+      var size = text.length > 9 ? 14 : text.length > 7 ? 17 : 20;
+      var center = svgEl("text", { x: cx, y: cfg.centerLabel ? cy + 1 : cy + 6, "text-anchor": "middle", "font-size": size, "font-weight": 650, fill: "currentColor" });
+      center.textContent = text;
+      svg.appendChild(center);
+    }
+    if (cfg.centerLabel) {
+      var cap = svgEl("text", { x: cx, y: text ? cy + 19 : cy + 5, "text-anchor": "middle", "font-size": 11, fill: mutedColor() });
+      cap.textContent = cfg.centerLabel;
+      svg.appendChild(cap);
+    }
+    if (cfg.legend) {
+      legend(el, labels.map(function (label, i) {
+        return { label: label, color: palette[i % palette.length], value: fmt.pct(values[i] / total) };
+      }));
+    }
+  }
+
+  // ---- Page building blocks: what dashboards and small systems kept
+  // re-implementing — a searchable sortable table, a KPI row, tabs, toasts,
+  // dialogs, saved state and mock data. Every call is opt-in, so a page that
+  // brings its own versions keeps them.
+
+  function resolve(target) {
+    return typeof target === "string" ? document.querySelector(target) : target;
+  }
+
+  function node(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function isNumberColumn(col) {
+    return col.align === "right" || col.format === "num" || col.format === "brl" || col.format === "pct";
+  }
+
+  function cellText(col, row) {
+    var value = row[col.key];
+    if (value == null) return "";
+    return col.format ? coerceFormat(col.format)(value) : String(value);
+  }
+
+  function compareValues(a, b) {
+    if (typeof a === "number" && typeof b === "number") return a - b;
+    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "pt-BR", { numeric: true });
+  }
+
+  // table(el, {columns, rows, search?, pageSize?, empty?, onRowClick?}) — a
+  // table.shell-table with sortable headers, an optional search box and
+  // pager. A column is {key, label, format?, align?, sortable? (true),
+  // render?(value, row) returning a Node (data set as text); a returned string
+  // is written with innerHTML, so only for fixed markup with no data}. Plain
+  // values are always set as text.
+  // Returns {setRows, rows}.
+  function table(target, cfg) {
+    var root = resolve(target);
+    var cols = cfg.columns || [];
+    var pageSize = cfg.pageSize || 0;
+    var state = { rows: (cfg.rows || []).slice(), query: "", key: null, dir: 1, page: 0 };
+    root.innerHTML = "";
+    if (cfg.search) {
+      var search = node("input", "input skip-table-search");
+      search.type = "search";
+      search.placeholder = typeof cfg.search === "string" ? cfg.search : "Buscar…";
+      search.setAttribute("aria-label", search.placeholder);
+      search.addEventListener("input", function () {
+        state.query = search.value.trim().toLowerCase();
+        state.page = 0;
+        draw();
+      });
+      root.appendChild(search);
+    }
+    var tableEl = node("table", "shell-table");
+    var headRow = node("tr");
+    var heads = cols.map(function (col) {
+      var th = node("th", isNumberColumn(col) ? "num" : "", col.label == null ? col.key : col.label);
+      th.scope = "col";
+      if (col.sortable !== false) {
+        var toggle = function () {
+          state.dir = state.key === col.key ? -state.dir : 1;
+          state.key = col.key;
+          draw();
+        };
+        th.setAttribute("data-sort", col.key);
+        th.tabIndex = 0;
+        th.addEventListener("click", toggle);
+        th.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+        });
+      }
+      headRow.appendChild(th);
+      return th;
+    });
+    var thead = node("thead");
+    var tbody = node("tbody");
+    var wrap = node("div", "skip-table-wrap");
+    var pager = node("div", "skip-pager");
+    thead.appendChild(headRow);
+    tableEl.appendChild(thead);
+    tableEl.appendChild(tbody);
+    wrap.appendChild(tableEl);
+    root.appendChild(wrap);
+    if (pageSize) root.appendChild(pager);
+
+    function visibleRows() {
+      var rows = state.rows;
+      if (state.query) {
+        rows = rows.filter(function (row) {
+          return cols.some(function (col) { return cellText(col, row).toLowerCase().indexOf(state.query) >= 0; });
+        });
+      }
+      if (state.key) {
+        var key = state.key, dir = state.dir;
+        rows = rows.slice().sort(function (a, b) { return dir * compareValues(a[key], b[key]); });
+      }
+      return rows;
+    }
+
+    function drawRow(row) {
+      var tr = node("tr");
+      cols.forEach(function (col) {
+        var td = node("td", isNumberColumn(col) ? "num" : "");
+        if (!col.render) {
+          td.textContent = cellText(col, row);
+        } else {
+          var content = col.render(row[col.key], row);
+          if (content instanceof Node) td.appendChild(content);
+          else td.innerHTML = content == null ? "" : String(content);
+        }
+        tr.appendChild(td);
+      });
+      // The row stays a row (no role) and takes focus, so a keyboard reaches
+      // the same action; keys pressed on a control inside a cell are its own.
+      if (cfg.onRowClick) {
+        tr.style.cursor = "pointer";
+        tr.tabIndex = 0;
+        tr.addEventListener("click", function () { cfg.onRowClick(row); });
+        tr.addEventListener("keydown", function (e) {
+          if (e.target !== tr || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          cfg.onRowClick(row);
+        });
+      }
+      return tr;
+    }
+
+    function pagerButton(label, disabled, step) {
+      var button = node("button", "btn", label);
+      button.type = "button";
+      button.setAttribute("data-variant", "outline");
+      button.setAttribute("data-size", "sm");
+      button.disabled = disabled;
+      button.addEventListener("click", function () { state.page += step; draw(); });
+      return button;
+    }
+
+    function draw() {
+      var rows = visibleRows();
+      heads.forEach(function (th, i) {
+        if (cols[i].key === state.key) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+        else th.removeAttribute("aria-sort");
+      });
+      var pages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+      state.page = Math.min(state.page, pages - 1);
+      var shown = pageSize ? rows.slice(state.page * pageSize, (state.page + 1) * pageSize) : rows;
+      tbody.innerHTML = "";
+      if (!shown.length) {
+        var empty = node("td", "skip-table-empty", cfg.empty || "Nenhum registro encontrado.");
+        empty.colSpan = cols.length;
+        tbody.appendChild(node("tr")).appendChild(empty);
+      }
+      shown.forEach(function (row) { tbody.appendChild(drawRow(row)); });
+      if (!pageSize) return;
+      pager.innerHTML = "";
+      var from = rows.length ? state.page * pageSize + 1 : 0;
+      pager.appendChild(node("span", "", from + "–" + Math.min(rows.length, (state.page + 1) * pageSize) + " de " + rows.length));
+      var nav = node("div", "row gap-2");
+      nav.appendChild(pagerButton("Anterior", state.page === 0, -1));
+      nav.appendChild(pagerButton("Próxima", state.page >= pages - 1, 1));
+      pager.appendChild(nav);
+    }
+
+    draw();
+    return {
+      setRows: function (rows) { state.rows = rows.slice(); draw(); },
+      rows: visibleRows
+    };
+  }
+
+  // kpis(el, [{label, value, format?, delta?, hint?}]) — KPI cards in a
+  // responsive grid; delta is a fraction (0.12 renders as ▲ 12%).
+  function kpis(target, items) {
+    var root = resolve(target);
+    root.innerHTML = "";
+    root.classList.add("shell-grid");
+    items.forEach(function (item) {
+      var card = node("div", "panel kpi");
+      card.appendChild(node("span", "kpi-label", item.label));
+      // Large money values go compact ("R$ 27,5 mi"): the full amount does
+      // not fit a KPI card at four per row.
+      var kpiFormat = item.format === "brl" && Math.abs(item.value) >= 1e6 ? fmt.brlCompact : (item.format ? coerceFormat(item.format) : null);
+      card.appendChild(node("span", "kpi-value", kpiFormat ? kpiFormat(item.value) : String(item.value)));
+      if (typeof item.delta === "number") {
+        var up = item.delta >= 0;
+        card.appendChild(node("span", "kpi-delta " + (up ? "up" : "down"), (up ? "▲ " : "▼ ") + fmt.pct(Math.abs(item.delta))));
+      }
+      if (item.hint) card.appendChild(node("span", "kpi-label", item.hint));
+      root.appendChild(card);
+    });
+  }
+
+  // badge(text, variant?) — a .badge node for table cells and lists;
+  // variant is "secondary" | "outline" | "destructive" (default: primary).
+  function badge(text, variant) {
+    var el = node("span", "badge", text);
+    if (variant) el.setAttribute("data-variant", variant);
+    return el;
+  }
+
+  // tabs(el) — wires one .tabs block: [role=tab] buttons inside
+  // [role=tablist], each with aria-controls naming its [role=tabpanel].
+  function tabs(target) {
+    var root = resolve(target);
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(chosen) {
+      buttons.forEach(function (b) {
+        var on = b === chosen;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+    }
+    buttons.forEach(function (b, i) {
+      b.addEventListener("click", function () { select(b); });
+      b.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        var next = buttons[(i + step + buttons.length) % buttons.length];
+        next.focus();
+        select(next);
+      });
+    });
+    select(buttons.filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0] || buttons[0]);
+  }
+
+  // toast(message, {type?: "success" | "error", title?, duration?}) — a
+  // .toast in a shared .toaster at the bottom of the page.
+  function toast(message, opts) {
+    opts = opts || {};
+    var toaster = document.querySelector(".toaster") || document.body.appendChild(node("div", "toaster"));
+    var item = node("div", "toast");
+    item.setAttribute("role", opts.type === "error" ? "alert" : "status");
+    item.setAttribute("aria-hidden", "true");
+    if (opts.type) item.setAttribute("data-type", opts.type);
+    var content = node("div", "toast-content");
+    var section = node("section");
+    if (opts.title) section.appendChild(node("h2", "", opts.title));
+    section.appendChild(node("p", "", message));
+    content.appendChild(section);
+    item.appendChild(content);
+    toaster.appendChild(item);
+    requestAnimationFrame(function () { item.setAttribute("aria-hidden", "false"); });
+    setTimeout(function () {
+      item.setAttribute("aria-hidden", "true");
+      setTimeout(function () { item.remove(); }, 400);
+    }, opts.duration || 3000);
+  }
+
+  // Dialogs are native <dialog class="dialog">: a [data-dialog-open="id"]
+  // anywhere opens one, a [data-dialog-close] inside closes it, and a click on
+  // its backdrop closes it too. Plain dialog.showModal()/close() still work.
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!(target instanceof Element)) return;
+    var opener = target.closest("[data-dialog-open]");
+    if (opener) {
+      var dialog = document.getElementById(opener.getAttribute("data-dialog-open"));
+      if (dialog && dialog.showModal && !dialog.open) dialog.showModal();
+      return;
+    }
+    var closer = target.closest("[data-dialog-close]");
+    if (closer && closer.closest("dialog")) {
+      closer.closest("dialog").close();
+      return;
+    }
+    if (target.tagName === "DIALOG" && target.classList.contains("dialog") && target.open) target.close();
+  });
+
+  // store(key, fallback) — JSON state in localStorage that never throws (a
+  // private window or a full quota falls back to memory): {get, set, update}.
+  function store(key, fallback) {
+    var memory;
+    // Set while the last write did not reach localStorage: what is stored
+    // there is older than memory until a write goes through again.
+    var unsaved = false;
+    var initial = function () { return fallback === undefined ? undefined : JSON.parse(JSON.stringify(fallback)); };
+    function get() {
+      if (!unsaved) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw != null) return JSON.parse(raw);
+        } catch (e) { /* storage unavailable: memory below */ }
+      }
+      return memory !== undefined ? memory : initial();
+    }
+    function set(value) {
+      memory = value;
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        unsaved = false;
+      } catch (e) {
+        unsaved = true;
+      }
+      return value;
+    }
+    return { get: get, set: set, update: function (fn) { return set(fn(get())); } };
+  }
+
+  // mock — seeded random data, so a page asks for 90 days of numbers in one
+  // line instead of writing them out; the same seed gives the same data.
+  var FIRST = ["Ana", "Bruno", "Carla", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João",
+    "Larissa", "Marcos", "Natália", "Otávio", "Paula", "Rafael", "Sofia", "Thiago", "Vanessa", "Lucas"];
+  var LAST = ["Silva", "Santos", "Oliveira", "Souza", "Pereira", "Costa", "Rodrigues", "Almeida", "Nascimento", "Lima",
+    "Araújo", "Fernandes", "Carvalho", "Gomes", "Martins", "Rocha", "Ribeiro", "Barbosa"];
+  var INITIALS = "ABCDEFGHIJLMNOPRSTV".split("");
+  var CITIES = ["São Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR", "Porto Alegre, RS",
+    "Salvador, BA", "Recife, PE", "Fortaleza, CE", "Brasília, DF", "Goiânia, GO", "Campinas, SP", "Florianópolis, SC",
+    "Manaus, AM", "Belém, PA", "Vitória, ES", "Natal, RN"];
+
+  function createMock(seed) {
+    var state = seed >>> 0;
+    var names = 0;
+    function random() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function int(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+    function pick(list) { return list[Math.floor(random() * list.length)]; }
+    var mock = {
+      seed: function (value) { state = value >>> 0; names = 0; return mock; },
+      random: random,
+      int: int,
+      float: function (min, max, decimals) {
+        var factor = Math.pow(10, decimals == null ? 2 : decimals);
+        return Math.round((min + random() * (max - min)) * factor) / factor;
+      },
+      pick: pick,
+      chance: function (p) { return random() < p; },
+      // There are 360 first/last pairs. A page that draws until the name is
+      // new (do { … } while (used.has(name))) froze the tab past them, so
+      // later draws widen the space: a second surname after 200 (6,480), a
+      // middle initial after 4,000.
+      name: function () {
+        names++;
+        var middle = names > 4000 ? pick(INITIALS) + ". " : "";
+        return pick(FIRST) + " " + middle + (names > 200 ? pick(LAST) + " " : "") + pick(LAST);
+      },
+      city: function () { return pick(CITIES); },
+      // series(n, {start, trend, noise, min, decimals}) — a walk: each value
+      // moves by trend (fraction per step) plus up to ±noise of itself.
+      series: function (n, opts) {
+        opts = opts || {};
+        var value = opts.start == null ? 100 : opts.start;
+        var factor = Math.pow(10, opts.decimals || 0);
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          out.push(Math.max(opts.min == null ? 0 : opts.min, Math.round(value * factor) / factor));
+          value = value * (1 + (opts.trend || 0)) * (1 + (random() * 2 - 1) * (opts.noise == null ? 0.08 : opts.noise));
+        }
+        return out;
+      },
+      // dates(n, {end?, step?: "day" | "week" | "month"}) — ISO dates
+      // (YYYY-MM-DD), oldest first, ending at end (default: today).
+      dates: function (n, opts) {
+        opts = opts || {};
+        var end = opts.end ? new Date(opts.end) : new Date();
+        var out = [];
+        for (var i = n - 1; i >= 0; i--) {
+          var d = new Date(end.getTime());
+          if (opts.step === "month") d.setMonth(d.getMonth() - i);
+          else d.setDate(d.getDate() - i * (opts.step === "week" ? 7 : 1));
+          out.push(d.toISOString().slice(0, 10));
+        }
+        return out;
+      },
+      // rows(n, spec) — n objects; each spec value is a function(i), a list
+      // to pick from, or a constant.
+      rows: function (n, spec) {
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          var row = {};
+          for (var key in spec) {
+            var value = spec[key];
+            row[key] = typeof value === "function" ? value(i) : Array.isArray(value) ? pick(value) : value;
+          }
+          out.push(row);
+        }
+        return out;
+      }
+    };
+    return mock;
+  }
+
+  window.skipShell = { fmt: fmt };
+  window.skipChart = { bar: bar, line: line, donut: donut };
+  window.skipUI = { table: table, kpis: kpis, badge: badge, tabs: tabs, toast: toast };
+  window.skipStore = store;
+  window.skipMock = createMock(20261022);
+})();
+
+</script>
+<style>
+:root {
+  --accent: #b5654a;
+  --accent-text: #8f4a33;
+  --accent-contrast: #ffffff;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+body { background: var(--bg); color: var(--text); min-height: 100vh; }
+.app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 20px 14px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: 10px; margin-bottom: 18px; }
+.brand-mark { width: 38px; height: 38px; border-radius: var(--radius); background: var(--accent); color: var(--accent-contrast); display: grid; place-items: center; font-weight: 700; }
+.nav-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; background: transparent; color: var(--text); border-radius: var(--radius); cursor: pointer; font-size: 0.92rem; text-align: left; transition: background .15s; }
+.nav-item:hover { background: rgba(181,101,74,.08); }
+.nav-item[aria-current="page"] { background: rgba(181,101,74,.14); color: var(--accent-text); font-weight: 600; }
+.nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+.main { min-width: 0; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--border); background: var(--surface); flex-wrap: wrap; }
+.content { padding: 24px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.eyebrow-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; background: rgba(181,101,74,.12); color: var(--accent-text); font-size: 0.75rem; font-weight: 600; letter-spacing: .03em; }
+.card-soft { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(0,0,0,.05), 0 4px 12px rgba(0,0,0,.03); padding: 18px; }
+.card-soft h3 { margin: 0; font-size: 1rem; }
+.card-soft .sub { margin: 2px 0 14px; color: var(--text-muted); font-size: .82rem; }
+.hero-card { background: linear-gradient(135deg, rgba(181,101,74,.14), rgba(181,101,74,.03)); border: 1px solid rgba(181,101,74,.25); border-radius: var(--radius); padding: 20px; }
+.hero-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--text-muted); font-weight: 600; }
+.hero-value { font-size: 2rem; font-weight: 700; color: var(--accent-text); margin: 4px 0; }
+.hero-caption { font-size: .8rem; color: var(--text-muted); }
+.grid-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.kpi-val { font-size: 1.5rem; font-weight: 700; margin: 4px 0; }
+.kpi-cap { font-size: .75rem; color: var(--text-muted); }
+.kpi-lbl { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 600; }
+.banner-error { background: #fde8e8; color: #8a1c1c; border: 1px solid #f5b5b5; padding: 10px 14px; border-radius: var(--radius); margin-bottom: 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.banner-error button { background: transparent; border: 0; color: #8a1c1c; cursor: pointer; font-weight: 700; }
+.loading { color: var(--text-muted); font-size: .9rem; padding: 24px; text-align: center; }
+.empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+.empty-state strong { color: var(--text); display: block; margin-bottom: 6px; }
+.toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.toolbar .input { max-width: 260px; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.helper { font-size: .75rem; color: var(--text-muted); margin-top: 4px; }
+.cal-grid { display: grid; grid-template-columns: 140px repeat(var(--cols, 3), minmax(150px, 1fr)); border: 1px solid var(--border); border-radius: var(--radius); overflow-x: auto; background: var(--surface); }
+.cal-head, .cal-time, .cal-cell { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); font-size: .8rem; }
+.cal-head { padding: 10px; font-weight: 600; position: sticky; top: 0; background: var(--surface); z-index: 2; display: flex; align-items: center; gap: 8px; }
+.cal-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.cal-time { padding: 6px 8px; color: var(--text-muted); text-align: right; white-space: nowrap; }
+.cal-cell { height: 42px; position: relative; cursor: pointer; transition: background .12s; }
+.cal-cell:hover { background: rgba(181,101,74,.06); }
+.cal-cell.blocked { cursor: not-allowed; background: rgba(0,0,0,.02); }
+.appt-block { position: absolute; left: 3px; right: 3px; border-radius: 6px; padding: 4px 6px; font-size: .72rem; overflow: hidden; cursor: pointer; z-index: 1; line-height: 1.25; }
+.appt-block strong { display: block; font-size: .76rem; }
+.st-agendado { background: #dbe8fb; color: #1e3a6e; border-left: 3px solid #2563eb; }
+.st-concluido { background: #d9f2e3; color: #14532d; border-left: 3px solid #16a34a; }
+.st-faltou { background: #e5e7eb; color: #374151; border-left: 3px solid #6b7280; }
+.st-cancelado { background: #fde2e2; color: #7f1d1d; border: 1px dashed #dc2626; }
+.badge-pay { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #efe7e2; color: #6b3a2a; font-size: .72rem; font-weight: 600; }
+.commission-box { background: rgba(181,101,74,.08); border: 1px dashed rgba(181,101,74,.45); border-radius: var(--radius); padding: 10px 12px; font-size: .85rem; }
+.setup-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--bg); }
+.setup-card { width: 100%; max-width: 520px; }
+.brand-block { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 6px; }
+.brand-logo-big { width: 84px; height: 84px; border-radius: 22px; background: var(--accent); color: var(--accent-contrast); display: grid; place-items: center; font-size: 2rem; font-weight: 700; background-size: cover; background-position: center; box-shadow: 0 6px 18px rgba(0,0,0,.10); }
+.brand-name-big { font-size: 1.05rem; font-weight: 700; letter-spacing: .01em; text-align: center; }
+.brand-sub { font-size: .78rem; color: var(--text-muted); text-align: center; margin-top: -6px; }
+.setup-foot { text-align: center; font-size: .72rem; color: var(--text-muted); margin-top: 14px; }
+.steps { display: grid; gap: 10px; margin: 14px 0; }
+.step { display: flex; gap: 12px; align-items: flex-start; font-size: .9rem; }
+.step-n { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-contrast); display: grid; place-items: center; font-weight: 700; font-size: .8rem; flex-shrink: 0; }
+.warn-box { background: #fff7e6; color: #7a4d00; border: 1px solid #f5d08a; padding: 10px 12px; border-radius: var(--radius); font-size: .85rem; }
+.bottom-nav { display: none; }
+.menu-btn { display: none; }
+.wa-btn { color: #15803d; }
+@media (max-width: 860px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .content { padding: 16px 14px 90px; }
+  .bottom-nav { display: flex; position: fixed; bottom: 0; left: 0; right: 0; background: var(--surface); border-top: 1px solid var(--border); z-index: 30; overflow-x: auto; padding: 6px; gap: 2px; }
+  .bottom-nav button { flex: 0 0 auto; min-width: 72px; background: transparent; border: 0; color: var(--text-muted); font-size: .68rem; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 4px; border-radius: 8px; cursor: pointer; }
+  .bottom-nav button[aria-current="page"] { color: var(--accent-text); background: rgba(181,101,74,.12); font-weight: 600; }
+  .bottom-nav svg { width: 20px; height: 20px; }
+  .toolbar .input { max-width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- Setup screen -->
+<section id="view-setup" class="setup-wrap" hidden>
+  <div class="card setup-card shell-fade">
+    <header>
+      <div class="brand-block">
+        <div class="brand-logo-big" id="brand-setup">E</div>
+        <div class="brand-name-big" id="name-setup">Esmalteria Karla Curvelo</div>
+        <div class="brand-sub">Área do Admin</div>
+      </div>
+      <span class="eyebrow-pill">Primeiro acesso</span>
+      <h1 class="text-xl font-bold mt-2 mb-0">Conectar ao seu banco</h1>
+      <p class="muted text-sm mt-1">Esta área conversa diretamente com o seu projeto Supabase. Leva menos de dois minutos.</p>
+    </header>
+    <section>
+      <div class="steps">
+        <div class="step"><span class="step-n">1</span><span>Crie um projeto no Supabase (supabase.com) e aguarde a criação do banco.</span></div>
+        <div class="step"><span class="step-n">2</span><span>Em <strong>Project Settings</strong>, copie a <strong>Project URL</strong> (em Data API) e a chave <strong>publishable</strong> (em API Keys).</span></div>
+        <div class="step"><span class="step-n">3</span><span>Cole os dois valores abaixo e clique em salvar.</span></div>
+      </div>
+      <div class="warn-box mb-3">Use apenas a chave publishable. Nunca cole a chave secret (nem a service_role) aqui.</div>
+      <form id="form-setup" class="stack gap-3">
+        <div class="field">
+          <label for="setup-url">URL do projeto</label>
+          <input class="input" id="setup-url" type="url" placeholder="https://xyzcompany.supabase.co" required>
+          <span class="helper">Ex.: https://abcdefgh.supabase.co</span>
+        </div>
+        <div class="field">
+          <label for="setup-key">Chave anon (public)</label>
+          <input class="input" id="setup-key" type="text" placeholder="eyJhbGciOi..." required>
+          <span class="helper">Começa com "sb_publishable_" ou, em projetos antigos, com "eyJ". Fica em Project Settings › API Keys.</span>
+        </div>
+        <button class="btn w-full" type="submit">Salvar e conectar</button>
+      </form>
+      <div class="setup-foot" id="foot-setup">Esmalteria Karla Curvelo · Área do Admin</div>
+    </section>
+  </div>
+</section>
+
+<!-- Login screen -->
+<section id="view-login" class="setup-wrap" hidden>
+  <div class="card setup-card shell-fade">
+    <header>
+      <div class="brand-block">
+        <div class="brand-logo-big" id="brand-login">E</div>
+        <div class="brand-name-big" id="name-login">Esmalteria Karla Curvelo</div>
+        <div class="brand-sub">Área do Admin</div>
+      </div>
+      <span class="eyebrow-pill">Acesso restrito</span>
+      <h1 class="text-xl font-bold mt-2 mb-0">Entrar</h1>
+      <p class="muted text-sm mt-1">Use o e-mail e a senha da administradora do salão.</p>
+    </header>
+    <section>
+      <div id="login-error" class="banner-error" hidden></div>
+      <form id="form-login" class="stack gap-3 mt-3">
+        <div class="field">
+          <label for="login-email">E-mail</label>
+          <input class="input" id="login-email" type="email" autocomplete="email" required placeholder="admin@esmalteria.com.br">
+        </div>
+        <div class="field">
+          <label for="login-pass">Senha</label>
+          <input class="input" id="login-pass" type="password" autocomplete="current-password" required placeholder="Sua senha">
+          <span class="helper">Esqueceu a senha? Peça para redefinir no painel do Supabase.</span>
+        </div>
+        <button class="btn w-full" type="submit" id="btn-login">Entrar</button>
+        <button class="btn" data-variant="ghost" type="button" id="btn-back-setup">Trocar conexão</button>
+      </form>
+    </section>
+  </div>
+</section>
+
+<!-- Not admin screen -->
+<section id="view-forbidden" class="setup-wrap" hidden>
+  <div class="card setup-card shell-fade">
+    <h1 class="text-xl font-bold mb-1">Acesso restrito</h1>
+    <p class="text-sm mt-2">Esta área é exclusiva do administrador. Fale com a responsável.</p>
+    <button class="btn w-full mt-3" data-variant="outline" id="btn-forbidden-logout">Sair</button>
+  </div>
+</section>
+
+<!-- App shell -->
+<div id="view-app" class="app" hidden>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">E</div>
+      <div>
+        <div class="font-bold text-sm" id="salon-name-side">Esmalteria</div>
+        <div class="text-xs muted" id="current-month-side">—</div>
+      </div>
+    </div>
+    <nav id="side-nav" class="stack gap-1" aria-label="Menu principal"></nav>
+    <div class="mt-4">
+      <button class="nav-item" data-variant="ghost" id="btn-logout-side">Sair</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <div class="font-bold" id="salon-name-top">Esmalteria</div>
+        <div class="text-xs muted" id="current-month-top">—</div>
+      </div>
+      <div class="row gap-2">
+        <span class="badge" data-variant="secondary" id="user-badge">Administradora</span>
+        <button class="btn" data-variant="outline" data-size="sm" id="btn-logout-top">Sair</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <div id="global-error" class="banner-error" hidden>
+        <span id="global-error-msg"></span>
+        <button type="button" id="global-error-close" aria-label="Fechar aviso">×</button>
+      </div>
+      <div id="section-root"></div>
+      <footer class="shell-footer text-xs muted mt-6 pt-4" style="border-top:1px solid var(--border);">
+        Esmalteria · Área do Admin · Horários em America/Sao_Paulo · Valores em reais (R$)
+      </footer>
+    </main>
+  </div>
+</div>
+
+<nav class="bottom-nav" id="bottom-nav" aria-label="Menu inferior"></nav>
+
+<!-- Appointment dialog -->
+<dialog class="dialog" id="dlg-appt">
+  <div style="max-width:620px; width:100%;">
+    <header>
+      <h2 class="text-lg font-bold m-0" id="dlg-appt-title">Novo agendamento</h2>
+      <p class="text-xs muted m-0">Escolha o serviço para preencher duração, preço e comissão automaticamente.</p>
+    </header>
+    <section>
+      <form id="form-appt" class="stack gap-3 mt-3">
+        <input type="hidden" id="appt-id">
+        <div class="field">
+          <label for="appt-client-search">Cliente</label>
+          <input class="input" id="appt-client-search" type="search" placeholder="Buscar por nome ou telefone">
+          <select class="input mt-1" id="appt-client" required></select>
+          <div class="row gap-2 mt-1">
+            <button type="button" class="btn" data-variant="outline" data-size="sm" id="btn-new-client-inline">Nova cliente</button>
+            <span class="helper">Cadastro rápido sem sair do agendamento.</span>
+          </div>
+        </div>
+        <div class="field-grid">
+          <div class="field">
+            <label for="appt-service">Serviço</label>
+            <select class="input" id="appt-service" required></select>
+          </div>
+          <div class="field">
+            <label for="appt-pro">Profissional</label>
+            <select class="input" id="appt-pro" required></select>
+          </div>
+          <div class="field">
+            <label for="appt-date">Data</label>
+            <input class="input" id="appt-date" type="date" required>
+          </div>
+          <div class="field">
+            <label for="appt-time">Horário de início</label>
+            <input class="input" id="appt-time" type="time" required>
+            <span class="helper" id="appt-ends">Término calculado pela duração.</span>
+          </div>
+          <div class="field">
+            <label for="appt-duration">Duração (min)</label>
+            <input class="input" id="appt-duration" type="number" min="5" step="5" value="45">
+          </div>
+          <div class="field">
+            <label for="appt-price">Preço (R$)</label>
+            <input class="input" id="appt-price" type="number" min="0" step="0.01" value="0">
+          </div>
+          <div class="field">
+            <label for="appt-commission">Comissão (%)</label>
+            <input class="input" id="appt-commission" type="number" min="0" max="100" step="1" value="0">
+          </div>
+          <div class="field">
+            <label for="appt-pay">Forma de pagamento</label>
+            <select class="input" id="appt-pay">
+              <option value="dinheiro">Dinheiro</option>
+              <option value="pix">Pix</option>
+              <option value="debito">Débito</option>
+              <option value="credito">Crédito</option>
+              <option value="outro">Outro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="appt-status">Status</label>
+            <select class="input" id="appt-status">
+              <option value="agendado">Agendado</option>
+              <option value="concluido">Concluído</option>
+              <option value="faltou">Faltou</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="appt-paid">Pago?</label>
+            <select class="input" id="appt-paid">
+              <option value="nao">Não</option>
+              <option value="sim">Sim</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="appt-notes">Observações</label>
+          <textarea class="input" id="appt-notes" rows="2" placeholder="Ex.: prefere cores neutras, alergia a acetona"></textarea>
+        </div>
+        <div class="commission-box" id="appt-commission-preview">Comissão prevista: R$ 0,00</div>
+        <div id="appt-error" class="banner-error" hidden></div>
+        <footer class="row justify-end gap-2">
+          <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+          <button type="submit" class="btn">Salvar</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+</dialog>
+
+<!-- Quick client dialog -->
+<dialog class="dialog" id="dlg-client">
+  <div style="max-width:560px; width:100%;">
+    <header>
+      <h2 class="text-lg font-bold m-0" id="dlg-client-title">Nova cliente</h2>
+      <p class="text-xs muted m-0">Telefone com DDD, sem espaços. Usado no botão de WhatsApp.</p>
+    </header>
+    <section>
+      <form id="form-client" class="field-grid mt-3">
+        <input type="hidden" id="client-id">
+        <div class="field"><label for="cl-name">Nome completo</label><input class="input" id="cl-name" required autocomplete="name" placeholder="Ana Paula Ferreira"></div>
+        <div class="field"><label for="cl-phone">Telefone</label><input class="input" id="cl-phone" type="tel" inputmode="tel" required placeholder="11987654321"><span class="helper">Somente números com DDD.</span></div>
+        <div class="field"><label for="cl-email">E-mail</label><input class="input" id="cl-email" type="email" autocomplete="email" placeholder="ana@email.com"></div>
+        <div class="field"><label for="cl-birth">Data de nascimento</label><input class="input" id="cl-birth" type="date"></div>
+        <div class="field"><label for="cl-first">Primeira visita</label><input class="input" id="cl-first" type="date"></div>
+        <div class="field"><label for="cl-source">Como conheceu o salão</label>
+          <select class="input" id="cl-source"><option>Indicação</option><option>Instagram</option><option>Google</option><option>Passou em frente</option><option>Outro</option></select>
+        </div>
+        <div class="field" style="grid-column:1/-1"><label for="cl-notes">Observações</label><textarea class="input" id="cl-notes" rows="2" placeholder="Preferências de cor, cuidados"></textarea></div>
+        <div class="row justify-end gap-2" style="grid-column:1/-1">
+          <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+          <button type="submit" class="btn">Salvar cliente</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</dialog>
+
+<!-- Service dialog -->
+<dialog class="dialog" id="dlg-service">
+  <div style="max-width:520px; width:100%;">
+    <header><h2 class="text-lg font-bold m-0" id="dlg-service-title">Novo serviço</h2><p class="text-xs muted m-0">Preço de tabela e comissão cadastrados aqui valem para todas as profissionais.</p></header>
+    <section>
+      <form id="form-service" class="field-grid mt-3">
+        <input type="hidden" id="service-id">
+        <div class="field" style="grid-column:1/-1"><label for="sv-name">Nome do serviço</label><input class="input" id="sv-name" required placeholder="Esmaltação em gel"></div>
+        <div class="field"><label for="sv-dur">Duração (min)</label><input class="input" id="sv-dur" type="number" min="5" step="5" value="45" required></div>
+        <div class="field"><label for="sv-price">Preço (R$)</label><input class="input" id="sv-price" type="number" min="0" step="0.01" value="60" required></div>
+        <div class="field"><label for="sv-comm">Comissão (%)</label><input class="input" id="sv-comm" type="number" min="0" max="100" step="1" value="40" required><span class="helper">Percentual sobre o preço realizado.</span></div>
+        <div class="field"><label for="sv-active">Situação</label><select class="input" id="sv-active"><option value="1">Ativo</option><option value="0">Inativo</option></select></div>
+        <div class="row justify-end gap-2" style="grid-column:1/-1">
+          <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+          <button type="submit" class="btn">Salvar serviço</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</dialog>
+
+<!-- Professional dialog -->
+<dialog class="dialog" id="dlg-pro">
+  <div style="max-width:520px; width:100%;">
+    <header><h2 class="text-lg font-bold m-0" id="dlg-pro-title">Nova profissional</h2><p class="text-xs muted m-0">A comissão é definida por serviço, igual para todas as profissionais.</p></header>
+    <section>
+      <form id="form-pro" class="field-grid mt-3">
+        <input type="hidden" id="pro-id">
+        <div class="field"><label for="pro-name">Nome de exibição</label><input class="input" id="pro-name" required placeholder="Camila"></div>
+        <div class="field"><label for="pro-color">Cor na agenda</label><input class="input" id="pro-color" type="color" value="#b5654a"></div>
+        <div class="field" style="grid-column:1/-1"><label for="pro-email">E-mail de login vinculado</label><input class="input" id="pro-email" type="email" placeholder="camila@esmalteria.com.br"><span class="helper">Mesmo e-mail usado para entrar no sistema, se houver acesso.</span></div>
+        <div class="field"><label for="pro-active">Ativo</label><select class="input" id="pro-active"><option value="1">Sim</option><option value="0">Não</option></select></div>
+        <div class="row justify-end gap-2" style="grid-column:1/-1">
+          <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+          <button type="submit" class="btn">Salvar</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</dialog>
+
+<!-- Config dialog -->
+<dialog class="dialog" id="dlg-conn">
+  <div style="max-width:520px; width:100%;">
+    <header><h2 class="text-lg font-bold m-0">Trocar conexão</h2><p class="text-xs muted m-0">Os dados atuais serão substituídos e você voltará ao login.</p></header>
+    <section class="stack gap-3 mt-3">
+      <div class="warn-box">Use apenas a chave publishable. Nunca cole a chave secret (nem a service_role) aqui.</div>
+      <div class="field"><label for="conn-url">URL do projeto</label><input class="input" id="conn-url" type="url" required></div>
+      <div class="field"><label for="conn-key">Chave anon (public)</label><input class="input" id="conn-key" type="text" required></div>
+    </section>
+    <footer class="row justify-end gap-2 mt-4">
+      <button class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
+      <button class="btn" id="btn-save-conn">Salvar e conectar</button>
+    </footer>
+  </div>
+</dialog>
+
+<script>
+// ============================================================
+// Mock data (used only when the database is unreachable or empty,
+// so the artifact works end-to-end immediately). Real data comes
+// from Supabase via REST when configured.
+// ============================================================
+const MOCK = {
+  settings: { salon_name: 'Esmalteria Karla Curvelo', logo_url: null, open_time: '08:00', close_time: '18:00', slot_minutes: 30, cancel_window_hours: 24,
+    weekdays: { '1': true, '2': true, '3': true, '4': true, '5': true, '6': { open: '08:00', close: '14:00' }, '0': false } },
+  professionals: [
+    { id: 'p1', display_name: 'Camila', color: '#b5654a', active: true, login_email: 'camila@esmalteria.com.br' },
+    { id: 'p2', display_name: 'Juliana', color: '#7c9885', active: true, login_email: 'juliana@esmalteria.com.br' },
+    { id: 'p3', display_name: 'Renata', color: '#6b7fa8', active: true, login_email: 'renata@esmalteria.com.br' }
+  ],
+  services: [
+    { id: 's1', name: 'Manicure', duration_min: 45, price: 45, commission_pct: 40, active: true },
+    { id: 's2', name: 'Esmaltação em gel', duration_min: 60, price: 70, commission_pct: 40, active: true },
+    { id: 's3', name: 'Alongamento em fibra', duration_min: 120, price: 180, commission_pct: 45, active: true },
+    { id: 's4', name: 'Pedicure', duration_min: 60, price: 55, commission_pct: 40, active: true },
+    { id: 's5', name: 'Nail art', duration_min: 30, price: 25, commission_pct: 35, active: false }
+  ],
+  clients: [
+    { id: 'c1', full_name: 'Ana Paula Ferreira', phone: '11987654321', email: 'ana@email.com', birth_date: '1990-03-14', first_visit: '2024-02-10', source: 'Indicação', notes: 'Prefere tons nude' },
+    { id: 'c2', full_name: 'Beatriz Lima', phone: '11976543210', email: 'bia@email.com', birth_date: '1995-07-02', first_visit: '2024-05-18', source: 'Instagram', notes: '' },
+    { id: 'c3', full_name: 'Carla Mendes', phone: '21998887766', email: 'carla@email.com', birth_date: '1988-11-22', first_visit: '2023-09-01', source: 'Google', notes: 'Alergia a acetona' },
+    { id: 'c4', full_name: 'Daniela Souza', phone: '11955554444', email: '', birth_date: '1992-03-30', first_visit: '2024-08-21', source: 'Passou em frente', notes: '' },
+    { id: 'c5', full_name: 'Fernanda Rocha', phone: '11933332222', email: 'fe@email.com', birth_date: '1985-06-09', first_visit: '2024-01-05', source: 'Indicação', notes: '' }
+  ],
+  appointments: []
+};
+
+// Build dynamic mock appointments relative to today (America/Sao_Paulo friendly, local date)
+function buildMockAppointments() {
+  const today = new Date();
+  const list = [];
+  const pad = n => String(n).padStart(2, '0');
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const plan = [
+    { off: 0, time: '09:00', client: 'c1', service: 's2', pro: 'p1', status: 'concluido', pay: 'pix', paid: true },
+    { off: 0, time: '09:30', client: 'c2', service: 's1', pro: 'p2', status: 'concluido', pay: 'dinheiro', paid: true },
+    { off: 0, time: '10:00', client: 'c3', service: 's3', pro: 'p3', status: 'agendado', pay: 'credito', paid: false },
+    { off: 0, time: '11:00', client: 'c4', service: 's4', pro: 'p1', status: 'faltou', pay: 'outro', paid: false },
+    { off: 0, time: '14:00', client: 'c5', service: 's2', pro: 'p2', status: 'agendado', pay: 'pix', paid: false },
+    { off: 0, time: '15:30', client: 'c1', service: 's1', pro: 'p3', status: 'cancelado', pay: 'pix', paid: false },
+    { off: -1, time: '10:00', client: 'c3', service: 's2', pro: 'p1', status: 'concluido', pay: 'debito', paid: true },
+    { off: -3, time: '13:00', client: 'c2', service: 's3', pro: 'p2', status: 'concluido', pay: 'pix', paid: true },
+    { off: -6, time: '09:00', client: 'c5', service: 's1', pro: 'p3', status: 'concluido', pay: 'credito', paid: true },
+    { off: -12, time: '16:00', client: 'c4', service: 's2', pro: 'p1', status: 'concluido', pay: 'dinheiro', paid: true },
+    { off: -20, time: '11:00', client: 'c1', service: 's4', pro: 'p2', status: 'concluido', pay: 'pix', paid: true },
+    { off: -40, time: '10:30', client: 'c3', service: 's1', pro: 'p1', status: 'concluido', pay: 'debito', paid: true },
+    { off: -70, time: '14:00', client: 'c2', service: 's2', pro: 'p3', status: 'faltou', pay: 'outro', paid: false },
+    { off: -100, time: '09:30', client: 'c5', service: 's3', pro: 'p2', status: 'concluido', pay: 'pix', paid: true }
+  ];
+  plan.forEach((p, i) => {
+    const d = new Date(today);
+    d.setDate(today.getDate() + p.off);
+    const svc = MOCK.services.find(s => s.id === p.service);
+    list.push({
+      id: 'a' + i, client_id: p.client, service_id: p.service, professional_id: p.pro,
+      starts_at: `${iso(d)}T${p.time}:00`, duration_min: svc.duration_min,
+      price: svc.price, commission_pct: svc.commission_pct, status: p.status,
+      payment_method: p.pay, paid: p.paid, notes: ''
+    });
+  });
+  return list;
+}
+MOCK.appointments = buildMockAppointments();
+
+const MONTHS_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const PAY_LABEL = { dinheiro: 'Dinheiro', pix: 'Pix', debito: 'Débito', credito: 'Crédito', outro: 'Outro' };
+const STATUS_LABEL = { agendado: 'Agendado', concluido: 'Concluído', faltou: 'Faltou', cancelado: 'Cancelado' };
+const SECTIONS = [
+  { id: 'agenda', label: 'Agenda do dia', icon: '<path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/>' },
+  { id: 'clientes', label: 'Clientes', icon: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>' },
+  { id: 'servicos', label: 'Serviços', icon: '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.1-2.1z"/>' },
+  { id: 'profissionais', label: 'Profissionais', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>' },
+  { id: 'fechamento', label: 'Fechamento do dia', icon: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M8 10h8M8 14h5"/>' },
+  { id: 'painel', label: 'Painel do mês', icon: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>' },
+  { id: 'auditoria', label: 'Auditoria', icon: '<path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>' },
+  { id: 'config', label: 'Configurações', icon: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>' }
+];
+
+// ============================================================
+// Helpers
+// ============================================================
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+function h(tag, cls, ...kids) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  n.append(...kids);
+  return n;
+}
+function esc(s) { return String(s ?? ''); }
+const BRL = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const pad = n => String(n).padStart(2, '0');
+function localISO(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+function todayISO() { return localISO(new Date()); }
+function fmtDate(iso) { if (!iso) return '—'; const [y, m, d] = String(iso).slice(0, 10).split('-'); return `${d}/${m}/${y}`; }
+function fmtDateTime(ts) {
+  const d = new Date(ts);
+  return d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function monthKey(iso) { return String(iso).slice(0, 7); }
+function daysBetween(isoA, isoB) {
+  const a = new Date(isoA + 'T00:00:00'); const b = new Date(isoB + 'T00:00:00');
+  return Math.round((b - a) / 86400000);
+}
+function addDays(iso, n) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
+function timeToMin(t) { const [h_, m] = String(t).slice(0, 5).split(':').map(Number); return h_ * 60 + m; }
+function minToTime(m) { return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; }
+function apptDate(a) { return String(a.starts_at).slice(0, 10); }
+function apptTime(a) { return String(a.starts_at).slice(11, 16); }
+function apptStartMin(a) { return timeToMin(apptTime(a)); }
+function digitsOnly(s) { return String(s || '').replace(/\D/g, ''); }
+function waLink(phone, msg) { return `https://wa.me/55${digitsOnly(phone)}?text=${encodeURIComponent(msg)}`; }
+function firstName(n) { return String(n || '').split(' ')[0]; }
+function maskUrl(u) { try { const x = new URL(u); return x.host.replace(/^([a-z0-9]{2})[a-z0-9]+/i, '$1••••••'); } catch { return '••••'; } }
+
+// ============================================================
+// Storage & state
+// ============================================================
+// Identidade visual guardada no proprio navegador, para as telas que aparecem
+// antes do login (configuracao inicial e tela de entrada).
+// ============================================================
+//  >>> PARA COLOCAR SUA LOGO EM TODOS OS APARELHOS, EDITE A LINHA "logo" ABAIXO.
+//      Opção A (mais simples): suba a imagem no Supabase (Storage, bucket
+//      público "logo"), copie o link e cole entre as aspas.
+//          logo: 'https://SEU-PROJETO.supabase.co/storage/v1/object/public/logo/logo.png'
+//      Opção B: embuta a imagem no arquivo como data:image/png;base64,...
+//      Dica: uma imagem quadrada, 400x400, PNG ou JPG, com menos de 200 KB.
+//      Depois de editar, salve este arquivo e republique a página.
+// ============================================================
+//  MARCA PADRÃO — é o que aparece ANTES do login, em qualquer aparelho.
+//  Para trocar a logo em todos os celulares, substitua o valor de logo por:
+//    - um link público (ex.: https://seu-projeto.supabase.co/storage/v1/object/public/logo/logo.png)
+//    - ou a própria imagem embutida, no formato: data:image/png;base64,AAAA...
+//  Em Configurações › Logo o valor do banco sobrepõe este, por aparelho.
+// ============================================================
+const BRAND_DEFAULT = {
+  name: 'Esmalteria Karla Curvelo',
+  logo: 'data:image/png;base64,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'
+};
+
+const BRAND = {
+  get name() { return localStorage.getItem('esmalteria_brand_name') || BRAND_DEFAULT.name; },
+  set name(v) { localStorage.setItem('esmalteria_brand_name', v || ''); },
+  get logo() { return localStorage.getItem('esmalteria_brand_logo') || BRAND_DEFAULT.logo; },
+  set logo(v) { localStorage.setItem('esmalteria_brand_logo', v || ''); },
+  apply() {
+    const n = this.name; const l = this.logo;
+    document.querySelectorAll('#brand-login, #brand-setup').forEach(el => {
+      if (l) { el.style.backgroundImage = `url("${l}")`; el.style.backgroundSize='cover'; el.style.backgroundPosition='center'; el.textContent=''; }
+      else { el.style.backgroundImage=''; el.textContent = (n || 'E').trim().charAt(0).toUpperCase(); }
+    });
+    document.querySelectorAll('#name-login, #name-setup').forEach(el => { el.textContent = n; });
+    document.querySelectorAll('#foot-setup').forEach(el => { el.textContent = `${n} · Área do Admin`; });
+    const t = document.querySelector('title');
+    if (t) t.textContent = `${n} · Área do Admin`;
+  }
+};
+
+const LS = {
+  get url() { return localStorage.getItem('esmalteria_url') || ''; },
+  get key() { return localStorage.getItem('esmalteria_key') || ''; },
+  set url(v) { localStorage.setItem('esmalteria_url', v); },
+  set key(v) { localStorage.setItem('esmalteria_key', v); },
+  get access() { return localStorage.getItem('esmalteria_access') || ''; },
+  get refresh() { return localStorage.getItem('esmalteria_refresh') || ''; },
+  setTokens(a, r) { localStorage.setItem('esmalteria_access', a || ''); localStorage.setItem('esmalteria_refresh', r || ''); },
+  clearSession() { localStorage.removeItem('esmalteria_access'); localStorage.removeItem('esmalteria_refresh'); localStorage.removeItem('esmalteria_userid'); }
+};
+const state = {
+  profile: null, userId: null, settings: { ...MOCK.settings },
+  professionals: [], services: [], clients: [], appointments: [],
+  auditRows: [], section: 'agenda', agendaDate: todayISO(),
+  useMock: false, apptFilterDate: null, clientSort: 'spent', clientQuery: '',
+  panelMonth: todayISO().slice(0, 7), closingDate: todayISO(), auditTable: '', auditAction: ''
+};
+
+// ============================================================
+// Supabase REST client (fetch only)
+// ============================================================
+class DbError extends Error {}
+function showError(msg) {
+  $('#global-error-msg').textContent = msg;
+  $('#global-error').hidden = false;
+}
+function hideError() { $('#global-error').hidden = true; }
+
+async function refreshToken() {
+  const r = LS.refresh;
+  if (!r) return false;
+  try {
+    const res = await fetch(`${LS.url}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: LS.key, ...authHeader('', LS.key), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: r })
+    });
+    if (!res.ok) return false;
+    const data = await res.json();
+    LS.setTokens(data.access_token, data.refresh_token);
+    return true;
+  } catch { return false; }
+}
+
+// Chave nova (sb_publishable_...) so vai no cabecalho apikey; quem identifica o
+// usuario e o token da sessao. Chave antiga (eyJ...) pode ir nos dois.
+function isLegacyKey(k) { return typeof k === 'string' && k.startsWith('eyJ'); }
+function authHeader(access, key) {
+  if (access) return { Authorization: `Bearer ${access}` };
+  return isLegacyKey(key) ? { Authorization: `Bearer ${key}` } : {};
+}
+
+async function api(path, opts = {}, retry = true) {
+  const headers = {
+    apikey: LS.key,
+    ...authHeader(LS.access, LS.key),
+    'Content-Type': 'application/json',
+    ...(opts.headers || {})
+  };
+  let res;
+  try {
+    res = await fetch(`${LS.url}${path}`, { ...opts, headers });
+  } catch (e) {
+    throw new DbError('Não foi possível conectar ao banco. Verifique a URL e a internet.');
+  }
+  if (res.status === 401 && retry) {
+    const ok = await refreshToken();
+    if (ok) return api(path, opts, false);
+    throw new DbError('__SESSION_EXPIRED__');
+  }
+  if (res.status === 403) throw new DbError('O banco recusou esta ação pelas regras de acesso.');
+  if (!res.ok) {
+    let msg = `Erro ${res.status} do banco.`;
+    try { const j = await res.json(); msg = j.message || j.msg || j.error_description || msg; } catch {}
+    if (/permission|policy|row-level/i.test(msg)) msg = 'O banco recusou esta ação pelas regras de acesso. ' + msg;
+    throw new DbError(msg);
+  }
+  if (res.status === 204) return null;
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
+// Loads a table; falls back to mock when not configured or unreachable
+async function loadTable(path, fallback) {
+  try {
+    const rows = await api(path);
+    return rows;
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') throw e;
+    state.useMock = true;
+    showError(`Não foi possível ler ${path.split('?')[0].replace('/rest/v1/', '')} (${e.message}). Exibindo dados de demonstração.`);
+    return fallback;
+  }
+}
+
+// ============================================================
+// Data loaders
+// ============================================================
+async function loadSettings() {
+  const rows = await loadTable('/rest/v1/settings?select=*&limit=1', [MOCK.settings]);
+  if (rows && rows[0]) state.settings = { ...MOCK.settings, ...rows[0] };
+}
+async function loadProfessionals() {
+  state.professionals = await loadTable('/rest/v1/professionals?select=*&order=display_name', MOCK.professionals);
+}
+async function loadServices() {
+  state.services = await loadTable('/rest/v1/services?select=*&order=name', MOCK.services);
+}
+async function loadClients() {
+  state.clients = await loadTable('/rest/v1/clients?select=*&order=full_name', MOCK.clients);
+}
+async function loadAppointments() {
+  // leitura passa por uma funcao do banco: a comissao nao vem para a profissional
+  state.appointments = await loadTable('/rest/v1/rpc/list_appointments', MOCK.appointments);
+}
+async function loadAudit() {
+  state.auditRows = await loadTable('/rest/v1/audit_log?select=*&order=created_at.desc&limit=100', []);
+}
+
+// Horario de funcionamento do dia: usa a excecao do dia da semana quando existir
+const WEEKDAY_KEYS = ['0','1','2','3','4','5','6']; // 0 = domingo
+function hoursForDate(dateStr) {
+  const s = state.settings || {};
+  const base = { open: s.open_time || '08:00', close: s.close_time || '18:00' };
+  const wd = (s.weekdays && typeof s.weekdays === 'object') ? s.weekdays : null;
+  if (!wd) return base;
+  let dow;
+  try { dow = new Date(dateStr + 'T12:00:00').getDay(); } catch { return base; }
+  const conf = wd[WEEKDAY_KEYS[dow]];
+  if (conf === false) return { open: null, close: null, closed: true };
+  if (conf && typeof conf === 'object') {
+    return { open: conf.open || base.open, close: conf.close || base.close, closed: false };
+  }
+  return base;
+}
+
+// Mostra a logo da esmalteria no lugar da inicial, quando houver link configurado
+function applyBrandLogo() {
+  const url = (state.settings && state.settings.logo_url) || '';
+  document.querySelectorAll('.brand-mark').forEach(el => {
+    if (url) {
+      el.style.backgroundImage = `url("${url}")`;
+      el.style.backgroundSize = 'cover';
+      el.style.backgroundPosition = 'center';
+      el.style.color = 'transparent';
+      el.textContent = '';
+    } else {
+      el.style.backgroundImage = '';
+      el.style.color = '';
+      el.textContent = (state.settings.salon_name || 'E').trim().charAt(0).toUpperCase();
+    }
+  });
+}
+
+// Commission value = price x percentage
+function commissionValue(price, pct) { return (Number(price) || 0) * (Number(pct) || 0) / 100; }
+function serviceById(id) { return state.services.find(s => s.id === id); }
+function clientById(id) { return state.clients.find(c => c.id === id); }
+function proById(id) { return state.professionals.find(p => p.id === id); }
+function statsForClient(clientId) {
+  const done = state.appointments.filter(a => a.client_id === clientId && a.status === 'concluido');
+  const total = done.reduce((s, a) => s + Number(a.price || 0), 0);
+  const last = done.map(apptDate).sort().pop() || null;
+  return { visits: done.length, total, ticket: done.length ? total / done.length : 0, last };
+}
+
+// ============================================================
+// Navigation
+// ============================================================
+function renderNav() {
+  const side = $('#side-nav'); const bottom = $('#bottom-nav');
+  side.replaceChildren(); bottom.replaceChildren();
+  SECTIONS.forEach(s => {
+    const svg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.icon}</svg>`;
+    const b1 = h('button', 'nav-item'); b1.type = 'button'; b1.innerHTML = svg; b1.append(s.label);
+    b1.addEventListener('click', () => goSection(s.id));
+    side.append(b1);
+    const b2 = h('button'); b2.type = 'button'; b2.innerHTML = svg; b2.append(h('span', '', s.label.split(' ')[0]));
+    b2.addEventListener('click', () => goSection(s.id));
+    bottom.append(b2);
+  });
+  updateNavCurrent();
+}
+function updateNavCurrent() {
+  $$('#side-nav .nav-item, #bottom-nav button').forEach(b => b.removeAttribute('aria-current'));
+  const idx = SECTIONS.findIndex(s => s.id === state.section);
+  $$('#side-nav .nav-item').forEach((b, i) => { if (i === idx) b.setAttribute('aria-current', 'page'); });
+  $$('#bottom-nav button').forEach((b, i) => { if (i === idx) b.setAttribute('aria-current', 'page'); });
+}
+async function goSection(id) {
+  state.section = id;
+  updateNavCurrent();
+  await renderSection();
+}
+
+function setHeader() {
+  const now = new Date();
+  const monthLabel = `${MONTHS_PT[now.getMonth()]} de ${now.getFullYear()}`;
+  $('#salon-name-top').textContent = state.settings.salon_name || 'Esmalteria';
+  applyBrandLogo();
+  if (state.settings.salon_name) BRAND.name = state.settings.salon_name;
+  if (state.settings.logo_url !== undefined) BRAND.logo = state.settings.logo_url || '';
+  $('#salon-name-side').textContent = state.settings.salon_name || 'Esmalteria';
+  $('#current-month-top').textContent = `Mês atual: ${monthLabel}`;
+  $('#current-month-side').textContent = monthLabel;
+}
+
+function pageHead(eyebrow, title, subtitle, actionsEl) {
+  const left = h('div', '', h('span', 'eyebrow-pill', eyebrow), h('h1', 'text-2xl font-bold mt-2 mb-0', title), h('p', 'muted text-sm mt-1 mb-0', subtitle));
+  const right = h('div', 'row gap-2');
+  if (actionsEl) right.append(...[].concat(actionsEl));
+  return h('div', 'page-head', left, right);
+}
+function loadingNode(text = 'Carregando dados…') { return h('div', 'loading', text); }
+function emptyNode(title, text, btnLabel, onClick) {
+  const b = h('div', 'empty-state', h('strong', '', title), h('div', 'text-sm mb-2', text));
+  if (btnLabel) { const btn = h('button', 'btn'); btn.type = 'button'; btn.textContent = btnLabel; btn.addEventListener('click', onClick); b.append(btn); }
+  return b;
+}
+
+async function renderSection() {
+  const root = $('#section-root');
+  root.replaceChildren(loadingNode());
+  try {
+    switch (state.section) {
+      case 'agenda': await renderAgenda(root); break;
+      case 'clientes': await renderClients(root); break;
+      case 'servicos': await renderServices(root); break;
+      case 'profissionais': await renderPros(root); break;
+      case 'fechamento': await renderClosing(root); break;
+      case 'painel': await renderPanel(root); break;
+      case 'auditoria': await renderAudit(root); break;
+      case 'config': await renderConfig(root); break;
+    }
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+    root.replaceChildren(h('div', 'empty-state', e.message));
+    showError(e.message);
+  }
+}
+
+// ============================================================
+// AGENDA DO DIA
+// ============================================================
+async function renderAgenda(root) {
+  await Promise.all([loadProfessionals(), loadServices(), loadClients(), loadAppointments(), loadSettings()]);
+  setHeader();
+  const date = state.agendaDate;
+  const dayAppts = state.appointments.filter(a => apptDate(a) === date);
+
+  const dateInput = h('input', 'input'); dateInput.type = 'date'; dateInput.value = date; dateInput.setAttribute('aria-label', 'Data da agenda');
+  dateInput.style.maxWidth = '180px';
+  const prev = h('button', 'btn', '‹ Anterior'); prev.setAttribute('data-variant', 'outline'); prev.setAttribute('data-size', 'sm');
+  const next = h('button', 'btn', 'Próximo ›'); next.setAttribute('data-variant', 'outline'); next.setAttribute('data-size', 'sm');
+  const today = h('button', 'btn', 'Hoje'); today.setAttribute('data-variant', 'ghost'); today.setAttribute('data-size', 'sm');
+  prev.addEventListener('click', () => { state.agendaDate = addDays(date, -1); renderSection(); });
+  next.addEventListener('click', () => { state.agendaDate = addDays(date, 1); renderSection(); });
+  today.addEventListener('click', () => { state.agendaDate = todayISO(); renderSection(); });
+  dateInput.addEventListener('change', () => { state.agendaDate = dateInput.value || todayISO(); renderSection(); });
+
+  const newBtn = h('button', 'btn', 'Novo agendamento');
+  newBtn.addEventListener('click', () => openApptDialog({ date }));
+
+  const pending = dayAppts.filter(a => a.status === 'agendado').length;
+  const pillRow = h('div', 'row gap-2 mb-3',
+    h('span', 'badge', `${dayAppts.length} no dia`),
+    h('span', 'badge', `${pending} a atender`),
+    h('span', 'badge', `${state.professionals.filter(p => p.active).length} profissionais ativas`),
+    h('span', 'badge', `Grade ${state.settings.slot_minutes} min`)
+  );
+
+  const dayLabel = new Date(date + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+
+  const head = pageHead('Agenda', `Agenda de ${dayLabel}`,
+    (() => { const hh = hoursForDate(date); return hh.closed ? 'Salão fechado neste dia.' : `Clique em um horário livre para agendar. Horário de funcionamento: ${hh.open} às ${hh.close}.`; })(),
+    [prev, dateInput, today, next, newBtn]);
+
+  const grid = buildCalendarGrid(date, dayAppts);
+  const pros = state.professionals.filter(p => p.active);
+
+  root.replaceChildren(
+    head, pillRow,
+    h('div', 'card-soft', h('h3', '', 'Grade de horários'), h('p', 'sub', 'Blocos coloridos mostram os atendimentos. Cores: azul agendado, verde concluído, cinza faltou, vermelho tracejado cancelado.'), pros.length ? grid : emptyNode('Nenhuma profissional ativa', 'Cadastre a primeira profissional para montar a grade.', 'Cadastrar profissional', () => goSection('profissionais')))
+  );
+}
+
+function buildCalendarGrid(date, dayAppts) {
+  const hours = hoursForDate(date);
+  if (hours.closed) {
+    return h('div', 'empty-state', h('p', '', 'O salão não abre neste dia.'), h('p', 'sub', 'Você pode mudar isso em Configurações, no horário por dia da semana.'));
+  }
+  const open = timeToMin(hours.open);
+  const close = timeToMin(hours.close);
+  const step = Number(state.settings.slot_minutes) || 30;
+  const pros = state.professionals.filter(p => p.active);
+  const wrap = h('div', 'cal-grid');
+  wrap.style.setProperty('--cols', pros.length);
+  wrap.append(h('div', 'cal-head', 'Horário'));
+  pros.forEach(p => {
+    const dot = h('span', 'cal-dot'); dot.style.background = p.color || '#b5654a';
+    wrap.append(h('div', 'cal-head', dot, p.display_name));
+  });
+  const rowsCount = Math.floor((close - open) / step);
+  // Build grid rows; apptBlocks positioned absolutely within each cell
+  for (let i = 0; i < rowsCount; i++) {
+    const startMin = open + i * step;
+    wrap.append(h('div', 'cal-time', minToTime(startMin)));
+    pros.forEach(p => {
+      const cell = h('div', 'cal-cell');
+      cell.dataset.pro = p.id; cell.dataset.time = minToTime(startMin);
+      // Check if any appointment occupies this slot for this pro
+      const occupied = dayAppts.find(a => a.professional_id === p.id && apptStartMin(a) <= startMin && startMin < apptStartMin(a) + Number(a.duration_min));
+      const starts = dayAppts.find(a => a.professional_id === p.id && apptStartMin(a) === startMin);
+      if (starts) {
+        const svc = serviceById(starts.service_id);
+        const cli = clientById(starts.client_id);
+        const block = h('div', `appt-block st-${starts.status}`);
+        block.style.height = `calc(${Math.max(1, Math.round(starts.duration_min / step))} * 42px - 6px)`;
+        block.setAttribute('role', 'button'); block.tabIndex = 0;
+        block.append(
+          h('strong', '', `${apptTime(starts)} · ${cli ? firstName(cli.full_name) : 'Cliente'}`),
+          h('div', '', svc ? svc.name : 'Serviço'),
+          h('div', '', `${BRL(starts.price)}${starts.status !== 'agendado' ? ' · ' + STATUS_LABEL[starts.status] : ''}`)
+        );
+        block.addEventListener('click', e => { e.stopPropagation(); openApptDialog({ appt: starts }); });
+        block.addEventListener('keydown', e => { if (e.key === 'Enter') openApptDialog({ appt: starts }); });
+        cell.append(block);
+        cell.title = 'Horário ocupado';
+      } else if (occupied) {
+        cell.classList.add('blocked');
+        cell.title = 'Ocupado por atendimento em andamento';
+      } else {
+        cell.title = `Agendar ${minToTime(startMin)} com ${p.display_name}`;
+        cell.addEventListener('click', () => openApptDialog({ date, time: minToTime(startMin), pro: p.id }));
+      }
+      wrap.append(cell);
+    });
+  }
+  return wrap;
+}
+
+// Appointment modal
+function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
+  const dlg = $('#dlg-appt');
+  $('#appt-error').hidden = true;
+  const isEdit = !!appt;
+  $('#dlg-appt-title').textContent = isEdit ? 'Editar agendamento' : 'Novo agendamento';
+  // Fill client & service selects
+  const cSel = $('#appt-client'); cSel.replaceChildren();
+  state.clients.filter(c => c.active !== false).forEach(c => cSel.append(new Option(`${c.full_name} · ${c.phone}`, c.id)));
+  const sSel = $('#appt-service'); sSel.replaceChildren();
+  state.services.filter(s => s.active || (appt && appt.service_id === s.id)).forEach(s => sSel.append(new Option(`${s.name} (${s.duration_min} min · ${BRL(s.price)})`, s.id)));
+  const pSel = $('#appt-pro'); pSel.replaceChildren();
+  state.professionals.filter(p => p.active).forEach(p => pSel.append(new Option(p.display_name, p.id)));
+  $('#appt-client-search').value = '';
+
+  $('#appt-id').value = appt ? appt.id : '';
+  $('#appt-client').value = appt ? appt.client_id : (cSel.options[0] ? cSel.options[0].value : '');
+  $('#appt-service').value = appt ? appt.service_id : (sSel.options[0] ? sSel.options[0].value : '');
+  $('#appt-pro').value = appt ? appt.professional_id : (pro || (pSel.options[0] ? pSel.options[0].value : ''));
+  $('#appt-date').value = appt ? apptDate(appt) : (date || state.agendaDate);
+  $('#appt-time').value = appt ? apptTime(appt) : (time || hoursForDate(date || state.agendaDate).open || state.settings.open_time || '08:00');
+  $('#appt-duration').value = appt ? appt.duration_min : (serviceById($('#appt-service').value)?.duration_min || 45);
+  $('#appt-price').value = appt ? appt.price : (serviceById($('#appt-service').value)?.price || 0);
+  $('#appt-commission').value = appt ? appt.commission_pct : (serviceById($('#appt-service').value)?.commission_pct || 0);
+  $('#appt-pay').value = appt ? appt.payment_method : 'pix';
+  $('#appt-status').value = appt ? appt.status : 'agendado';
+  $('#appt-paid').value = appt && appt.paid ? 'sim' : 'nao';
+  $('#appt-notes').value = appt ? appt.notes || '' : '';
+  $('#btn-del-appt')?.remove();
+  updateApptPreview();
+  // Action buttons for edit mode
+  const footer = dlg.querySelector('form footer');
+  $$('#dlg-appt .appt-action').forEach(b => b.remove());
+  if (isEdit) {
+    const acts = [
+      ['Salvar', 'save', 'default'],
+      ['Marcar como concluído', 'concluido', 'outline'],
+      ['Marcar como faltou', 'faltou', 'outline'],
+      ['Marcar como cancelado', 'cancelado', 'outline'],
+      ['Excluir', 'delete', 'destructive']
+    ];
+    acts.slice(1).forEach(([label, status, variant]) => {
+      const b = h('button', 'btn appt-action'); b.type = 'button'; b.textContent = label; b.setAttribute('data-variant', variant === 'destructive' ? 'destructive' : 'secondary'); b.setAttribute('data-size', 'sm');
+      b.addEventListener('click', () => status === 'delete' ? deleteAppt(appt.id) : quickStatus(appt.id, status));
+      footer.before(b);
+    });
+  }
+  dlg.showModal();
+}
+function updateApptPreview() {
+  const price = Number($('#appt-price').value) || 0;
+  const pct = Number($('#appt-commission').value) || 0;
+  const dur = Number($('#appt-duration').value) || 0;
+  const start = $('#appt-time').value;
+  let ends = '—';
+  if (start && dur) ends = minToTime(timeToMin(start) + dur);
+  $('#appt-ends').textContent = `Término previsto: ${ends}`;
+  $('#appt-commission-preview').textContent = `Comissão prevista: ${BRL(price)} × ${pct}% = ${BRL(commissionValue(price, pct))}`;
+}
+['#appt-price', '#appt-commission', '#appt-duration', '#appt-time'].forEach(sel => $(sel).addEventListener('input', updateApptPreview));
+$('#appt-service').addEventListener('change', () => {
+  const s = serviceById($('#appt-service').value);
+  if (!s) return;
+  $('#appt-duration').value = s.duration_min;
+  $('#appt-price').value = s.price;
+  $('#appt-commission').value = s.commission_pct;
+  updateApptPreview();
+});
+$('#appt-client-search').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  const digits = digitsOnly(q);
+  const sel = $('#appt-client'); const cur = sel.value; sel.replaceChildren();
+  state.clients.filter(c => c.full_name.toLowerCase().includes(q) || (digits && digitsOnly(c.phone).includes(digits)))
+    .forEach(c => sel.append(new Option(`${c.full_name} · ${c.phone}`, c.id)));
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+});
+$('#btn-new-client-inline').addEventListener('click', () => openClientDialog(null, true));
+
+function conflictFor(proId, date, startTime, duration, ignoreId) {
+  const s = timeToMin(startTime); const e = s + Number(duration);
+  return state.appointments.find(a => a.id !== ignoreId && a.professional_id === proId && apptDate(a) === date && a.status !== 'cancelado' &&
+    apptStartMin(a) < e && s < apptStartMin(a) + Number(a.duration_min));
+}
+
+$('#form-appt').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = $('#appt-id').value;
+  const date = $('#appt-date').value, time = $('#appt-time').value;
+  const dur = Number($('#appt-duration').value), pro = $('#appt-pro').value;
+  const conflict = conflictFor(pro, date, time, dur, id);
+  if (conflict) {
+    const err = $('#appt-error'); err.hidden = false;
+    err.textContent = `Horário ocupado: ${proById(pro)?.display_name} já tem atendimento às ${apptTime(conflict)} neste dia.`;
+    return;
+  }
+  const payload = {
+    client_id: $('#appt-client').value, service_id: $('#appt-service').value, professional_id: pro,
+    starts_at: `${date}T${time}:00`, ends_at: `${date}T${minToTime(timeToMin(time) + dur)}:00`,
+    duration_min: dur, price: Number($('#appt-price').value), commission_pct: Number($('#appt-commission').value),
+    payment_method: $('#appt-pay').value, status: $('#appt-status').value, paid: $('#appt-paid').value === 'sim',
+    notes: $('#appt-notes').value.trim()
+  };
+  await saveRecord('appointments', id, payload, 'appt', 'agendamento');
+  $('#dlg-appt').close();
+  await renderSection();
+});
+
+async function quickStatus(id, status) {
+  const a = state.appointments.find(x => x.id === id);
+  if (!a) return;
+  await saveRecord('appointments', id, { status, paid: status === 'concluido' ? true : a.paid }, 'appt', 'status', status);
+  $('#dlg-appt').close();
+  await renderSection();
+}
+async function deleteAppt(id) {
+  if (!confirm('Excluir este agendamento? Essa ação não pode ser desfeita.')) return;
+  await removeRecord('appointments', id, 'agendamento');
+  $('#dlg-appt').close();
+  await renderSection();
+}
+
+// Generic persistence: writes to the database when online, otherwise to the in-memory mock
+async function saveRecord(table, id, payload, bucket, label, statusLabel) {
+  try {
+    if (!state.useMock) {
+      if (table === 'appointments') {
+        // grava pela funcao do banco (a tabela fica fechada para leitura da comissao)
+        await api('/rest/v1/rpc/save_appointment', { method: 'POST', body: JSON.stringify({ p_id: id || null, p_data: payload }) });
+      } else if (id) {
+        await api(`/rest/v1/${table}?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) });
+      } else {
+        await api(`/rest/v1/${table}`, { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) });
+      }
+    }
+    applyLocal(table, id, payload);
+    window.skipUI.toast(statusLabel ? `Agendamento marcado como ${STATUS_LABEL[statusLabel].toLowerCase()}` : (id ? `${cap(label)} atualizado(a)` : `${cap(label)} salvo(a)`), { type: 'success' });
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+    showError(e.message);
+    window.skipUI.toast('Não foi possível salvar', { type: 'error' });
+  }
+}
+async function removeRecord(table, id, label) {
+  try {
+    if (!state.useMock) {
+      if (table === 'appointments') {
+        await api('/rest/v1/rpc/delete_appointment', { method: 'POST', body: JSON.stringify({ p_id: id }) });
+      } else {
+        await api(`/rest/v1/${table}?id=eq.${id}`, { method: 'DELETE' });
+      }
+    }
+    applyLocal(table, id, null, true);
+    window.skipUI.toast(`${cap(label)} excluído(a)`, { type: 'success' });
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+    showError(e.message);
+  }
+}
+function applyLocal(table, id, payload, remove = false) {
+  const map = { appointments: state.appointments, clients: state.clients, services: state.services, professionals: state.professionals };
+  const list = map[table]; if (!list) return;
+  if (remove) { const i = list.findIndex(x => x.id === id); if (i >= 0) list.splice(i, 1); return; }
+  if (id) {
+    const i = list.findIndex(x => x.id === id);
+    if (i >= 0) list[i] = { ...list[i], ...payload };
+  } else {
+    list.push({ id: 'local-' + Date.now(), ...payload });
+  }
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+// ============================================================
+// CLIENTES
+// ============================================================
+async function renderClients(root) {
+  await Promise.all([loadClients(), loadAppointments()]);
+  const rows = state.clients.map(c => ({ ...c, ...statsForClient(c.id) }));
+  const sort = state.clientSort;
+  const cmp = {
+    spent: (a, b) => b.total - a.total,
+    name: (a, b) => a.full_name.localeCompare(b.full_name, 'pt-BR'),
+    last: (a, b) => (b.last || '').localeCompare(a.last || '')
+  }[sort];
+  rows.sort(cmp);
+
+  const search = h('input', 'input'); search.type = 'search'; search.placeholder = 'Buscar por nome ou telefone'; search.value = state.clientQuery;
+  search.setAttribute('aria-label', 'Buscar cliente');
+  const sortSel = h('select', 'input');
+  [['spent', 'Maior total gasto'], ['name', 'Nome (A–Z)'], ['last', 'Última visita']].forEach(([v, l]) => sortSel.append(new Option(l, v)));
+  sortSel.value = sort;
+  const addBtn = h('button', 'btn', 'Nova cliente');
+  addBtn.addEventListener('click', () => openClientDialog(null));
+  const exportBtn = h('button', 'btn', '');
+  exportBtn.setAttribute('data-variant', 'outline');
+  exportBtn.textContent = 'Exportar CSV';
+  exportBtn.addEventListener('click', () => { exportCSV('clientes.csv', state.clients); window.skipUI.toast('Clientes exportadas em CSV', { type: 'success' }); });
+
+  const active = state.clients.length;
+  const totalBilled = rows.reduce((s, r) => s + r.total, 0);
+  const pills = h('div', 'row gap-2 mb-3', h('span', 'badge', `${active} clientes`), h('span', 'badge', `${rows.filter(r => r.visits > 0).length} já visitaram`), h('span', 'badge', `${BRL(totalBilled)} faturados`));
+
+  const tableHost = h('div', '');
+  const cols = [
+    { key: 'full_name', label: 'Nome', sortable: true, render: (v, r) => h('div', '', h('strong', '', r.full_name), h('div', 'text-xs muted', r.email || 'sem e-mail')) },
+    { key: 'phone', label: 'Telefone', render: v => fmtPhone(v) },
+    { key: 'visits', label: 'Visitas', align: 'right', sortable: true },
+    { key: 'total', label: 'Total gasto', align: 'right', sortable: true, render: v => BRL(v) },
+    { key: 'ticket', label: 'Ticket médio', align: 'right', render: v => BRL(v) },
+    { key: 'last', label: 'Última visita', render: v => fmtDate(v) },
+    { key: 'birth_date', label: 'Aniversário', render: v => v ? fmtDate(v).slice(0, 5) : '—' },
+    { key: 'wa', label: 'WhatsApp', render: (v, r) => {
+      const a = h('a', 'wa-btn font-medium', 'Enviar mensagem');
+      a.href = waLink(r.phone, `Oi ${firstName(r.full_name)}, tudo bem? Aqui é do ${state.settings.salon_name}. Quer agendar seu próximo horário?`);
+      a.target = '_blank'; a.rel = 'noopener';
+      return a;
+    }},
+    { key: 'actions', label: '', render: (v, r) => {
+      const b = h('button', 'btn', 'Editar'); b.setAttribute('data-variant', 'ghost'); b.setAttribute('data-size', 'sm');
+      b.addEventListener('click', () => openClientDialog(r));
+      return b;
+    }}
+  ];
+
+  const tbl = window.skipUI.table(tableHost, {
+    columns: cols,
+    rows: rows,
+    pageSize: 10,
+    empty: 'Nenhuma cliente cadastrada ainda. Cadastre a primeira para começar o histórico.'
+  });
+  function applyFilter() {
+    const q = state.clientQuery.trim().toLowerCase(); const d = digitsOnly(q);
+    const filtered = rows.filter(r => !q || r.full_name.toLowerCase().includes(q) || (d && digitsOnly(r.phone).includes(d)));
+    tbl.setRows(filtered);
+  }
+  search.addEventListener('input', () => { state.clientQuery = search.value; applyFilter(); });
+  sortSel.addEventListener('change', () => { state.clientSort = sortSel.value; renderSection(); });
+  applyFilter();
+
+  const head = pageHead('Clientes', 'Clientes do salão', 'Ordenado por total gasto. Use a busca para encontrar por nome ou telefone.', [addBtn, exportBtn]);
+  root.replaceChildren(
+    head, pills,
+    h('div', 'toolbar', search, sortSel),
+    h('div', 'card-soft', h('h3', '', 'Histórico de clientes'), h('p', 'sub', 'Visitas e totais contam apenas atendimentos concluídos. Clique em enviar mensagem para abrir o WhatsApp.'), tableHost),
+    h('p', 'text-xs muted mt-2', 'Campo de WhatsApp: número com DDD, somente dígitos, precedido de 55 automaticamente.')
+  );
+}
+function fmtPhone(p) { const d = digitsOnly(p); if (d.length === 11) return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; if (d.length === 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return p || '—'; }
+
+function openClientDialog(client, fromAppt = false) {
+  const dlg = $('#dlg-client');
+  $('#dlg-client-title').textContent = client ? 'Editar cliente' : 'Nova cliente';
+  $('#client-id').value = client ? client.id : '';
+  $('#cl-name').value = client ? client.full_name : '';
+  $('#cl-phone').value = client ? client.phone : '';
+  $('#cl-email').value = client ? client.email || '' : '';
+  $('#cl-birth').value = client ? client.birth_date || '' : '';
+  $('#cl-first').value = client ? client.first_visit || '' : '';
+  $('#cl-source').value = client ? client.source || 'Indicação' : 'Indicação';
+  $('#cl-notes').value = client ? client.notes || '' : '';
+  dlg.dataset.fromAppt = fromAppt ? '1' : '';
+  // Client deactivate button
+  dlg.querySelector('#btn-deactivate-client')?.remove();
+  if (client) {
+    const btn = h('button', 'btn', client.active === false ? 'Reativar' : 'Desativar'); btn.type = 'button'; btn.id = 'btn-deactivate-client';
+    btn.setAttribute('data-variant', 'outline');
+    btn.addEventListener('click', async () => {
+      await saveRecord('clients', client.id, { active: client.active === false }, 'client', 'cliente');
+      dlg.close(); renderSection();
+    });
+    dlg.querySelector('form').append(btn);
+  }
+  dlg.showModal();
+}
+$('#form-client').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = $('#client-id').value;
+  const payload = {
+    full_name: $('#cl-name').value.trim(), phone: digitsOnly($('#cl-phone').value),
+    email: $('#cl-email').value.trim(), birth_date: $('#cl-birth').value || null,
+    first_visit: $('#cl-first').value || null, source: $('#cl-source').value, notes: $('#cl-notes').value.trim(), active: true
+  };
+  const fromAppt = $('#dlg-client').dataset.fromAppt === '1';
+  if (!id) {
+    // Create and select in the appointment dialog
+    await saveRecord('clients', null, payload, 'client', 'cliente');
+    $('#dlg-client').close();
+    if (fromAppt) {
+      await loadClients();
+      const created = state.clients[state.clients.length - 1];
+      const sel = $('#appt-client');
+      sel.replaceChildren(); state.clients.forEach(c => sel.append(new Option(`${c.full_name} · ${c.phone}`, c.id)));
+      if (created) sel.value = created.id;
+    } else {
+      await renderSection();
+    }
+  } else {
+    await saveRecord('clients', id, payload, 'client', 'cliente');
+    $('#dlg-client').close();
+    await renderSection();
+  }
+});
+
+// ============================================================
+// SERVIÇOS
+// ============================================================
+async function renderServices(root) {
+  await loadServices();
+  const tableHost = h('div', '');
+  const addBtn = h('button', 'btn', 'Novo serviço');
+  addBtn.addEventListener('click', () => openServiceDialog(null));
+  const exportBtn = h('button', 'btn', 'Exportar CSV'); exportBtn.setAttribute('data-variant', 'outline');
+  exportBtn.addEventListener('click', () => { exportCSV('servicos.csv', state.services); window.skipUI.toast('Serviços exportados em CSV', { type: 'success' }); });
+  const cols = [
+    { key: 'name', label: 'Serviço', sortable: true, render: (v, r) => h('div', '', h('strong', '', r.name), h('div', 'text-xs muted', r.active ? 'Ativo' : 'Inativo')) },
+    { key: 'duration_min', label: 'Duração', align: 'right', render: v => `${v} min` },
+    { key: 'price', label: 'Preço', align: 'right', render: v => BRL(v) },
+    { key: 'commission_pct', label: 'Comissão', align: 'right', render: v => `${v}%` },
+    { key: 'comm_value', label: 'Comissão em R$', align: 'right', render: (v, r) => BRL(commissionValue(r.price, r.commission_pct)) },
+    { key: 'active', label: 'Situação', render: v => window.skipUI.badge(v ? 'Ativo' : 'Inativo', v ? 'secondary' : 'outline') },
+    { key: 'actions', label: '', render: (v, r) => { const b = h('button', 'btn', 'Editar'); b.setAttribute('data-variant', 'ghost'); b.setAttribute('data-size', 'sm'); b.addEventListener('click', () => openServiceDialog(r)); return b; } }
+  ];
+  window.skipUI.table(tableHost, { columns: cols, rows: state.services, pageSize: 10, empty: 'Nenhum serviço cadastrado. Cadastre o primeiro serviço do salão.' });
+  const activeCount = state.services.filter(s => s.active).length;
+  const avgPrice = state.services.length ? state.services.reduce((s, x) => s + Number(x.price), 0) / state.services.length : 0;
+  root.replaceChildren(
+    pageHead('Serviços', 'Serviços e comissões', 'Preço de tabela, duração e comissão por serviço. Valem para todas as profissionais.', [addBtn, exportBtn]),
+    h('div', 'row gap-2 mb-3', h('span', 'badge', `${activeCount} ativos`), h('span', 'badge', `Preço médio ${BRL(avgPrice)}`)),
+    h('div', 'card-soft', h('h3', '', 'Tabela de serviços'), h('p', 'sub', 'Comissão em R$ = preço de tabela × percentual. Edite o serviço para alterar qualquer valor.'), tableHost),
+    h('p', 'helper', 'A comissão é definida por serviço, igual para todas as profissionais.')
+  );
+}
+function openServiceDialog(svc) {
+  $('#dlg-service-title').textContent = svc ? 'Editar serviço' : 'Novo serviço';
+  $('#service-id').value = svc ? svc.id : '';
+  $('#sv-name').value = svc ? svc.name : '';
+  $('#sv-dur').value = svc ? svc.duration_min : 45;
+  $('#sv-price').value = svc ? svc.price : 60;
+  $('#sv-comm').value = svc ? svc.commission_pct : 40;
+  $('#sv-active').value = svc && !svc.active ? '0' : '1';
+  $('#dlg-service').showModal();
+}
+$('#form-service').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = $('#service-id').value;
+  await saveRecord('services', id || null, {
+    name: $('#sv-name').value.trim(), duration_min: Number($('#sv-dur').value),
+    price: Number($('#sv-price').value), commission_pct: Number($('#sv-comm').value),
+    active: $('#sv-active').value === '1'
+  }, 'service', 'serviço');
+  $('#dlg-service').close();
+  await renderSection();
+});
+
+// ============================================================
+// PROFISSIONAIS
+// ============================================================
+async function renderPros(root) {
+  await loadProfessionals();
+  const tableHost = h('div', '');
+  const addBtn = h('button', 'btn', 'Nova profissional');
+  addBtn.addEventListener('click', () => openProDialog(null));
+  const cols = [
+    { key: 'display_name', label: 'Nome de exibição', sortable: true, render: (v, r) => h('div', 'row gap-2', h('span', 'cal-dot').also?.call ? null : null, h('strong', '', r.display_name)) },
+    { key: 'color', label: 'Cor', render: v => { const d = h('span', 'row gap-2', h('span', 'cal-dot'), v || '—'); d.querySelector('.cal-dot').style.background = v || '#999'; return d; } },
+    { key: 'login_email', label: 'E-mail de login', render: v => v || '—' },
+    { key: 'active', label: 'Ativo', render: v => window.skipUI.badge(v ? 'Sim' : 'Não', v ? 'secondary' : 'outline') },
+    { key: 'actions', label: '', render: (v, r) => { const b = h('button', 'btn', 'Editar'); b.setAttribute('data-variant', 'ghost'); b.setAttribute('data-size', 'sm'); b.addEventListener('click', () => openProDialog(r)); return b; } }
+  ];
+  // Build display_name cell with colour dot
+  cols[0].render = (v, r) => { const row = h('div', 'row gap-2'); const d = h('span', 'cal-dot'); d.style.background = r.color || '#999'; row.append(d, h('strong', '', r.display_name)); return row; };
+  window.skipUI.table(tableHost, { columns: cols, rows: state.professionals, empty: 'Nenhuma profissional cadastrada. Cadastre a primeira para montar a agenda.' });
+  root.replaceChildren(
+    pageHead('Profissionais', 'Equipe de atendimento', 'Cada profissional aparece como coluna na agenda, na cor cadastrada.', addBtn),
+    h('div', 'card-soft', h('h3', '', 'Equipe'), h('p', 'sub', 'A comissão é definida por serviço, igual para todas as profissionais.'), tableHost),
+    h('p', 'helper', 'E-mail de login vinculado: use o mesmo e-mail cadastrado na autenticação do Supabase.')
+  );
+}
+function openProDialog(p) {
+  $('#dlg-pro-title').textContent = p ? 'Editar profissional' : 'Nova profissional';
+  $('#pro-id').value = p ? p.id : '';
+  $('#pro-name').value = p ? p.display_name : '';
+  $('#pro-color').value = p ? p.color || '#b5654a' : '#b5654a';
+  $('#pro-email').value = p ? p.login_email || '' : '';
+  $('#pro-active').value = p && !p.active ? '0' : '1';
+  $('#dlg-pro').showModal();
+}
+$('#form-pro').addEventListener('submit', async e => {
+  e.preventDefault();
+  const id = $('#pro-id').value;
+  await saveRecord('professionals', id || null, {
+    display_name: $('#pro-name').value.trim(), color: $('#pro-color').value,
+    login_email: $('#pro-email').value.trim(), active: $('#pro-active').value === '1'
+  }, 'pro', 'profissional');
+  $('#dlg-pro').close();
+  await renderSection();
+});
+
+// ============================================================
+// FECHAMENTO DO DIA
+// ============================================================
+async function renderClosing(root) {
+  await Promise.all([loadAppointments(), loadProfessionals(), loadServices()]);
+  const date = state.closingDate;
+  const input = h('input', 'input'); input.type = 'date'; input.value = date; input.style.maxWidth = '180px';
+  input.setAttribute('aria-label', 'Data do fechamento');
+  input.addEventListener('change', () => { state.closingDate = input.value; renderSection(); });
+  const exportBtn = h('button', 'btn', 'Exportar fechamento (CSV)');
+  exportBtn.addEventListener('click', () => exportClosing(date));
+  const printBtn = h('button', 'btn', 'Imprimir'); printBtn.setAttribute('data-variant', 'outline');
+  printBtn.addEventListener('click', () => { window.print(); window.skipUI.toast('Fechamento enviado para impressão', { type: 'success' }); });
+
+  const done = state.appointments.filter(a => apptDate(a) === date && a.status === 'concluido');
+  const revenue = done.reduce((s, a) => s + Number(a.price || 0), 0);
+  const ticket = done.length ? revenue / done.length : 0;
+  const payRows = ['dinheiro', 'pix', 'debito', 'credito', 'outro'].map(m => {
+    const list = done.filter(a => a.payment_method === m);
+    return { method: PAY_LABEL[m], qty: list.length, total: list.reduce((s, a) => s + Number(a.price || 0), 0) };
+  });
+  const payTotal = payRows.reduce((s, r) => s + r.total, 0);
+  const proRows = state.professionals.filter(p => p.active).map(p => {
+    const list = done.filter(a => a.professional_id === p.id);
+    const comm = list.reduce((s, a) => s + commissionValue(a.price, a.commission_pct), 0);
+    return { name: p.display_name, count: list.length, revenue: list.reduce((s, a) => s + Number(a.price), 0), commission: comm };
+  });
+  const commTotal = proRows.reduce((s, r) => s + r.commission, 0);
+  const missed = state.appointments.filter(a => apptDate(a) === date && a.status === 'faltou').length;
+
+  const payTable = h('div', '');
+  window.skipUI.table(payTable, { columns: [
+    { key: 'method', label: 'Forma de pagamento' },
+    { key: 'qty', label: 'Quantidade', align: 'right' },
+    { key: 'total', label: 'Total', align: 'right', render: v => BRL(v) }
+  ], rows: [...payRows, { method: 'Total geral', qty: payRows.reduce((s, r) => s + r.qty, 0), total: payTotal }], empty: 'Nenhum pagamento no dia.' });
+
+  const proTable = h('div', '');
+  window.skipUI.table(proTable, { columns: [
+    { key: 'name', label: 'Profissional' },
+    { key: 'count', label: 'Atendimentos', align: 'right' },
+    { key: 'revenue', label: 'Faturamento', align: 'right', render: v => BRL(v) },
+    { key: 'commission', label: 'Comissão', align: 'right', render: v => BRL(v) }
+  ], rows: proRows, empty: 'Nenhuma profissional ativa.' });
+
+  root.replaceChildren(
+    pageHead('Fechamento', `Fechamento de ${fmtDate(date)}`, 'Resumo do caixa do dia. Considera apenas atendimentos concluídos.', [input, exportBtn, printBtn]),
+    h('div', 'grid-kpi',
+      kpi('Atendimentos concluídos', done.length, 'no dia selecionado'),
+      kpi('Faturamento do dia', BRL(revenue), 'soma dos concluídos'),
+      kpi('Ticket médio', BRL(ticket), 'faturamento ÷ atendimentos'),
+      kpi('Faltas no dia', missed, 'agendamentos não comparecidos')
+    ),
+    h('div', 'hero-card mb-4', h('div', 'hero-label', 'Total de comissões do dia'), h('div', 'hero-value', BRL(commTotal)), h('div', 'hero-caption', 'Preço × percentual de cada serviço concluído')),
+    h('div', 'grid-2',
+      h('div', 'card-soft', h('h3', '', 'Por forma de pagamento'), h('p', 'sub', 'Quantidade e total recebido em cada forma.'), payTable),
+      h('div', 'card-soft', h('h3', '', 'Comissão por profissional'), h('p', 'sub', 'Atendimentos concluídos no dia e comissão gerada.'), proTable)
+    )
+  );
+}
+function kpi(label, value, caption) {
+  return h('div', 'card-soft', h('div', 'kpi-lbl', label), h('div', 'kpi-val', value), h('div', 'kpi-cap', caption));
+}
+function exportClosing(date) {
+  const done = state.appointments.filter(a => apptDate(a) === date && a.status === 'concluido');
+  const rows = done.map(a => ({
+    data: fmtDate(date), horario: apptTime(a), cliente: clientById(a.client_id)?.full_name || '',
+    servico: serviceById(a.service_id)?.name || '', profissional: proById(a.professional_id)?.display_name || '',
+    pagamento: PAY_LABEL[a.payment_method] || '', valor: Number(a.price).toFixed(2).replace('.', ','),
+    comissao: commissionValue(a.price, a.commission_pct).toFixed(2).replace('.', ',')
+  }));
+  exportCSV(`fechamento-${date}.csv`, rows);
+  window.skipUI.toast('Fechamento exportado em CSV', { type: 'success' });
+}
+
+// CSV utility (browser only)
+function exportCSV(filename, rows) {
+  if (!rows || !rows.length) { window.skipUI.toast('Nada para exportar ainda', { type: 'error' }); return; }
+  const keys = Object.keys(rows[0]).filter(k => !['render'].includes(k));
+  const esc2 = v => { const s = v == null ? '' : (typeof v === 'object' ? JSON.stringify(v) : String(v)); return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const csv = [keys.join(';'), ...rows.map(r => keys.map(k => esc2(r[k])).join(';'))].join('\n');
+  const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+  const a = h('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+}
+
+// ============================================================
+// PAINEL DO MÊS
+// ============================================================
+async function renderPanel(root) {
+  await Promise.all([loadAppointments(), loadClients(), loadProfessionals(), loadServices()]);
+  const month = state.panelMonth;
+  const mInput = h('input', 'input'); mInput.type = 'month'; mInput.value = month; mInput.style.maxWidth = '200px';
+  mInput.addEventListener('change', () => { state.panelMonth = mInput.value; renderSection(); });
+
+  const inMonth = state.appointments.filter(a => monthKey(apptDate(a)) === month);
+  const done = inMonth.filter(a => a.status === 'concluido');
+  const revenue = done.reduce((s, a) => s + Number(a.price || 0), 0);
+  const ticket = done.length ? revenue / done.length : 0;
+  const commissions = done.reduce((s, a) => s + commissionValue(a.price, a.commission_pct), 0);
+  const scheduledClosed = inMonth.filter(a => ['concluido', 'faltou'].includes(a.status)).length;
+  const missRate = scheduledClosed ? inMonth.filter(a => a.status === 'faltou').length / scheduledClosed : 0;
+
+  const proRows = state.professionals.filter(p => p.active).map(p => {
+    const list = done.filter(a => a.professional_id === p.id);
+    return { name: p.display_name, count: list.length, revenue: list.reduce((s, a) => s + Number(a.price), 0), commission: list.reduce((s, a) => s + commissionValue(a.price, a.commission_pct), 0) };
+  });
+
+  // Top 10 clients this month
+  const spendMap = {};
+  done.forEach(a => { spendMap[a.client_id] = (spendMap[a.client_id] || 0) + Number(a.price); });
+  const topClients = Object.entries(spendMap).map(([id, total]) => ({ name: clientById(id)?.full_name || '—', phone: clientById(id)?.phone || '', total }))
+    .sort((a, b) => b.total - a.total).slice(0, 10);
+
+  // Inactive clients (>45 days since last completed visit)
+  const today = todayISO();
+  const lastVisit = {};
+  state.appointments.filter(a => a.status === 'concluido').forEach(a => {
+    const d = apptDate(a); if (!lastVisit[a.client_id] || d > lastVisit[a.client_id]) lastVisit[a.client_id] = d;
+  });
+  const inactive = state.clients.filter(c => c.active !== false && lastVisit[c.id] && daysBetween(lastVisit[c.id], today) > 45)
+    .map(c => ({ ...c, days: daysBetween(lastVisit[c.id], today) })).sort((a, b) => b.days - a.days);
+
+  // Birthdays this month
+  const bdays = state.clients.filter(c => c.birth_date && c.birth_date.slice(5, 7) === month.slice(5, 7))
+    .sort((a, b) => a.birth_date.slice(8).localeCompare(b.birth_date.slice(8)));
+
+  const topTable = h('div', '');
+  window.skipUI.table(topTable, { columns: [
+    { key: 'name', label: 'Cliente' },
+    { key: 'phone', label: 'Telefone', render: v => fmtPhone(v) },
+    { key: 'total', label: 'Gasto no mês', align: 'right', render: v => BRL(v) }
+  ], rows: topClients, empty: 'Nenhum atendimento concluído neste mês.' });
+
+  const proTable = h('div', '');
+  window.skipUI.table(proTable, { columns: [
+    { key: 'name', label: 'Profissional' },
+    { key: 'count', label: 'Atendimentos', align: 'right' },
+    { key: 'revenue', label: 'Faturamento', align: 'right', render: v => BRL(v) },
+    { key: 'commission', label: 'Comissão', align: 'right', render: v => BRL(v) }
+  ], rows: proRows, empty: 'Nenhuma profissional ativa.' });
+
+  const inactiveBox = inactive.length ? h('div', 'stack gap-2', ...inactive.map(c => {
+    const row = h('div', 'row between panel p-3');
+    row.style.padding = '10px 12px';
+    const msg = `Oi ${firstName(c.full_name)}! Faz ${c.days} dias que não te vemos no ${state.settings.salon_name}. Que tal marcar um horário? Temos horários essa semana.`;
+    const wa = h('a', 'wa-btn font-medium text-sm', 'WhatsApp de retorno'); wa.href = waLink(c.phone, msg); wa.target = '_blank'; wa.rel = 'noopener';
+    row.append(h('div', '', h('strong', '', c.full_name), h('div', 'text-xs muted', `${fmtPhone(c.phone)} · ${c.days} dias sem voltar`)), wa);
+    return row;
+  })) : emptyNode('Ninguém sumida', 'Todas as clientes voltaram nos últimos 45 dias.', null);
+
+  const bdayBox = bdays.length ? h('div', 'stack gap-2', ...bdays.map(c => {
+    const row = h('div', 'row between');
+    const msg = `Feliz aniversário, ${firstName(c.full_name)}! Desejamos um dia lindo. Ganhe um presente especial no ${state.settings.salon_name}.`;
+    const wa = h('a', 'wa-btn text-sm', 'Parabenizar'); wa.href = waLink(c.phone, msg); wa.target = '_blank'; wa.rel = 'noopener';
+    row.append(h('div', '', h('strong', '', c.full_name), h('div', 'text-xs muted', fmtDate(c.birth_date).slice(0, 5))), wa);
+    return row;
+  })) : emptyNode('Nenhum aniversariante', 'Sem aniversários cadastrados para este mês.', null);
+
+  const monthLabel = new Date(month + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+  root.replaceChildren(
+    pageHead('Painel', `Painel de ${monthLabel}`, 'Indicadores do mês a partir de agendamentos, clientes e profissionais.', mInput),
+    h('div', 'grid-kpi',
+      kpi('Faturamento', BRL(revenue), 'atendimentos concluídos'),
+      kpi('Atendimentos concluídos', done.length, 'no mês'),
+      kpi('Ticket médio', BRL(ticket), 'faturamento ÷ atendimentos'),
+      kpi('Comissões do mês', BRL(commissions), 'soma por serviço'),
+      kpi('Taxa de faltas', `${(missRate * 100).toFixed(1).replace('.', ',')}%`, 'faltas ÷ (concluídos + faltas)')
+    ),
+    h('div', 'grid-2',
+      h('div', 'card-soft', h('h3', '', 'Comissão por profissional'), h('p', 'sub', 'Quanto cada profissional gerou no mês.'), proTable),
+      h('div', 'card-soft', h('h3', '', 'Top 10 clientes do mês'), h('p', 'sub', 'Quem mais gastou em atendimentos concluídos.'), topTable)
+    ),
+    h('div', 'grid-2',
+      h('div', 'card-soft', h('h3', '', 'Sem voltar há mais de 45 dias'), h('p', 'sub', 'Clientes para chamar de volta com mensagem pronta.'), inactiveBox),
+      h('div', 'card-soft', h('h3', '', 'Aniversariantes do mês'), h('p', 'sub', 'Parabenize e ofereça um agrado do salão.'), bdayBox)
+    )
+  );
+}
+
+// ============================================================
+// AUDITORIA
+// ============================================================
+function describeChange(row) {
+  const before = row.before_data || {}; const after = row.after_data || {};
+  const ignore = ['id', 'created_at', 'updated_at'];
+  if (row.action === 'INSERT' || row.action === 'Inclusão') return 'Registro incluído';
+  if (row.action === 'DELETE' || row.action === 'Exclusão') return 'Registro excluído';
+  const parts = [];
+  Object.keys(after).forEach(k => {
+    if (ignore.includes(k)) return;
+    if (JSON.stringify(before[k]) === JSON.stringify(after[k])) return;
+    const label = k.replace(/_/g, ' ');
+    const fmtV = (k === 'price' ? BRL : (v => v)) ;
+    if (k === 'price') parts.push(`Valor alterado de ${BRL(before[k])} para ${BRL(after[k])}`);
+    else parts.push(`${cap(label)} alterado de "${before[k] ?? '—'}" para "${after[k] ?? '—'}"`);
+  });
+  return parts.length ? parts.join('; ') : 'Alteração sem campos visíveis';
+}
+function actionLabel(a) {
+  return { INSERT: 'Inclusão', UPDATE: 'Alteração', DELETE: 'Exclusão' }[a] || a;
+}
+async function renderAudit(root) {
+  await loadAudit();
+  if (!state.auditRows.length && state.useMock) {
+    state.auditRows = [
+      { id: 'au1', created_at: new Date().toISOString(), table_name: 'services', action: 'UPDATE', actor_name: 'Administradora', actor_role: 'admin', before_data: { price: 80, name: 'Manicure' }, after_data: { price: 90, name: 'Manicure' } },
+      { id: 'au2', created_at: new Date(Date.now() - 3600e3).toISOString(), table_name: 'appointments', action: 'INSERT', actor_name: 'Administradora', actor_role: 'admin', before_data: null, after_data: {} },
+      { id: 'au3', created_at: new Date(Date.now() - 7200e3).toISOString(), table_name: 'clients', action: 'UPDATE', actor_name: 'Administradora', actor_role: 'admin', before_data: { phone: '11900001111' }, after_data: { phone: '11987654321' } }
+    ];
+  }
+  const tSel = h('select', 'input'); tSel.setAttribute('aria-label', 'Filtrar por tabela');
+  [['', 'Todas as tabelas'], ['appointments', 'Agendamentos'], ['clients', 'Clientes'], ['services', 'Serviços'], ['professionals', 'Profissionais'], ['settings', 'Configurações']].forEach(([v, l]) => tSel.append(new Option(l, v)));
+  const aSel = h('select', 'input'); aSel.setAttribute('aria-label', 'Filtrar por ação');
+  [['', 'Todas as ações'], ['INSERT', 'Inclusão'], ['UPDATE', 'Alteração'], ['DELETE', 'Exclusão']].forEach(([v, l]) => aSel.append(new Option(l, v)));
+  tSel.value = state.auditTable; aSel.value = state.auditAction;
+  const tableHost = h('div', '');
+  function render() {
+    const rows = state.auditRows.filter(r => (!state.auditTable || r.table_name === state.auditTable) && (!state.auditAction || r.action === state.auditAction))
+      .map(r => ({ ...r, quando: fmtDateTime(r.created_at), acao: actionLabel(r.action), resumo: describeChange(r) }));
+    window.skipUI.table(tableHost, { columns: [
+      { key: 'quando', label: 'Data e hora' },
+      { key: 'table_name', label: 'Tabela' },
+      { key: 'acao', label: 'Ação', render: v => window.skipUI.badge(v, v === 'Exclusão' ? 'destructive' : 'secondary') },
+      { key: 'actor_name', label: 'Quem fez', render: (v, r) => v || '—' },
+      { key: 'actor_role', label: 'Papel', render: v => v || '—' },
+      { key: 'resumo', label: 'O que mudou' }
+    ], rows, pageSize: 15, empty: 'Nenhuma alteração registrada com estes filtros.' });
+  }
+  tSel.addEventListener('change', () => { state.auditTable = tSel.value; render(); });
+  aSel.addEventListener('change', () => { state.auditAction = aSel.value; render(); });
+  const exportBtn = h('button', 'btn', 'Exportar CSV'); exportBtn.setAttribute('data-variant', 'outline');
+  exportBtn.addEventListener('click', () => exportCSV('auditoria.csv', state.auditRows.map(r => ({ data: fmtDateTime(r.created_at), tabela: r.table_name, acao: actionLabel(r.action), quem: r.actor_name, papel: r.actor_role, resumo: describeChange(r) }))));
+  root.replaceChildren(
+    pageHead('Auditoria', 'Histórico de alterações', 'Últimas 100 alterações. Mostra o que mudou em cada registro e quem fez.', exportBtn),
+    h('div', 'toolbar', tSel, aSel),
+    h('div', 'card-soft', h('h3', '', 'Registro de alterações'), h('p', 'sub', 'Valores antigos e novos são comparados automaticamente para gerar o resumo.'), tableHost)
+  );
+  render();
+}
+
+// ============================================================
+// CONFIGURAÇÕES
+// ============================================================
+async function renderConfig(root) {
+  await loadSettings();
+  const s = state.settings;
+  const salon = h('input', 'input'); salon.value = s.salon_name || '';
+  const open = h('input', 'input'); open.type = 'time'; open.value = s.open_time || '08:00';
+  const close = h('input', 'input'); close.type = 'time'; close.value = s.close_time || '18:00';
+  const slot = h('input', 'input'); slot.type = 'number'; slot.min = 5; slot.step = 5; slot.value = s.slot_minutes || 30;
+  const cancel = h('input', 'input'); cancel.type = 'number'; cancel.min = 0; cancel.value = s.cancel_window_hours ?? 24;
+  const logo = h('input', 'input'); logo.type = 'url'; logo.placeholder = 'https://.../logo.png';
+  logo.value = s.logo_url || '';
+
+  // Horario por dia da semana
+  const DAYS = [['1','Segunda'],['2','Terça'],['3','Quarta'],['4','Quinta'],['5','Sexta'],['6','Sábado'],['0','Domingo']];
+  const wdCfg = (s.weekdays && typeof s.weekdays === 'object') ? s.weekdays : {};
+  const dayRows = DAYS.map(([key, label]) => {
+    const cfg = wdCfg[key];
+    const closed = cfg === false;
+    const row = h('div', 'row gap-2 align-center');
+    row.style.flexWrap = 'wrap';
+    const nm = h('span', 'text-sm font-medium', label); nm.style.minWidth = '80px';
+    const dOpen = h('input', 'input'); dOpen.type = 'time'; dOpen.value = (cfg && cfg.open) || s.open_time || '08:00';
+    dOpen.style.maxWidth = '110px';
+    const dClose = h('input', 'input'); dClose.type = 'time'; dClose.value = (cfg && cfg.close) || s.close_time || '18:00';
+    dClose.style.maxWidth = '110px';
+    const ativo = h('input'); ativo.type = 'checkbox'; ativo.checked = !closed;
+    ativo.setAttribute('aria-label', `Abre ${label}`);
+    const lblAtivo = h('span', 'text-sm muted', 'abre');
+    dOpen.disabled = closed; dClose.disabled = closed;
+    ativo.addEventListener('change', () => { dOpen.disabled = !ativo.checked; dClose.disabled = !ativo.checked; });
+    row.append(nm, dOpen, h('span', 'text-sm muted', 'às'), dClose, ativo, lblAtivo);
+    return { key, row, dOpen, dClose, ativo };
+  });
+  const dayBox = h('div', 'div'); dayBox.style.display = 'flex'; dayBox.style.flexDirection = 'column'; dayBox.style.gap = '8px';
+  dayRows.forEach(r => dayBox.append(r.row));
+  const form = h('form', 'field-grid');
+  const field = (label, input, helper) => h('div', 'field', h('label', '', label), input, helper ? h('span', 'helper', helper) : '');
+  form.append(
+    field('Nome do salão', salon, 'Aparece no topo do painel e nas mensagens.'),
+    field('Horário de abertura', open, 'Primeiro horário da grade.'),
+    field('Horário de fechamento', close, 'Último horário da grade.'),
+    field('Duração da grade (min)', slot, 'Intervalo entre linhas da agenda.'),
+    field('Janela de cancelamento (horas)', cancel, 'Antecedência mínima para cancelar sem cobrança.'),
+    field('Logo (link de imagem)', logo, 'Cole o link de uma imagem quadrada. Deixe vazio para usar a inicial do nome.'),
+    field('Horário por dia da semana', dayBox, 'Marque os dias que abrem e ajuste a hora. O sábado pode fechar mais cedo que a semana.')
+  );
+  const saveBtn = h('button', 'btn', 'Salvar configurações'); saveBtn.type = 'submit';
+  form.append(h('div', 'row justify-end', saveBtn));
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    const weekdays = {};
+    dayRows.forEach(r => {
+      if (!r.ativo.checked) { weekdays[r.key] = false; }
+      else if (r.dOpen.value !== open.value || r.dClose.value !== close.value) { weekdays[r.key] = { open: r.dOpen.value, close: r.dClose.value }; }
+      else { weekdays[r.key] = true; }
+    });
+    const payload = { salon_name: salon.value.trim(), open_time: open.value, close_time: close.value, slot_minutes: Number(slot.value), cancel_window_hours: Number(cancel.value), logo_url: logo.value.trim() || null, weekdays };
+    try {
+      if (!state.useMock) await api('/rest/v1/settings?id=not.is.null', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) });
+      state.settings = { ...state.settings, ...payload };
+      BRAND.name = payload.salon_name; BRAND.logo = payload.logo_url || '';
+      setHeader();
+      window.skipUI.toast('Configurações salvas', { type: 'success' });
+    } catch (err) { if (err.message === '__SESSION_EXPIRED__') return backToLogin(); showError(err.message); window.skipUI.toast('Não foi possível salvar', { type: 'error' }); }
+  });
+
+  const exportAll = h('button', 'btn', 'Exportar todos os dados (CSV)'); exportAll.setAttribute('data-variant', 'outline');
+  exportAll.addEventListener('click', () => {
+    exportCSV('clientes.csv', state.clients);
+    exportCSV('agendamentos.csv', state.appointments);
+    exportCSV('servicos.csv', state.services);
+    exportCSV('profissionais.csv', state.professionals);
+    window.skipUI.toast('Quatro arquivos CSV gerados', { type: 'success' });
+  });
+  const changeConn = h('button', 'btn', 'Trocar conexão'); changeConn.setAttribute('data-variant', 'secondary');
+  changeConn.addEventListener('click', openConnDialog);
+  const logoutBtn = h('button', 'btn', 'Sair'); logoutBtn.setAttribute('data-variant', 'destructive');
+  logoutBtn.addEventListener('click', logout);
+
+  const masked = maskUrl(LS.url);
+  root.replaceChildren(
+    pageHead('Configurações', 'Ajustes do salão', 'Dados do estabelecimento, grade da agenda e conexão com o banco.', null),
+    h('div', 'grid-2',
+      h('div', 'card-soft', h('h3', '', 'Dados do salão'), h('p', 'sub', 'Horários e regras usados na agenda e nas mensagens.'), form),
+      h('div', 'stack gap-3',
+        h('div', 'card-soft', h('h3', '', 'Conexão atual'), h('p', 'sub', 'Projeto Supabase conectado a esta área.'),
+          h('div', 'row between mb-2', h('span', 'text-sm', 'Projeto'), h('span', 'badge', masked)),
+          h('div', 'row gap-2', changeConn, logoutBtn)),
+        h('div', 'card-soft', h('h3', '', 'Exportação'), h('p', 'sub', 'Gera quatro arquivos CSV no seu navegador: clientes, agendamentos, serviços e profissionais.'), exportAll)
+      )
+    )
+  );
+}
+function openConnDialog() {
+  $('#conn-url').value = LS.url; $('#conn-key').value = LS.key;
+  $('#dlg-conn').showModal();
+}
+$('#btn-save-conn').addEventListener('click', () => {
+  const u = $('#conn-url').value.trim(), k = $('#conn-key').value.trim();
+  if (!u || !k) return;
+  LS.url = u.replace(/\/$/, ''); LS.key = k; LS.clearSession();
+  $('#dlg-conn').close();
+  window.skipUI.toast('Conexão atualizada. Entre novamente.', { type: 'success' });
+  backToLogin();
+});
+
+// ============================================================
+// Auth & flow
+// ============================================================
+function showView(id) {
+  ['view-setup', 'view-login', 'view-forbidden', 'view-app'].forEach(v => $('#' + v).hidden = v !== id);
+  $('#bottom-nav').style.display = id === 'view-app' ? 'flex' : 'none';
+}
+function backToLogin() { LS.clearSession(); showView(LS.url && LS.key ? 'view-login' : 'view-setup'); }
+
+async function logout() {
+  LS.clearSession();
+  showView(LS.url && LS.key ? 'view-login' : 'view-setup');
+  window.skipUI.toast('Você saiu da área do admin');
+}
+
+$('#form-setup').addEventListener('submit', e => {
+  e.preventDefault();
+  LS.url = $('#setup-url').value.trim().replace(/\/$/, '');
+  LS.key = $('#setup-key').value.trim();
+  window.skipUI.toast('Configuração salva', { type: 'success' });
+  showView('view-login');
+});
+$('#btn-back-setup').addEventListener('click', () => { showView('view-setup'); $('#setup-url').value = LS.url; $('#setup-key').value = LS.key; });
+
+$('#form-login').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#login-error'); err.hidden = true;
+  const btn = $('#btn-login'); btn.disabled = true; btn.textContent = 'Entrando…';
+  try {
+    const res = await fetch(`${LS.url}/auth/v1/token?grant_type=password`, {
+      method: 'POST',
+      headers: { apikey: LS.key, ...authHeader('', LS.key), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: $('#login-email').value.trim(), password: $('#login-pass').value })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || 'E-mail ou senha inválidos.');
+    LS.setTokens(data.access_token, data.refresh_token);
+    localStorage.setItem('esmalteria_userid', data.user.id);
+    await bootAfterLogin(data.user.id);
+  } catch (ex) {
+    err.hidden = false; err.textContent = ex.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Entrar';
+  }
+});
+
+async function bootAfterLogin(userId) {
+  try {
+    const rows = await api(`/rest/v1/profiles?select=*&id=eq.${userId}`);
+    const profile = rows && rows[0];
+    if (!profile || profile.role !== 'admin') {
+      showView('view-forbidden'); return;
+    }
+    state.profile = profile; state.userId = userId;
+    $('#user-badge').textContent = profile.full_name || 'Administradora';
+    showView('view-app');
+    renderNav();
+    await loadSettings();
+    setHeader();
+    await goSection(state.section);
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+    // Profile fetch failed without auth issues: fall back to demo mode so the admin can still explore
+    state.useMock = true;
+    state.profile = { role: 'admin', full_name: 'Administradora' };
+    $('#user-badge').textContent = 'Administradora';
+    showView('view-app');
+    renderNav();
+    setHeader();
+    showError(`${e.message} Exibindo dados de demonstração.`);
+    await goSection(state.section);
+  }
+}
+
+$('#btn-forbidden-logout').addEventListener('click', logout);
+$('#btn-logout-side').addEventListener('click', logout);
+$('#btn-logout-top').addEventListener('click', logout);
+$('#global-error-close').addEventListener('click', hideError);
+
+// Bootstrap
+document.addEventListener('DOMContentLoaded', async () => {
+  // Preselect salon name in setup-style defaults via settings mock
+  BRAND.apply();
+  if (!LS.url || !LS.key) { showView('view-setup'); return; }
+  const userId = localStorage.getItem('esmalteria_userid');
+  if (LS.access && userId) {
+    await bootAfterLogin(userId);
+  } else {
+    showView('view-login');
+  }
+});
+</script>
+</body>
+</html>
