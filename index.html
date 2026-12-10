@@ -1189,7 +1189,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 <section id="view-forbidden" class="setup-wrap" hidden>
   <div class="card setup-card shell-fade">
     <h1 class="text-xl font-bold mb-1">Acesso restrito</h1>
-    <p class="text-sm mt-2">Esta área é exclusiva do administrador. Fale com a responsável.</p>
+    <p class="text-sm mt-2" id="forbidden-reason">Esta área é exclusiva do administrador. Fale com a responsável.</p>
     <button class="btn w-full mt-3" data-variant="outline" id="btn-forbidden-logout">Sair</button>
   </div>
 </section>
@@ -1218,6 +1218,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
       </div>
       <div class="row gap-2">
         <span class="badge" data-variant="secondary" id="user-badge">Administradora</span>
+        <button class="btn" data-variant="ghost" data-size="sm" id="btn-mode">Modo dono</button>
         <button class="btn" data-variant="outline" data-size="sm" id="btn-logout-top">Sair</button>
       </div>
     </header>
@@ -1284,7 +1285,8 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
           </div>
           <div class="field">
             <label for="appt-commission">Comissão (%)</label>
-            <input class="input" id="appt-commission" type="number" min="0" max="100" step="1" value="0">
+            <input class="input" id="appt-commission" type="number" readonly disabled tabindex="-1">
+            <span class="helper">Vem do serviço. Só muda em Serviços.</span>
           </div>
           <div class="field">
             <label for="appt-pay">Forma de pagamento</label>
@@ -1586,7 +1588,7 @@ const LS = {
   clearSession() { localStorage.removeItem('esmalteria_access'); localStorage.removeItem('esmalteria_refresh'); localStorage.removeItem('esmalteria_userid'); }
 };
 const state = {
-  profile: null, userId: null, settings: { ...MOCK.settings },
+  advances: [], profile: null, userId: null, settings: { ...MOCK.settings },
   professionals: [], services: [], clients: [], appointments: [],
   auditRows: [], section: 'agenda', agendaDate: todayISO(),
   useMock: false, apptFilterDate: null, clientSort: 'spent', clientQuery: '',
@@ -1690,6 +1692,9 @@ async function loadAppointments() {
   // leitura passa por uma funcao do banco: a comissao nao vem para a profissional
   state.appointments = await loadTable('/rest/v1/rpc/list_appointments', MOCK.appointments);
 }
+async function loadAdvances() {
+  state.advances = await loadTable('/rest/v1/advances?select=*&order=period_month.desc', []);
+}
 async function loadAudit() {
   state.auditRows = await loadTable('/rest/v1/audit_log?select=*&order=created_at.desc&limit=100', []);
 }
@@ -1731,6 +1736,18 @@ function applyBrandLogo() {
 
 // Commission value = price x percentage
 function commissionValue(price, pct) { return (Number(price) || 0) * (Number(pct) || 0) / 100; }
+
+// A comissao SEMPRE vem do cadastro do servico, nunca de um campo digitado na tela.
+// Deixar a comissao no formulario de agendamento permitia que ela fosse alterada
+// antes do lancamento, estragando o fechamento.
+function commissionPctOf(appt) {
+  const svc = serviceById(appt.service_id);
+  if (svc && Number(svc.commission_pct) >= 0) return Number(svc.commission_pct) || 0;
+  return Number(appt.commission_pct) || 0;   // historico antigo
+}
+function commissionOf(appt) {
+  return commissionValue(appt.price, commissionPctOf(appt));
+}
 function serviceById(id) { return state.services.find(s => s.id === id); }
 function clientById(id) { return state.clients.find(c => c.id === id); }
 function proById(id) { return state.professionals.find(p => p.id === id); }
@@ -1744,10 +1761,30 @@ function statsForClient(clientId) {
 // ============================================================
 // Navigation
 // ============================================================
+// Quais seções cada perfil vê. A equipe só vê agenda e clientes.
+// ============================================================
+//  MODO DE ACESSO: "dono" mostra tudo; "equipe" mostra só agenda e clientes.
+//  A escolha fica no navegador daquele computador e pede um PIN para sair.
+//  A proteção real continua no banco: mesmo que alguém force a tela, o banco
+//  recusa o que o papel dela não permite.
+// ============================================================
+const MODE = {
+  get() { return localStorage.getItem('esmalteria_mode') || 'owner'; },
+  set(v) { localStorage.setItem('esmalteria_mode', v || 'owner'); },
+  get pin() { return localStorage.getItem('esmalteria_pin') || ''; },
+  set pin(v) { localStorage.setItem('esmalteria_pin', v || ''); }
+};
+function isOwnerMode() { return MODE.get() !== 'equipe'; }
+
+const SECTIONS_EQUIPE = ['agenda', 'clientes'];
+function visibleSections() {
+  if (isOwnerMode()) return SECTIONS;
+  return SECTIONS.filter(s => SECTIONS_EQUIPE.includes(s.id));
+}
 function renderNav() {
   const side = $('#side-nav'); const bottom = $('#bottom-nav');
   side.replaceChildren(); bottom.replaceChildren();
-  SECTIONS.forEach(s => {
+  visibleSections().forEach(s => {
     const svg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${s.icon}</svg>`;
     const b1 = h('button', 'nav-item'); b1.type = 'button'; b1.innerHTML = svg; b1.append(s.label);
     b1.addEventListener('click', () => goSection(s.id));
@@ -1760,11 +1797,12 @@ function renderNav() {
 }
 function updateNavCurrent() {
   $$('#side-nav .nav-item, #bottom-nav button').forEach(b => b.removeAttribute('aria-current'));
-  const idx = SECTIONS.findIndex(s => s.id === state.section);
+  const idx = visibleSections().findIndex(s => s.id === state.section);
   $$('#side-nav .nav-item').forEach((b, i) => { if (i === idx) b.setAttribute('aria-current', 'page'); });
   $$('#bottom-nav button').forEach((b, i) => { if (i === idx) b.setAttribute('aria-current', 'page'); });
 }
 async function goSection(id) {
+  if (!visibleSections().some(s => s.id === id)) return;
   state.section = id;
   updateNavCurrent();
   await renderSection();
@@ -1797,6 +1835,8 @@ function emptyNode(title, text, btnLabel, onClick) {
 
 async function renderSection() {
   const root = $('#section-root');
+  // se o perfil da equipe tentar abrir uma seção restrita, volta para a agenda
+  if (!visibleSections().some(s => s.id === state.section)) state.section = 'agenda';
   root.replaceChildren(loadingNode());
   try {
     switch (state.section) {
@@ -2286,6 +2326,32 @@ async function renderPros(root) {
   ];
   // Build display_name cell with colour dot
   cols[0].render = (v, r) => { const row = h('div', 'row gap-2'); const d = h('span', 'cal-dot'); d.style.background = r.color || '#999'; row.append(d, h('strong', '', r.display_name)); return row; };
+  // Ações: editar, desativar e excluir
+  cols[cols.length - 1] = { key: 'actions', label: '', render: (v, r) => {
+    const box = h('div', 'row gap-1');
+    const ed = h('button', 'btn', 'Editar'); ed.setAttribute('data-variant', 'ghost'); ed.setAttribute('data-size', 'sm');
+    ed.addEventListener('click', () => openProDialog(r));
+    const on = h('button', 'btn', r.active ? 'Desativar' : 'Ativar');
+    on.setAttribute('data-variant', 'ghost'); on.setAttribute('data-size', 'sm');
+    on.addEventListener('click', async () => {
+      await saveRecord('professionals', r.id, { active: !r.active }, 'pro', 'profissional');
+      await renderSection();
+    });
+    const del = h('button', 'btn', 'Excluir');
+    del.setAttribute('data-variant', 'ghost'); del.setAttribute('data-size', 'sm');
+    del.style.color = '#b3261e';
+    del.addEventListener('click', async () => {
+      const temHist = state.appointments.some(a => a.professional_id === r.id);
+      if (temHist) {
+        window.skipUI.toast('Essa profissional já tem atendimentos registrados. Para não perder o histórico, use Desativar.', { type: 'error' });
+        return;
+      }
+      if (confirm(`Excluir ${r.display_name}? Não dá para desfazer.`)) await removeRecord('professionals', r.id, 'profissional');
+      await renderSection();
+    });
+    box.append(ed, on, del);
+    return box;
+  }};
   window.skipUI.table(tableHost, { columns: cols, rows: state.professionals, empty: 'Nenhuma profissional cadastrada. Cadastre a primeira para montar a agenda.' });
   root.replaceChildren(
     pageHead('Profissionais', 'Equipe de atendimento', 'Cada profissional aparece como coluna na agenda, na cor cadastrada.', addBtn),
@@ -2337,7 +2403,7 @@ async function renderClosing(root) {
   const payTotal = payRows.reduce((s, r) => s + r.total, 0);
   const proRows = state.professionals.filter(p => p.active).map(p => {
     const list = done.filter(a => a.professional_id === p.id);
-    const comm = list.reduce((s, a) => s + commissionValue(a.price, a.commission_pct), 0);
+    const comm = list.reduce((s, a) => s + commissionOf(a), 0);
     return { name: p.display_name, count: list.length, revenue: list.reduce((s, a) => s + Number(a.price), 0), commission: comm };
   });
   const commTotal = proRows.reduce((s, r) => s + r.commission, 0);
@@ -2382,7 +2448,7 @@ function exportClosing(date) {
     data: fmtDate(date), horario: apptTime(a), cliente: clientById(a.client_id)?.full_name || '',
     servico: serviceById(a.service_id)?.name || '', profissional: proById(a.professional_id)?.display_name || '',
     pagamento: PAY_LABEL[a.payment_method] || '', valor: Number(a.price).toFixed(2).replace('.', ','),
-    comissao: commissionValue(a.price, a.commission_pct).toFixed(2).replace('.', ',')
+    comissao: commissionOf(a).toFixed(2).replace('.', ',')
   }));
   exportCSV(`fechamento-${date}.csv`, rows);
   window.skipUI.toast('Fechamento exportado em CSV', { type: 'success' });
@@ -2404,6 +2470,7 @@ function exportCSV(filename, rows) {
 // ============================================================
 async function renderPanel(root) {
   await Promise.all([loadAppointments(), loadClients(), loadProfessionals(), loadServices()]);
+  await loadAdvances();
   const month = state.panelMonth;
   const mInput = h('input', 'input'); mInput.type = 'month'; mInput.value = month; mInput.style.maxWidth = '200px';
   mInput.addEventListener('change', () => { state.panelMonth = mInput.value; renderSection(); });
@@ -2412,13 +2479,13 @@ async function renderPanel(root) {
   const done = inMonth.filter(a => a.status === 'concluido');
   const revenue = done.reduce((s, a) => s + Number(a.price || 0), 0);
   const ticket = done.length ? revenue / done.length : 0;
-  const commissions = done.reduce((s, a) => s + commissionValue(a.price, a.commission_pct), 0);
+  const commissions = done.reduce((s, a) => s + commissionOf(a), 0);
   const scheduledClosed = inMonth.filter(a => ['concluido', 'faltou'].includes(a.status)).length;
   const missRate = scheduledClosed ? inMonth.filter(a => a.status === 'faltou').length / scheduledClosed : 0;
 
   const proRows = state.professionals.filter(p => p.active).map(p => {
     const list = done.filter(a => a.professional_id === p.id);
-    return { name: p.display_name, count: list.length, revenue: list.reduce((s, a) => s + Number(a.price), 0), commission: list.reduce((s, a) => s + commissionValue(a.price, a.commission_pct), 0) };
+    return { name: p.display_name, count: list.length, revenue: list.reduce((s, a) => s + Number(a.price), 0), commission: list.reduce((s, a) => s + commissionOf(a), 0) };
   });
 
   // Top 10 clients this month
@@ -2439,6 +2506,67 @@ async function renderPanel(root) {
   // Birthdays this month
   const bdays = state.clients.filter(c => c.birth_date && c.birth_date.slice(5, 7) === month.slice(5, 7))
     .sort((a, b) => a.birth_date.slice(8).localeCompare(b.birth_date.slice(8)));
+
+  // ---------- Adiantamentos semanais (5 semanas) ----------
+  const proActive = state.professionals.filter(p => p.active);
+  const advMonth = (state.advances || []).filter(a => a.period_month === month);
+  const advOf = (pid, w) => {
+    const row = advMonth.find(a => a.professional_id === pid && Number(a.week_no) === w);
+    return row ? Number(row.amount) : 0;
+  };
+  const payRows = proActive.map(p => {
+    const gerado = done.filter(a => a.professional_id === p.id).reduce((sc, a) => sc + commissionOf(a), 0);
+    const semanas = [1,2,3,4,5].map(w => advOf(p.id, w));
+    const adiantado = semanas.reduce((a, b) => a + b, 0);
+    return { pro: p, gerado, semanas, adiantado, aReceber: gerado - adiantado };
+  });
+  const totalGerado = payRows.reduce((a, r) => a + r.gerado, 0);
+  const totalAdiantado = payRows.reduce((a, r) => a + r.adiantado, 0);
+
+  const payHead = h('tr', '', h('th', '', 'Profissional'),
+    ...[1,2,3,4,5].map(w => h('th', '', `Sem ${w}`)),
+    h('th', '', 'Total adiantado'), h('th', '', 'Ganho no mês'), h('th', '', 'A receber'));
+  const payBody = payRows.map(r => {
+    const tr = h('tr', '');
+    tr.append(h('td', '', h('strong', '', r.pro.display_name)));
+    r.semanas.forEach((valor, idx) => {
+      const semana = idx + 1;
+      const inp = h('input', 'input'); inp.type = 'number'; inp.min = '0'; inp.step = '0.01';
+      inp.value = valor ? String(valor) : '';
+      inp.placeholder = '0,00'; inp.style.maxWidth = '92px'; inp.style.textAlign = 'right';
+      inp.addEventListener('change', async () => {
+        const v = Number(String(inp.value).replace(',', '.')) || 0;
+        try {
+          const existente = advMonth.find(a => a.professional_id === r.pro.id && Number(a.week_no) === semana);
+          if (existente) {
+            await api(`/rest/v1/advances?id=eq.${existente.id}`, { method: 'PATCH', body: JSON.stringify({ amount: v }) });
+          } else {
+            await api('/rest/v1/advances', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ professional_id: r.pro.id, week_no: semana, period_month: month, amount: v }) });
+          }
+          window.skipUI.toast(`Semana ${semana} de ${r.pro.display_name}: ${BRL(v)}`, { type: 'success' });
+          await renderSection();
+        } catch (e) {
+          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+          showError(e.message);
+        }
+      });
+      tr.append(h('td', '', inp));
+    });
+    tr.append(h('td', '', BRL(r.adiantado)), h('td', '', BRL(r.gerado)),
+      h('td', '', h('strong', '', BRL(r.aReceber))));
+    return tr;
+  });
+  const payTable = h('table', 'data-table');
+  payTable.style.width = '100%';
+  payTable.append(h('thead', '', payHead), h('tbody', '', ...payBody));
+
+  const payBox = h('div', 'card-soft',
+    h('h3', '', 'Pagamentos semanais (adiantamentos)'),
+    h('p', 'sub', 'Lance o que você pagou a cada semana. O “a receber” já desconta o total adiantado.'),
+    h('div', 'text-sm muted mb-2', `Total adiantado no mês: ${BRL(totalAdiantado)} · Ganho no mês: ${BRL(totalGerado)} · Diferença: ${BRL(totalGerado - totalAdiantado)}`),
+    h('div', 'table-wrap', payTable)
+  );
 
   const topTable = h('div', '');
   window.skipUI.table(topTable, { columns: [
@@ -2483,6 +2611,7 @@ async function renderPanel(root) {
       kpi('Comissões do mês', BRL(commissions), 'soma por serviço'),
       kpi('Taxa de faltas', `${(missRate * 100).toFixed(1).replace('.', ',')}%`, 'faltas ÷ (concluídos + faltas)')
     ),
+    payBox,
     h('div', 'grid-2',
       h('div', 'card-soft', h('h3', '', 'Comissão por profissional'), h('p', 'sub', 'Quanto cada profissional gerou no mês.'), proTable),
       h('div', 'card-soft', h('h3', '', 'Top 10 clientes do mês'), h('p', 'sub', 'Quem mais gastou em atendimentos concluídos.'), topTable)
@@ -2668,6 +2797,10 @@ $('#btn-save-conn').addEventListener('click', () => {
 // ============================================================
 function showView(id) {
   ['view-setup', 'view-login', 'view-forbidden', 'view-app'].forEach(v => $('#' + v).hidden = v !== id);
+  if (id === 'view-forbidden') {
+    const el = $('#forbidden-reason');
+    if (el) el.textContent = state.forbiddenReason || 'Esta área é exclusiva do administrador. Fale com a responsável.';
+  }
   $('#bottom-nav').style.display = id === 'view-app' ? 'flex' : 'none';
 }
 function backToLogin() { LS.clearSession(); showView(LS.url && LS.key ? 'view-login' : 'view-setup'); }
@@ -2680,7 +2813,10 @@ async function logout() {
 
 $('#form-setup').addEventListener('submit', e => {
   e.preventDefault();
-  LS.url = $('#setup-url').value.trim().replace(/\/$/, '');
+  // aceita a URL com ou sem /rest/v1 no final: a pagina ja acrescenta esse trecho
+  LS.url = ($('#setup-url').value.trim() || '')
+    .replace(/\/(rest|auth)\/v1\/?$/i, '')
+    .replace(/\/+$/, '');
   LS.key = $('#setup-key').value.trim();
   window.skipUI.toast('Configuração salva', { type: 'success' });
   showView('view-login');
@@ -2698,7 +2834,20 @@ $('#form-login').addEventListener('submit', async e => {
       body: JSON.stringify({ email: $('#login-email').value.trim(), password: $('#login-pass').value })
     });
     const data = await res.json();
-    if (!res.ok || !data.access_token) throw new Error(data.error_description || data.msg || 'E-mail ou senha inválidos.');
+    if (!res.ok || !data.access_token) {
+      const raw = (data.error_description || data.msg || data.message || '').toLowerCase();
+      let msg = 'E-mail ou senha inválidos.';
+      if (raw.includes('invalid login credentials') || raw.includes('invalid_grant')) {
+        msg = 'E-mail ou senha incorretos. Confira a senha em Authentication › Users no Supabase. Se não lembrar, use "Reset password" no usuário.';
+      } else if (raw.includes('email not confirmed')) {
+        msg = 'Este e-mail ainda não foi confirmado. No Supabase: Authentication › Users › clique no usuário › "Confirm email".';
+      } else if (raw.includes('invalid api key') || raw.includes('no api key') || raw.includes('jwt')) {
+        msg = 'A chave do banco está errada. Volte em "Trocar conexão" e cole a chave publishable (começa com sb_publishable_).';
+      } else if (raw) {
+        msg = data.error_description || data.msg || data.message || msg;
+      }
+      throw new Error(msg);
+    }
     LS.setTokens(data.access_token, data.refresh_token);
     localStorage.setItem('esmalteria_userid', data.user.id);
     await bootAfterLogin(data.user.id);
@@ -2713,13 +2862,19 @@ async function bootAfterLogin(userId) {
   try {
     const rows = await api(`/rest/v1/profiles?select=*&id=eq.${userId}`);
     const profile = rows && rows[0];
-    if (!profile || profile.role !== 'admin') {
+    if (!profile) {
+      state.forbiddenReason = 'Seu login funcionou, mas não existe um perfil ligado a ele no banco. Rode o comando de administradora (o arquivo corrigir-admin-lucas.sql) no SQL Editor do Supabase.';
+      showView('view-forbidden'); return;
+    }
+    if (profile.role !== 'admin') {
+      state.forbiddenReason = `Seu login funcionou, mas o perfil está como "${profile.role}", não como admin. Rode o comando de administradora no SQL Editor do Supabase.`;
       showView('view-forbidden'); return;
     }
     state.profile = profile; state.userId = userId;
     $('#user-badge').textContent = profile.full_name || 'Administradora';
     showView('view-app');
     renderNav();
+    refreshModeButton();
     await loadSettings();
     setHeader();
     await goSection(state.section);
@@ -2740,6 +2895,54 @@ async function bootAfterLogin(userId) {
 $('#btn-forbidden-logout').addEventListener('click', logout);
 $('#btn-logout-side').addEventListener('click', logout);
 $('#btn-logout-top').addEventListener('click', logout);
+
+// Alternar entre modo dono (tudo) e modo equipe (só agenda e clientes)
+function refreshModeButton() {
+  const b = $('#btn-mode');
+  if (!b) return;
+  b.textContent = isOwnerMode() ? 'Modo dono' : 'Modo equipe';
+  b.setAttribute('data-variant', isOwnerMode() ? 'ghost' : 'secondary');
+}
+function askPin(title, cb) {
+  const atual = MODE.pin;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'dialog';
+  dlg.innerHTML = `<form method="dialog" class="stack gap-3" style="padding:18px;min-width:300px">
+    <h3 style="margin:0">${title}</h3>
+    <p class="text-sm muted" style="margin:0">${atual ? 'Digite o PIN para continuar.' : 'Defina um PIN de 4 a 8 dígitos. Ele será pedido para voltar ao modo dono.'}</p>
+    <input class="input" id="pin-in" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="PIN">
+    <div class="row justify-end gap-2">
+      <button type="button" class="btn" data-variant="ghost" id="pin-cancel">Cancelar</button>
+      <button type="submit" class="btn" id="pin-ok">Confirmar</button>
+    </div></form>`;
+  document.body.appendChild(dlg);
+  const close = () => { dlg.close(); dlg.remove(); };
+  dlg.querySelector('#pin-cancel').addEventListener('click', close);
+  dlg.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = (dlg.querySelector('#pin-in').value || '').trim();
+    if (!atual) {
+      if (!/^\d{4,8}$/.test(v)) { window.skipUI.toast('Use de 4 a 8 dígitos.', { type: 'error' }); return; }
+      MODE.pin = v; close(); cb(true); return;
+    }
+    if (v !== atual) { window.skipUI.toast('PIN incorreto.', { type: 'error' }); return; }
+    close(); cb(true);
+  });
+  dlg.showModal();
+  setTimeout(() => dlg.querySelector('#pin-in').focus(), 60);
+}
+$('#btn-mode').addEventListener('click', () => {
+  if (isOwnerMode()) {
+    // entrar no modo equipe: pede para definir o PIN na primeira vez
+    const go = () => { MODE.set('equipe'); refreshModeButton(); goSection('agenda'); window.skipUI.toast('Modo equipe: só agenda e clientes.', { type: 'success' }); };
+    if (MODE.pin) go(); else askPin('Definir PIN do modo dono', go);
+  } else {
+    askPin('Voltar ao modo dono', () => {
+      MODE.set('owner'); refreshModeButton(); renderNav(); goSection('agenda');
+      window.skipUI.toast('Modo dono liberado.', { type: 'success' });
+    });
+  }
+});
 $('#global-error-close').addEventListener('click', hideError);
 
 // Bootstrap
