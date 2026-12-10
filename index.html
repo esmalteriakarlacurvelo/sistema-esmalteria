@@ -1087,6 +1087,42 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 .st-cancelado { background: #fde2e2; color: #7f1d1d; border: 1px dashed #dc2626; }
 .badge-pay { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #efe7e2; color: #6b3a2a; font-size: .72rem; font-weight: 600; }
 .commission-box { background: rgba(181,101,74,.08); border: 1px dashed rgba(181,101,74,.45); border-radius: var(--radius); padding: 10px 12px; font-size: .85rem; }
+/* Alerta de backup no topo */
+.backup-alerta { border: 1px solid transparent; border-radius: 999px; padding: 4px 11px;
+  font-size: .72rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.backup-alerta.atrasado { background: #fdecea; color: #b3261e; border-color: #f5c2bd; }
+.backup-alerta.atrasado:hover { background: #fbdad6; }
+.backup-alerta.em-dia { background: #e9f6ec; color: #1e6b3a; border-color: #bfe0c8; }
+.backup-alerta.em-dia:hover { background: #dcefe2; }
+.backup-passos { margin: 12px 0 0; padding-left: 20px; font-size: .84rem; line-height: 1.6; }
+.backup-passos li { margin-bottom: 4px; }
+@media (max-width: 620px) { .backup-alerta { font-size: .64rem; padding: 3px 8px; } }
+
+/* Mini calendário do menu */
+.mini-cal { margin: 14px 0 10px; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.mc-topo { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 6px; }
+.mc-mes { font-size: .74rem; font-weight: 600; text-transform: capitalize; }
+.mc-nav { background: transparent; border: 0; cursor: pointer; font-size: 1rem; color: var(--text-muted); padding: 0 4px; line-height: 1; }
+.mc-nav:hover { color: var(--accent, #b5654a); }
+.mc-semana { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; margin-bottom: 2px; }
+.mc-semana span { font-size: .55rem; text-align: center; color: var(--text-muted); text-transform: uppercase; }
+.mc-grade { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; }
+.mc-dia { position: relative; border: 0; background: transparent; font-size: .68rem; padding: 3px 0; border-radius: 5px; cursor: pointer; color: var(--text); }
+.mc-dia:hover { background: rgba(181,101,74,.12); }
+.mc-dia.tem::after { content: ''; position: absolute; bottom: 1px; left: 50%; transform: translateX(-50%);
+  width: 3px; height: 3px; border-radius: 50%; background: var(--accent, #b5654a); }
+.mc-dia.hoje { font-weight: 700; color: var(--accent, #b5654a); }
+.mc-dia.sel { background: var(--accent, #b5654a); color: #fff; font-weight: 700; }
+.mc-vazio { font-size: .68rem; }
+.mc-hoje { width: 100%; margin-top: 6px; border: 1px solid var(--border); background: transparent;
+  border-radius: 6px; font-size: .66rem; padding: 3px; cursor: pointer; color: var(--text-muted); }
+.mc-hoje:hover { background: rgba(181,101,74,.08); }
+@media (max-width: 860px) { .mini-cal { display: none; } }
+
+/* Bloqueio na grade */
+.cal-cell.bloqueado { background: repeating-linear-gradient(45deg, #f3f0ee, #f3f0ee 6px, #e8e2de 6px, #e8e2de 12px); cursor: pointer; }
+.bloqueio-txt { font-size: .6rem; color: var(--text-muted); text-transform: lowercase; }
+
 /* Panorama anual */
 .ano-resumo { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--text-muted); margin-bottom: 14px; }
 .ano-resumo strong { color: var(--text); }
@@ -1278,6 +1314,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
         <div class="text-xs muted" id="current-month-side">—</div>
       </div>
     </div>
+    <div class="mini-cal" id="mini-cal" aria-label="Calendário do mês"></div>
     <nav id="side-nav" class="stack gap-1" aria-label="Menu principal"></nav>
     <div class="mt-4">
       <button class="nav-item" data-variant="ghost" id="btn-logout-side">Sair</button>
@@ -1291,6 +1328,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
         <div class="text-xs muted" id="current-month-top">—</div>
       </div>
       <div class="row gap-2">
+        <button type="button" class="backup-alerta" id="btn-backup" hidden></button>
         <span class="badge" data-variant="secondary" id="user-badge">Administradora</span>
         <button class="btn" data-variant="ghost" data-size="sm" id="btn-mode">Modo dono</button>
         <button class="btn" data-variant="outline" data-size="sm" id="btn-logout-top">Sair</button>
@@ -1603,7 +1641,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '10/12/2026 · 16:50';
+const APP_VERSION = '10/12/2026 · 18:40';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -1711,7 +1749,7 @@ const LS = {
   clearSession() { localStorage.removeItem('esmalteria_access'); localStorage.removeItem('esmalteria_refresh'); localStorage.removeItem('esmalteria_userid'); }
 };
 const state = {
-  advances: [], profile: null, userId: null, settings: { ...MOCK.settings },
+  advances: [], blocks: [], profile: null, userId: null, settings: { ...MOCK.settings },
   professionals: [], services: [], clients: [], appointments: [],
   auditRows: [], section: 'agenda', agendaDate: todayISO(),
   useMock: false, apptFilterDate: null, clientSort: 'spent', clientQuery: '',
@@ -1818,6 +1856,17 @@ async function loadAppointments() {
 // A tabela de adiantamentos é opcional: se ela ainda não existir no banco,
 // o Painel mostra o aviso mas continua funcionando com os dados reais.
 // (Antes, a falta dela jogava o sistema inteiro em modo demonstração.)
+// Bloqueios: almoço, folga, feriado. Tolerante a falha quando a tabela
+// ainda não existe no banco (não derruba o resto da página).
+async function loadBlocks() {
+  try {
+    state.blocks = await api('/rest/v1/blocks?select=*&order=starts_at');
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') throw e;
+    state.blocks = [];
+    state.blocksMissing = true;
+  }
+}
 async function loadAdvances() {
   try {
     state.advances = await api('/rest/v1/advances?select=*&order=period_month.desc');
@@ -1943,6 +1992,8 @@ function aplicarModo() {
   const bottom = $('#bottom-nav');
   if (bottom) bottom.style.removeProperty('display');
   renderNav();
+  renderMiniCal();
+  aplicarAlertaBackup();
   refreshModeButton();
   if (!visibleSections().some(s => s.id === state.section)) {
     state.section = 'agenda';
@@ -1957,6 +2008,85 @@ function visibleSections() {
   if (isOwnerMode()) return SECTIONS;
   return SECTIONS.filter(s => SECTIONS_EQUIPE.includes(s.id));
 }
+// ============================================================
+// Mini calendário do menu: escolher a data da agenda com um clique
+// ============================================================
+const MES_CAL = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+
+function renderMiniCal(anoMes) {
+  const host = document.getElementById('mini-cal');
+  if (!host) return;
+  const base = anoMes || (state.agendaDate || todayISO()).slice(0, 7);
+  const [ano, mes] = base.split('-').map(Number);
+  const mm = mes - 1;
+  const hoje = todayISO();
+  const selecionada = state.agendaDate || hoje;
+
+  const primeiro = new Date(ano, mm, 1);
+  const diasNoMes = new Date(ano, mm + 1, 0).getDate();
+  const inicioSemana = primeiro.getDay();   // 0 = domingo
+
+  const topo = h('div', 'mc-topo',
+    h('button', 'mc-nav', '‹'),
+    h('span', 'mc-mes', `${MES_CAL[mm]} ${ano}`),
+    h('button', 'mc-nav', '›')
+  );
+  const botoes = topo.querySelectorAll('.mc-nav');
+  botoes[0].addEventListener('click', (e) => {
+    e.stopPropagation();
+    const d = new Date(ano, mm - 1, 1);
+    renderMiniCal(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  });
+  botoes[1].addEventListener('click', (e) => {
+    e.stopPropagation();
+    const d = new Date(ano, mm + 1, 1);
+    renderMiniCal(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+  });
+
+  const semana = h('div', 'mc-semana');
+  ['D','S','T','Q','Q','S','S'].forEach(d => semana.append(h('span', '', d)));
+
+  const grade = h('div', 'mc-grade');
+  for (let i = 0; i < inicioSemana; i++) grade.append(h('span', 'mc-vazio', ''));
+  for (let dia = 1; dia <= diasNoMes; dia++) {
+    const iso = `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+    const btn = h('button', 'mc-dia', String(dia));
+    btn.type = 'button';
+    if (iso === hoje) btn.classList.add('hoje');
+    if (iso === selecionada) btn.classList.add('sel');
+    // marca dias com atendimento
+    if ((state.appointments || []).some(a => apptDate(a) === iso && a.status !== 'cancelado')) {
+      btn.classList.add('tem');
+    }
+    btn.addEventListener('click', () => {
+      state.agendaDate = iso;
+      if (state.section !== 'agenda') goSection('agenda');
+      else renderSection();
+      renderMiniCal(`${iso.slice(0, 7)}`);
+    });
+    grade.append(btn);
+  }
+
+  const hojeBtn = h('button', 'mc-hoje', 'Hoje');
+  hojeBtn.type = 'button';
+  hojeBtn.addEventListener('click', () => {
+    const [y, m] = hoje.split('-');
+    const alvo = `${y}-${m}-01`;
+    const hojeDia = Number(hoje.slice(8));
+    const mm2 = Number(m) - 1;
+    const dow = new Date(Number(y), mm2, hojeDia).getDay();
+    if (dow === 0) {
+      // domingo: o salão não abre — avisa mas não trava
+      window.skipUI.toast('Hoje é domingo, o salão não abre.', { type: 'info' });
+    }
+    state.agendaDate = hoje;
+    if (state.section !== 'agenda') goSection('agenda'); else renderSection();
+    renderMiniCal(`${y}-${m}`);
+  });
+
+  host.replaceChildren(topo, semana, grade, hojeBtn);
+}
+
 function renderNav() {
   const side = $('#side-nav'); const bottom = $('#bottom-nav');
   side.replaceChildren(); bottom.replaceChildren();
@@ -2038,7 +2168,7 @@ async function renderSection() {
 // AGENDA DO DIA
 // ============================================================
 async function renderAgenda(root) {
-  await Promise.all([loadProfessionals(), loadServices(), loadClients(), loadAppointments(), loadSettings()]);
+  await Promise.all([loadProfessionals(), loadServices(), loadClients(), loadAppointments(), loadSettings(), loadBlocks()]);
   setHeader();
   const date = state.agendaDate;
   const dayAppts = state.appointments.filter(a => apptDate(a) === date);
@@ -2066,10 +2196,15 @@ async function renderAgenda(root) {
 
   const dayLabel = new Date(date + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
 
+  const bloquearBtn = h('button', 'btn', 'Bloquear horário');
+  bloquearBtn.setAttribute('data-variant', 'outline');
+  bloquearBtn.addEventListener('click', () => abrirBloqueioDialog({ date }));
+
   const head = pageHead('Agenda', `Agenda de ${dayLabel}`,
     (() => { const hh = hoursForDate(date); return hh.closed ? 'Salão fechado neste dia.' : `Clique em um horário livre para agendar. Horário de funcionamento: ${hh.open} às ${hh.close}.`; })(),
-    [prev, dateInput, today, next, newBtn]);
+    [prev, dateInput, today, next, bloquearBtn, newBtn]);
 
+  renderMiniCal(date.slice(0, 7));
   const grid = buildCalendarGrid(date, dayAppts);
   const pros = state.professionals.filter(p => p.active);
 
@@ -2077,6 +2212,20 @@ async function renderAgenda(root) {
     head, pillRow,
     h('div', 'card-soft', h('h3', '', 'Grade de horários'), h('p', 'sub', 'Blocos coloridos mostram os atendimentos. Cores: azul agendado, verde concluído, cinza faltou, vermelho tracejado cancelado.'), pros.length ? grid : emptyNode('Nenhuma profissional ativa', 'Cadastre a primeira profissional para montar a grade.', 'Cadastrar profissional', () => goSection('profissionais')))
   );
+}
+
+// ---------- Bloqueios de agenda ----------
+function bloqueiosDoDia(dateISO) {
+  return (state.blocks || []).filter(b => String(b.starts_at).slice(0, 10) === dateISO);
+}
+function bloqueioDaProfissionalEm(proId, inicioMin, fimMin, dateISO) {
+  return bloqueiosDoDia(dateISO).find(b => {
+    const valePara = b.professional_id === null || b.professional_id === proId;
+    if (!valePara) return false;
+    const bs = timeToMin(String(b.starts_at).slice(11, 16));
+    const be = timeToMin(String(b.ends_at).slice(11, 16));
+    return bs < fimMin && inicioMin < be;
+  });
 }
 
 function buildCalendarGrid(date, dayAppts) {
@@ -2124,6 +2273,12 @@ function buildCalendarGrid(date, dayAppts) {
       } else if (occupied) {
         cell.classList.add('blocked');
         cell.title = 'Ocupado por atendimento em andamento';
+      } else if (bloqueioDaProfissionalEm(p.id, startMin, startMin + step, date)) {
+        const bl = bloqueioDaProfissionalEm(p.id, startMin, startMin + step, date);
+        cell.classList.add('bloqueado');
+        cell.title = bl.reason ? `Bloqueado: ${bl.reason}` : 'Horário bloqueado';
+        cell.append(h('span', 'bloqueio-txt', bl.reason || 'bloqueado'));
+        cell.addEventListener('click', () => abrirBloqueioDialog({ date, pro: p.id, inicio: minToTime(startMin) }));
       } else {
         cell.title = `Agendar ${minToTime(startMin)} com ${nomeCurto(p)}`;
         cell.addEventListener('click', () => openApptDialog({ date, time: minToTime(startMin), pro: p.id }));
@@ -2132,6 +2287,82 @@ function buildCalendarGrid(date, dayAppts) {
     });
   }
   return wrap;
+}
+
+// ---------- Diálogo de bloqueio ----------
+function abrirBloqueioDialog({ date = null, pro = null, inicio = null } = {}) {
+  const dlg = document.createElement('dialog');
+  dlg.className = 'dialog';
+  dlg.id = 'dlg-bloqueio';
+  const hoje = date || state.agendaDate || todayISO();
+  dlg.innerHTML = `
+    <div style="max-width:480px;width:100%;padding:18px">
+      <header><h2 style="margin:0;font-size:1.05rem">Bloquear horário</h2>
+        <p class="text-xs muted" style="margin:4px 0 0">Almoço, folga, médico, feriado. Esse horário deixa de aparecer livre.</p></header>
+      <form class="stack gap-3 mt-3" id="form-bloqueio">
+        <div class="field-grid">
+          <div class="field"><label for="bl-data">Data</label><input class="input" id="bl-data" type="date" value="${hoje}" required></div>
+          <div class="field"><label for="bl-pro">Para quem</label>
+            <select class="input" id="bl-pro"><option value="">Salão inteiro</option></select></div>
+          <div class="field"><label for="bl-ini">De</label><input class="input" id="bl-ini" type="time" value="${inicio || '12:00'}" required></div>
+          <div class="field"><label for="bl-fim">Até</label><input class="input" id="bl-fim" type="time" value="${inicio ? minToTime(timeToMin(inicio) + 60) : '13:00'}" required></div>
+        </div>
+        <div class="field"><label for="bl-motivo">Motivo</label>
+          <input class="input" id="bl-motivo" placeholder="Almoço, folga, médico, feriado…" value="${pro ? '' : ''}"></div>
+        <div class="row gap-2" style="flex-wrap:wrap">
+          <button type="button" class="btn" data-variant="outline" data-size="sm" id="bl-almoco">Almoço 12–13h</button>
+          <button type="button" class="btn" data-variant="outline" data-size="sm" id="bl-dia">Dia inteiro</button>
+        </div>
+        <div id="bl-erro" class="banner-error" hidden></div>
+        <div class="row justify-end gap-2">
+          <button type="button" class="btn" data-variant="ghost" id="bl-cancelar">Cancelar</button>
+          <button type="submit" class="btn">Bloquear</button>
+        </div>
+      </form>
+    </div>`;
+  document.body.appendChild(dlg);
+  const selPro = dlg.querySelector('#bl-pro');
+  state.professionals.filter(p => p.active).forEach(p => selPro.append(new Option(nomeCurto(p), p.id)));
+  if (pro) selPro.value = pro;
+
+  dlg.querySelector('#bl-almoco').addEventListener('click', () => {
+    dlg.querySelector('#bl-ini').value = '12:00';
+    dlg.querySelector('#bl-fim').value = '13:00';
+    dlg.querySelector('#bl-motivo').value = 'Almoço';
+  });
+  dlg.querySelector('#bl-dia').addEventListener('click', () => {
+    const hh = hoursForDate(dlg.querySelector('#bl-data').value);
+    dlg.querySelector('#bl-ini').value = hh.open || '08:00';
+    dlg.querySelector('#bl-fim').value = hh.close || '18:00';
+    dlg.querySelector('#bl-motivo').value = 'Fechado';
+  });
+  dlg.querySelector('#bl-cancelar').addEventListener('click', () => { dlg.close(); dlg.remove(); });
+
+  dlg.querySelector('#form-bloqueio').addEventListener('submit', async e => {
+    e.preventDefault();
+    const err = dlg.querySelector('#bl-erro'); err.hidden = true;
+    const d = dlg.querySelector('#bl-data').value;
+    const ini = dlg.querySelector('#bl-ini').value;
+    const fim = dlg.querySelector('#bl-fim').value;
+    if (timeToMin(fim) <= timeToMin(ini)) { err.hidden = false; err.textContent = 'O fim precisa ser depois do início.'; return; }
+    const payload = {
+      professional_id: selPro.value || null,
+      starts_at: `${d}T${ini}:00`,
+      ends_at: `${d}T${fim}:00`,
+      reason: dlg.querySelector('#bl-motivo').value.trim() || null
+    };
+    try {
+      if (!state.useMock) await api('/rest/v1/blocks', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      state.blocks = [...(state.blocks || []), { id: 'local-' + Date.now(), ...payload }];
+      window.skipUI.toast('Horário bloqueado.', { type: 'success' });
+      dlg.close(); dlg.remove();
+      await renderSection();
+    } catch (ex) {
+      if (ex.message === '__SESSION_EXPIRED__') return backToLogin();
+      err.hidden = false; err.textContent = ex.message;
+    }
+  });
+  dlg.showModal();
 }
 
 // Appointment modal
@@ -2302,6 +2533,14 @@ $('#form-appt').addEventListener('submit', async e => {
   if (conflict) {
     const err = $('#appt-error'); err.hidden = false;
     err.textContent = `Horário ocupado: ${nomeCurto(proById(pro))} já tem atendimento às ${apptTime(conflict)} neste dia.`;
+    return;
+  }
+  // horário bloqueado (almoço, folga, feriado) não aceita agendamento
+  const bloqueio = bloqueioDaProfissionalEm(pro, timeToMin(time), timeToMin(time) + dur, date);
+  if (bloqueio) {
+    const err = $('#appt-error'); err.hidden = false;
+    const motivo = bloqueio.reason ? ` (${bloqueio.reason})` : '';
+    err.textContent = `Horário bloqueado${motivo}: das ${String(bloqueio.starts_at).slice(11,16)} às ${String(bloqueio.ends_at).slice(11,16)}. Escolha outro horário.`;
     return;
   }
   const extras = collectExtras();
@@ -3858,6 +4097,7 @@ async function bootAfterLogin(userId) {
     refreshModeButton();
     await loadSettings();
     setHeader();
+    aplicarAlertaBackup();
     await goSection(state.section);
   } catch (e) {
     if (e.message === '__SESSION_EXPIRED__') return backToLogin();
@@ -3876,6 +4116,88 @@ async function bootAfterLogin(userId) {
 $('#btn-forbidden-logout').addEventListener('click', logout);
 $('#btn-logout-side').addEventListener('click', logout);
 $('#btn-logout-top').addEventListener('click', logout);
+
+// ============================================================
+// ALERTA DE BACKUP
+//   O plano grátis do Supabase não faz backup automático. Aqui fica um
+//   aviso no topo: verde quando está em dia, vermelho quando passou de 15
+//   dias — e ele fica vermelho mesmo se ninguém entrou no sistema por um
+//   tempo, porque a conta é por data, não por acesso.
+// ============================================================
+const BACKUP_KEY = 'esmalteria_ultimo_backup';
+
+function ultimoBackup() {
+  const v = localStorage.getItem(BACKUP_KEY);
+  return v || null;   // 'YYYY-MM-DD'
+}
+function diasSemBackup() {
+  const u = ultimoBackup();
+  if (!u) return null;   // nunca registrado
+  return daysBetween(u, todayISO());
+}
+
+function aplicarAlertaBackup() {
+  const btn = $('#btn-backup');
+  if (!btn) return;
+  const dias = diasSemBackup();
+  const atrasado = dias === null ? true : dias >= 15;
+  btn.hidden = false;
+  btn.classList.toggle('atrasado', atrasado);
+  btn.classList.toggle('em-dia', !atrasado);
+  if (atrasado) {
+    btn.textContent = dias === null
+      ? '⚠ Backup nunca feito'
+      : `⚠ Backup há ${dias} dias`;
+    btn.title = 'Clique para ver como fazer o backup do banco';
+  } else {
+    btn.textContent = `Backup há ${dias} dia${dias === 1 ? '' : 's'}`;
+    btn.title = 'Clique para registrar um novo backup';
+  }
+  if (!btn.dataset.wired) {
+    btn.dataset.wired = '1';
+    btn.addEventListener('click', abrirBackupDialog);
+  }
+}
+
+async function abrirBackupDialog() {
+  const dias = diasSemBackup();
+  const ultimo = ultimoBackup();
+  const dlg = document.createElement('dialog');
+  dlg.className = 'dialog';
+  dlg.id = 'dlg-backup';
+  dlg.innerHTML = `
+    <div style="max-width:520px;width:100%;padding:18px">
+      <header>
+        <h2 style="margin:0;font-size:1.05rem">Backup do sistema</h2>
+        <p class="text-xs muted" style="margin:4px 0 0">
+          ${dias === null ? 'Nenhum backup registrado ainda.' : `Último backup: ${fmtDate(ultimo)} (${dias} dia${dias === 1 ? '' : 's'} atrás).`}
+        </p>
+      </header>
+      <div class="warn-box mt-3">
+        O plano grátis do Supabase <strong>não guarda backup automático</strong>. A cópia é feita por você, no painel, e o arquivo fica com você.
+      </div>
+      <ol class="backup-passos">
+        <li>Abra <strong>supabase.com/dashboard</strong> e entre no projeto da esmalteria.</li>
+        <li>No menu da esquerda, procure <strong>Database</strong> e depois <strong>Backups</strong>.</li>
+        <li>Se houver botão de baixar/exportar, use ele. Se não houver no plano grátis, use o <strong>SQL Editor</strong> e peça a mim o comando de exportação.</li>
+        <li>Salve o arquivo com a data no nome, ex.: <em>backup-esmalteria-${todayISO()}</em>.</li>
+        <li>Guarde uma cópia no Google Drive ou num pendrive.</li>
+      </ol>
+      <div class="row justify-end gap-2 mt-3">
+        <button type="button" class="btn" data-variant="ghost" id="bk-fechar">Fechar</button>
+        <button type="button" class="btn" id="bk-feito">Já fiz o backup hoje</button>
+      </div>
+    </div>`;
+  document.body.appendChild(dlg);
+  dlg.querySelector('#bk-fechar').addEventListener('click', () => { dlg.close(); dlg.remove(); });
+  dlg.querySelector('#bk-feito').addEventListener('click', () => {
+    localStorage.setItem(BACKUP_KEY, todayISO());
+    aplicarAlertaBackup();
+    window.skipUI.toast('Backup registrado. O aviso volta em 15 dias.', { type: 'success' });
+    dlg.close(); dlg.remove();
+  });
+  dlg.showModal();
+}
 
 // Alternar entre modo dono (tudo) e modo equipe (só agenda e clientes)
 function refreshModeButton() {
