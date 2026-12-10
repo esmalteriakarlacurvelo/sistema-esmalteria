@@ -1641,7 +1641,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '10/12/2026 · 18:40';
+const APP_VERSION = '10/12/2026 · 19:20';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -1953,6 +1953,10 @@ function clientById(id) { return state.clients.find(c => c.id === id); }
 // Clientes que aparecem nas listas. As arquivadas (deleted_at) continuam no
 // estado para os atendimentos antigos mostrarem o nome, mas somem daqui.
 function visibleClients() { return state.clients.filter(c => !c.deleted_at); }
+// Mesma ideia para profissionais e serviços: os arquivados continuam no estado
+// (para o histórico mostrar o nome), mas somem das listas e dos menus.
+function visibleProfessionals() { return state.professionals.filter(p => !p.deleted_at); }
+function visibleServices() { return state.services.filter(s => !s.deleted_at); }
 function proById(id) { return state.professionals.find(p => p.id === id); }
 function statsForClient(clientId) {
   const done = state.appointments.filter(a => a.client_id === clientId && a.status === 'concluido');
@@ -2190,7 +2194,7 @@ async function renderAgenda(root) {
   const pillRow = h('div', 'row gap-2 mb-3',
     h('span', 'badge', `${dayAppts.length} no dia`),
     h('span', 'badge', `${pending} a atender`),
-    h('span', 'badge', `${state.professionals.filter(p => p.active).length} profissionais ativas`),
+    h('span', 'badge', `${state.professionals.filter(p => p.active && !p.deleted_at).length} profissionais ativas`),
     h('span', 'badge', `Grade ${state.settings.slot_minutes} min`)
   );
 
@@ -2206,7 +2210,7 @@ async function renderAgenda(root) {
 
   renderMiniCal(date.slice(0, 7));
   const grid = buildCalendarGrid(date, dayAppts);
-  const pros = state.professionals.filter(p => p.active);
+  const pros = state.professionals.filter(p => p.active && !p.deleted_at);
 
   root.replaceChildren(
     head, pillRow,
@@ -2236,7 +2240,7 @@ function buildCalendarGrid(date, dayAppts) {
   const open = timeToMin(hours.open);
   const close = timeToMin(hours.close);
   const step = Number(state.settings.slot_minutes) || 30;
-  const pros = state.professionals.filter(p => p.active);
+  const pros = state.professionals.filter(p => p.active && !p.deleted_at);
   const wrap = h('div', 'cal-grid');
   wrap.style.setProperty('--cols', pros.length);
   wrap.append(h('div', 'cal-head', 'Horário'));
@@ -2322,7 +2326,7 @@ function abrirBloqueioDialog({ date = null, pro = null, inicio = null } = {}) {
     </div>`;
   document.body.appendChild(dlg);
   const selPro = dlg.querySelector('#bl-pro');
-  state.professionals.filter(p => p.active).forEach(p => selPro.append(new Option(nomeCurto(p), p.id)));
+  state.professionals.filter(p => p.active && !p.deleted_at).forEach(p => selPro.append(new Option(nomeCurto(p), p.id)));
   if (pro) selPro.value = pro;
 
   dlg.querySelector('#bl-almoco').addEventListener('click', () => {
@@ -2377,7 +2381,7 @@ function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   const sSel = $('#appt-service'); sSel.replaceChildren();
   state.services.filter(s => s.active || (appt && appt.service_id === s.id)).forEach(s => sSel.append(new Option(`${s.name} (${s.duration_min} min)`, s.id)));
   const pSel = $('#appt-pro'); pSel.replaceChildren();
-  state.professionals.filter(p => p.active).forEach(p => pSel.append(new Option(nomeCurto(p), p.id)));
+  state.professionals.filter(p => p.active && !p.deleted_at).forEach(p => pSel.append(new Option(nomeCurto(p), p.id)));
   $('#appt-client-search').value = '';
 
   $('#appt-id').value = appt ? appt.id : '';
@@ -2459,7 +2463,7 @@ function addExtraRow(extra = null) {
   if (!host) return;
   const row = h('div', 'extra-row');
   const sel = h('select', 'input extra-service');
-  state.services.filter(sv => sv.active).forEach(sv => sel.append(new Option(`${sv.name} (${sv.duration_min} min)`, sv.id)));
+  state.services.filter(sv => sv.active && !sv.deleted_at).forEach(sv => sel.append(new Option(`${sv.name} (${sv.duration_min} min)`, sv.id)));
   if (extra && extra.service_id) sel.value = extra.service_id;
   const preco = h('input', 'input extra-price'); preco.type = 'number'; preco.min = '0'; preco.step = '0.01';
   preco.placeholder = 'R$'; preco.value = extra ? String(extra.price ?? '') : '';
@@ -3336,6 +3340,32 @@ $('#form-client').addEventListener('submit', async e => {
 // ============================================================
 // SERVIÇOS
 // ============================================================
+// Excluir serviço: o banco decide (delete_service). Sem uso, apaga; usado em
+// algum atendimento, arquiva e o histórico continua mostrando o nome.
+async function excluirServico(r) {
+  const usado = state.appointments.some(a => a.service_id === r.id
+    || (Array.isArray(a.extra_services) && a.extra_services.some(e => e && e.service_id === r.id)));
+  const aviso = usado
+    ? `Excluir ${r.name}?\n\nEle já foi usado em atendimentos, então o histórico será mantido. `
+      + `O serviço sai da lista e não aparece mais para agendar.`
+    : `Excluir ${r.name}?\n\nEle nunca foi usado, então será apagado de vez. Não dá para desfazer.`;
+  if (!confirm(aviso)) return;
+  if (state.useMock) { applyLocal('services', r.id, null, true); await renderSection(); return; }
+  try {
+    const resp = await api('/rest/v1/rpc/delete_service', { method: 'POST', body: JSON.stringify({ p_id: r.id }) });
+    const resultado = Array.isArray(resp) ? resp[0] : resp;
+    applyLocal('services', r.id, null, true);
+    window.skipUI.toast(resultado === 'arquivado'
+      ? 'Serviço excluído da lista. O histórico dos atendimentos foi mantido.'
+      : 'Serviço excluído.', { type: 'success' });
+    await loadServices();
+    await renderSection();
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+    showError(e.message);
+  }
+}
+
 async function renderServices(root) {
   await loadServices();
   const tableHost = h('div', '');
@@ -3350,10 +3380,19 @@ async function renderServices(root) {
     { key: 'commission_pct', label: 'Comissão', align: 'right', render: v => `${v}%` },
     { key: 'comm_value', label: 'Comissão em R$', align: 'right', render: (v, r) => BRL(commissionValue(r.price, r.commission_pct)) },
     { key: 'active', label: 'Situação', render: v => window.skipUI.badge(v ? 'Ativo' : 'Inativo', v ? 'secondary' : 'outline') },
-    { key: 'actions', label: '', render: (v, r) => { const b = h('button', 'btn', 'Editar'); b.setAttribute('data-variant', 'ghost'); b.setAttribute('data-size', 'sm'); b.addEventListener('click', () => openServiceDialog(r)); return b; } }
+    { key: 'actions', label: '', render: (v, r) => {
+      const box = h('div', 'row gap-1');
+      const ed = h('button', 'btn', 'Editar'); ed.setAttribute('data-variant', 'ghost'); ed.setAttribute('data-size', 'sm');
+      ed.addEventListener('click', () => openServiceDialog(r));
+      const del = h('button', 'btn', 'Excluir'); del.setAttribute('data-variant', 'ghost'); del.setAttribute('data-size', 'sm');
+      del.style.color = '#b3261e';
+      del.addEventListener('click', () => excluirServico(r));
+      box.append(ed, del);
+      return box;
+    } }
   ];
-  window.skipUI.table(tableHost, { columns: cols, rows: state.services, pageSize: 10, empty: 'Nenhum serviço cadastrado. Cadastre o primeiro serviço do salão.' });
-  const activeCount = state.services.filter(s => s.active).length;
+  window.skipUI.table(tableHost, { columns: cols, rows: visibleServices(), pageSize: 10, empty: 'Nenhum serviço cadastrado. Cadastre o primeiro serviço do salão.' });
+  const activeCount = state.services.filter(s => s.active && !s.deleted_at).length;
   const avgPrice = state.services.length ? state.services.reduce((s, x) => s + Number(x.price), 0) / state.services.length : 0;
   root.replaceChildren(
     pageHead('Serviços', 'Serviços e comissões', 'Preço de tabela, duração e comissão por serviço. Valem para todas as profissionais.', [addBtn, exportBtn]),
@@ -3425,25 +3464,58 @@ async function renderPros(root) {
     const del = h('button', 'btn', 'Excluir');
     del.setAttribute('data-variant', 'ghost'); del.setAttribute('data-size', 'sm');
     del.style.color = '#b3261e';
-    del.addEventListener('click', async () => {
-      const temHist = state.appointments.some(a => a.professional_id === r.id);
-      if (temHist) {
-        window.skipUI.toast('Essa profissional já tem atendimentos registrados. Para não perder o histórico, use Desativar.', { type: 'error' });
-        return;
-      }
-      if (confirm(`Excluir ${r.display_name}? Não dá para desfazer.`)) await removeRecord('professionals', r.id, 'profissional');
-      await renderSection();
-    });
+    del.addEventListener('click', () => excluirProfissional(r));
     box.append(ed, on, del);
     return box;
   }};
-  window.skipUI.table(tableHost, { columns: cols, rows: state.professionals, empty: 'Nenhuma profissional cadastrada. Cadastre a primeira para montar a agenda.' });
+  window.skipUI.table(tableHost, { columns: cols, rows: visibleProfessionals(), empty: 'Nenhuma profissional cadastrada. Cadastre a primeira para montar a agenda.' });
   root.replaceChildren(
     pageHead('Profissionais', 'Equipe de atendimento', 'Cada profissional aparece como coluna na agenda, na cor cadastrada.', addBtn),
     h('div', 'card-soft', h('h3', '', 'Equipe'), h('p', 'sub', 'A comissão é definida por serviço, igual para todas as profissionais.'), tableHost),
     h('p', 'helper', 'E-mail de login vinculado: use o mesmo e-mail cadastrado na autenticação do Supabase.')
   );
 }
+// Excluir profissional: quem decide é o banco (delete_professional).
+// Sem histórico, apaga de vez; com histórico, arquiva e o nome continua nos
+// atendimentos antigos. A tela só avisa qual dos dois vai acontecer.
+async function excluirProfissional(r) {
+  if (!r.deleted_at && !r.active && !state.professionals.some(p => p.deleted_at)) {
+    // nada especial: segue o fluxo normal
+  }
+  const temAtendimento = state.appointments.some(a => a.professional_id === r.id);
+  const temAdiantamento = (state.advances || []).some(a => a.professional_id === r.id);
+  const temHistorico = temAtendimento || temAdiantamento;
+
+  const aviso = temHistorico
+    ? `Excluir ${r.display_name}?\n\n`
+      + `Ela já tem ${temAtendimento ? 'atendimentos' : 'adiantamentos'} registrados, então o histórico `
+      + `(faturamento, comissões e recibos) será mantido. Ela sai da lista e da agenda, e o nome `
+      + `continua nos atendimentos antigos.`
+    : `Excluir ${r.display_name}?\n\nEla nunca teve atendimento, então o cadastro será apagado de vez. Não dá para desfazer.`;
+  if (!confirm(aviso)) return;
+
+  if (state.useMock) {
+    applyLocal('professionals', r.id, null, true);
+    await renderSection();
+    return;
+  }
+  try {
+    const resp = await api('/rest/v1/rpc/delete_professional', { method: 'POST', body: JSON.stringify({ p_id: r.id }) });
+    const resultado = Array.isArray(resp) ? resp[0] : resp;
+    applyLocal('professionals', r.id, null, true);
+    if (resultado === 'arquivada') {
+      window.skipUI.toast('Profissional excluída da lista. O histórico dos atendimentos e recibos foi mantido.', { type: 'success' });
+    } else {
+      window.skipUI.toast('Profissional excluída.', { type: 'success' });
+    }
+    await loadProfessionals();
+    await renderSection();
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+    showError(e.message);
+  }
+}
+
 function openProDialog(p) {
   $('#dlg-pro-title').textContent = p ? 'Editar profissional' : 'Nova profissional';
   $('#pro-id').value = p ? p.id : '';
@@ -3492,7 +3564,7 @@ async function renderClosing(root) {
     return { method: PAY_LABEL[m], qty: list.length, total: list.reduce((s, a) => s + Number(a.price || 0), 0) };
   });
   const payTotal = payRows.reduce((s, r) => s + r.total, 0);
-  const proRows = state.professionals.filter(p => p.active).map(p => {
+  const proRows = state.professionals.filter(p => p.active && !p.deleted_at).map(p => {
     const list = done.filter(a => a.professional_id === p.id);
     const comm = list.reduce((s, a) => s + commissionOf(a), 0);
     return { name: nomeCurto(p), count: list.length, revenue: list.reduce((s, a) => s + Number(a.price), 0), commission: comm };
@@ -3574,7 +3646,7 @@ async function renderPanel(root) {
   const scheduledClosed = inMonth.filter(a => ['concluido', 'faltou'].includes(a.status)).length;
   const missRate = scheduledClosed ? inMonth.filter(a => a.status === 'faltou').length / scheduledClosed : 0;
 
-  const proRows = state.professionals.filter(p => p.active).map(p => {
+  const proRows = state.professionals.filter(p => p.active && !p.deleted_at).map(p => {
     const list = done.filter(a => a.professional_id === p.id);
     return { name: nomeCurto(p), count: list.length, revenue: list.reduce((s, a) => s + Number(a.price), 0), commission: list.reduce((s, a) => s + commissionOf(a), 0) };
   });
@@ -3602,7 +3674,7 @@ async function renderPanel(root) {
     .sort((a, b) => a.birth_date.slice(8).localeCompare(b.birth_date.slice(8)));
 
   // ---------- Adiantamentos semanais (5 semanas) ----------
-  const proActive = state.professionals.filter(p => p.active);
+  const proActive = state.professionals.filter(p => p.active && !p.deleted_at);
   const advMonth = (state.advances || []).filter(a => a.period_month === month);
   const advOf = (pid, w) => {
     const row = advMonth.find(a => a.professional_id === pid && Number(a.week_no) === w);
