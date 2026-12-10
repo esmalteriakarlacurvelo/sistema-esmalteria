@@ -1574,8 +1574,24 @@ const BRAND = {
 // pelo login de cada pessoa, com as regras do banco.
 const DEFAULT_CFG = {
   url: 'https://kzrynohtmnjepnfxgcnj.supabase.co',
-  key: 'sb_publishable_IFkCR1363JcoW4sK8nWlCQ_3JLbJ'
+  key: 'sb_publishable_IFkCRl363JcoW4sK8nWlCQ_3JLbJnTl'
 };
+// Limpeza única: versões antigas da página guardavam a URL e a chave no
+// navegador. Se a chave guardada for diferente da oficial (por exemplo, uma
+// chave errada colada uma vez), ela travava o login para sempre naquele PC.
+// Aqui a configuração velha é descartada e passa a valer a do arquivo.
+try {
+  const cfgVer = 'v3';
+  if (localStorage.getItem('esmalteria_cfg_ver') !== cfgVer) {
+    const velhaKey = localStorage.getItem('esmalteria_key') || '';
+    if (velhaKey && velhaKey !== DEFAULT_CFG.key) {
+      localStorage.removeItem('esmalteria_url');
+      localStorage.removeItem('esmalteria_key');
+    }
+    localStorage.setItem('esmalteria_cfg_ver', cfgVer);
+  }
+} catch (e) {}
+
 const LS = {
   get url() { return localStorage.getItem('esmalteria_url') || DEFAULT_CFG.url; },
   get key() { return localStorage.getItem('esmalteria_key') || DEFAULT_CFG.key; },
@@ -2840,8 +2856,11 @@ $('#form-login').addEventListener('submit', async e => {
         msg = 'E-mail ou senha incorretos. Confira a senha em Authentication › Users no Supabase. Se não lembrar, use "Reset password" no usuário.';
       } else if (raw.includes('email not confirmed')) {
         msg = 'Este e-mail ainda não foi confirmado. No Supabase: Authentication › Users › clique no usuário › "Confirm email".';
-      } else if (raw.includes('invalid api key') || raw.includes('no api key') || raw.includes('jwt')) {
-        msg = 'A chave do banco está errada. Volte em "Trocar conexão" e cole a chave publishable (começa com sb_publishable_).';
+      } else if (raw.includes('invalid api key') || raw.includes('no api key')) {
+        // a chave que veio no arquivo está inválida: não é problema de senha
+        msg = 'A chave de conexão do sistema está desatualizada. Abra "Trocar conexão" e cole a chave publishable atual (Project Settings › API Keys no Supabase). O e-mail e a senha estão corretos.';
+      } else if (raw.includes('invalid jwt')) {
+        msg = 'A chave de conexão está no formato errado. Use a chave publishable, não a secreta.';
       } else if (raw) {
         msg = data.error_description || data.msg || data.message || msg;
       }
