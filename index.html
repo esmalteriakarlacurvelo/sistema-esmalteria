@@ -1087,6 +1087,55 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 .st-cancelado { background: #fde2e2; color: #7f1d1d; border: 1px dashed #dc2626; }
 .badge-pay { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #efe7e2; color: #6b3a2a; font-size: .72rem; font-weight: 600; }
 .commission-box { background: rgba(181,101,74,.08); border: 1px dashed rgba(181,101,74,.45); border-radius: var(--radius); padding: 10px 12px; font-size: .85rem; }
+/* Panorama anual */
+.ano-resumo { display: flex; flex-wrap: wrap; gap: 14px; font-size: .82rem; color: var(--text-muted); margin-bottom: 14px; }
+.ano-resumo strong { color: var(--text); }
+.ano-barras { display: flex; align-items: flex-end; gap: 6px; height: 150px; margin-bottom: 6px; }
+.ano-col { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.ano-barra { width: 100%; background: var(--accent, #b5654a); border-radius: 4px 4px 0 0; opacity: .55; min-height: 0; transition: opacity .2s; }
+.ano-barra.atual { opacity: 1; }
+.ano-col:hover .ano-barra { opacity: 1; }
+.ano-mes { font-size: .62rem; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; }
+.ano-tabela { font-size: .8rem; margin-top: 12px; }
+.ano-tabela td, .ano-tabela th { padding: 5px 8px; }
+.ano-tabela tr.muted td { color: var(--text-muted); opacity: .55; }
+@media (max-width: 560px) {
+  .ano-barras { height: 110px; gap: 3px; }
+  .ano-mes { font-size: .54rem; }
+  .ano-resumo { gap: 8px; font-size: .76rem; }
+}
+
+/* Retorno */
+.ret-card { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: #fff; }
+
+/* Recibo de pagamento */
+.recibo-btn { font-size: .62rem !important; padding: 2px 0 !important; margin-top: 3px; width: 100%; }
+.recibo-btn:disabled { opacity: .35; cursor: not-allowed; }
+.recibo-shell { width: min(720px, 94vw); max-height: 92vh; overflow: auto; padding: 16px; }
+.recibo-papel { font-family: Georgia, 'Times New Roman', serif; font-size: 13.5px; line-height: 1.75;
+  white-space: pre-wrap; color: #14201a; background: #fff; border: 1px solid var(--border);
+  border-radius: 8px; padding: 22px; margin-top: 12px; }
+@media print {
+  .no-print, .sidebar, .bottom-nav, .topbar { display: none !important; }
+}
+
+/* Pagamentos semanais: cartão por profissional (funciona no celular) */
+.pay-list { display: flex; flex-direction: column; gap: 10px; }
+.pay-pro { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: #fff; }
+.pay-pro-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pay-a-receber { text-align: right; line-height: 1.15; }
+.pay-a-receber span { display: block; font-size: .68rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; }
+.pay-a-receber strong { font-size: 1rem; }
+.pay-a-receber strong.neg { color: #b3261e; }
+.pay-semanas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.pay-semana label { display: block; font-size: .66rem; color: var(--text-muted); margin-bottom: 2px; text-align: center; }
+.sem-input { width: 100%; padding: 6px 4px !important; text-align: center; font-size: .8rem; }
+.pay-totais { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: .78rem; color: var(--text-muted); }
+.pay-resumo { display: flex; flex-wrap: wrap; gap: 12px; font-size: .82rem; color: var(--text-muted); margin-bottom: 10px; }
+@media (max-width: 420px) {
+  .pay-semanas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 .conf-card { border:1px solid var(--border); border-radius:12px; padding:12px; background:#fff; }
 .conf-card.enviada { background:#f4faf5; border-color:#b8dcc0; }
 .conf-check { display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-size:.82rem; }
@@ -1256,6 +1305,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
       <div id="section-root"></div>
       <footer class="shell-footer text-xs muted mt-6 pt-4" style="border-top:1px solid var(--border);">
         Esmalteria · Área do Admin · Horários em America/Sao_Paulo · Valores em reais (R$)
+        <span id="app-version" style="display:block;margin-top:4px;opacity:.75;"></span>
       </footer>
     </main>
   </div>
@@ -1401,6 +1451,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
         <div class="field"><label for="sv-dur">Duração (min)</label><input class="input" id="sv-dur" type="number" min="5" step="5" value="45" required></div>
         <div class="field"><label for="sv-price">Preço (R$)</label><input class="input" id="sv-price" type="number" min="0" step="0.01" value="60" required></div>
         <div class="field"><label for="sv-comm">Comissão (%)</label><input class="input" id="sv-comm" type="number" min="0" max="100" step="1" value="40" required><span class="helper">Percentual sobre o preço realizado.</span></div>
+        <div class="field"><label for="sv-return">Retorno sugerido (dias)</label><input class="input" id="sv-return" type="number" min="1" max="365" step="1" value="30"><span class="helper">Dias até a cliente precisar voltar. Usado na lista de retorno.</span></div>
         <div class="field"><label for="sv-active">Situação</label><select class="input" id="sv-active"><option value="1">Ativo</option><option value="0">Inativo</option></select></div>
         <div class="row justify-end gap-2" style="grid-column:1/-1">
           <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
@@ -1421,6 +1472,8 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
         <div class="field"><label for="pro-name">Nome de exibição</label><input class="input" id="pro-name" required placeholder="Camila"></div>
         <div class="field"><label for="pro-color">Cor na agenda</label><input class="input" id="pro-color" type="color" value="#b5654a"></div>
         <div class="field" style="grid-column:1/-1"><label for="pro-email">E-mail de login vinculado</label><input class="input" id="pro-email" type="email" placeholder="camila@esmalteria.com.br"><span class="helper">Mesmo e-mail usado para entrar no sistema, se houver acesso.</span></div>
+        <div class="field"><label for="pro-cpf">CPF</label><input class="input" id="pro-cpf" inputmode="numeric" placeholder="000.000.000-00"><span class="helper">Sai no recibo de pagamento.</span></div>
+        <div class="field"><label for="pro-doc">RG / outro documento</label><input class="input" id="pro-doc" placeholder="Opcional"></div>
         <div class="field"><label for="pro-active">Ativo</label><select class="input" id="pro-active"><option value="1">Sim</option><option value="0">Não</option></select></div>
         <div class="row justify-end gap-2" style="grid-column:1/-1">
           <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
@@ -1521,6 +1574,7 @@ const STATUS_LABEL = { agendado: 'Agendado', concluido: 'Concluído', faltou: 'F
 const SECTIONS = [
   { id: 'agenda', label: 'Agenda do dia', icon: '<path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/>' },
   { id: 'confirmacoes', label: 'Confirmações', icon: '<path d="M21 11.5a8.4 8.4 0 01-9 8.4 8.5 8.5 0 01-3.8-1L3 21l2.1-5.2A8.4 8.4 0 013.2 11.5a8.4 8.4 0 018.4-8.4 8.4 8.4 0 019.4 8.4z"/><path d="M9 11l2 2 4-4"/>' },
+  { id: 'retorno', label: 'Retorno', icon: '<path d="M3 12a9 9 0 109-9 9 9 0 00-6.36 2.64L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>' },
   { id: 'clientes', label: 'Clientes', icon: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>' },
   { id: 'servicos', label: 'Serviços', icon: '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.1-2.1z"/>' },
   { id: 'profissionais', label: 'Profissionais', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>' },
@@ -1546,6 +1600,10 @@ function h(tag, cls, ...kids) {
   return n;
 }
 function esc(s) { return String(s ?? ''); }
+// Versão da página. Muda a cada entrega — serve para conferir se o
+// arquivo novo realmente subiu (aparece no rodapé).
+const APP_VERSION = '10/12/2026 · 15:40';
+
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
 const DIAS_SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -1866,7 +1924,29 @@ const MODE = {
 };
 function isOwnerMode() { return MODE.get() !== 'equipe'; }
 
-const SECTIONS_EQUIPE = ['agenda', 'confirmacoes', 'clientes'];
+// Aplica o modo em toda a interface de uma vez: menu lateral, menu do
+// celular, botão do topo e a seção aberta. Chamada sempre que o modo muda
+// ou a tela do app aparece — é o que impede o menu de ficar "sumido".
+function aplicarModo() {
+  const sidebar = document.querySelector('.sidebar');
+  if (sidebar) {
+    // o CSS só esconde em tela pequena; nunca deixamos o estilo inline
+    // (foi um estilo inline sobrando que sumiu com o menu no modo equipe)
+    sidebar.style.removeProperty('display');
+  }
+  const bottom = $('#bottom-nav');
+  if (bottom) bottom.style.removeProperty('display');
+  renderNav();
+  refreshModeButton();
+  if (!visibleSections().some(s => s.id === state.section)) {
+    state.section = 'agenda';
+    updateNavCurrent();
+    renderSection();
+  }
+}
+
+// O que a equipe vê. Confirmações NÃO entra: quem manda mensagem é o dono.
+const SECTIONS_EQUIPE = ['agenda', 'clientes'];
 function visibleSections() {
   if (isOwnerMode()) return SECTIONS;
   return SECTIONS.filter(s => SECTIONS_EQUIPE.includes(s.id));
@@ -1932,6 +2012,7 @@ async function renderSection() {
     switch (state.section) {
       case 'agenda': await renderAgenda(root); break;
       case 'confirmacoes': await renderConfirmations(root); break;
+      case 'retorno': await renderReturn(root); break;
       case 'clientes': await renderClients(root); break;
       case 'servicos': await renderServices(root); break;
       case 'profissionais': await renderPros(root); break;
@@ -2604,6 +2685,267 @@ async function renderConfirmationsDate(root, dateISO, dateInput, estadoFiltro) {
 }
 
 // ============================================================
+// RECIBO DE PAGAMENTO DA PROFISSIONAL
+//   Gera um recibo pronto para imprimir, com os dados do cadastro dela,
+//   do salão e o valor lançado naquela semana de adiantamento.
+//   A janela de impressão usa o próprio navegador (Ctrl+P / Imprimir).
+// ============================================================
+function valorEmReaisPorExtenso(v) {
+  const n = Math.round((Number(v) || 0) * 100);
+  const reais = Math.floor(n / 100), cent = n % 100;
+  const u = ['zero','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'];
+  const d = ['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'];
+  const c = ['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+  const ate999 = (x) => {
+    if (x === 0) return '';
+    if (x === 100) return 'cem';
+    if (x < 20) return u[x];
+    if (x < 100) return d[Math.floor(x/10)] + (x % 10 ? ' e ' + u[x % 10] : '');
+    const centena = Math.floor(x/100), resto = x % 100;
+    return c[centena] + (resto ? ' e ' + ate999(resto) : '');
+  };
+  const monta = (x) => {
+    if (x === 0) return 'zero';
+    const mil = Math.floor(x/1000), resto = x % 1000;
+    const partes = [];
+    if (mil) partes.push(mil === 1 ? 'mil' : ate999(mil) + ' mil');
+    if (resto) partes.push(ate999(resto));
+    return partes.join(mil && resto && resto < 100 ? ' e ' : ' ');
+  };
+  const txtReais = monta(reais) + (reais === 1 ? ' real' : ' reais');
+  if (!cent) return txtReais;
+  const txtCent = monta(cent) + (cent === 1 ? ' centavo' : ' centavos');
+  return `${txtReais} e ${txtCent}`;
+}
+
+function montarRecibo({ pro, valor, dias, referencia, cidadeData }) {
+  const sal = state.settings;
+  const salao = sal.salon_name || 'Esmalteria';
+  const cnpj = sal.cnpj ? `, inscrita no CNPJ nº ${sal.cnpj}` : '';
+  const end = sal.address ? `, ${sal.address}` : '';
+  const cid = sal.city ? `, ${sal.city}` : '';
+  const cpf = pro.cpf ? `, portadora do CPF nº ${pro.cpf}` : '';
+  const doc = pro.document ? `, ${pro.document}` : '';
+  const ext = valorEmReaisPorExtenso(valor);
+  const local = sal.city ? `${sal.city}, ${cidadeData}` : cidadeData;
+  return `RECIBO DE PAGAMENTO
+
+Eu, ${pro.display_name}${cpf}${doc}, declaro ter recebido de ${salao}${cnpj}${end}${cid}, a importância de ${BRL(valor)} (${ext}), referente ao serviço de manicure prestado${dias ? ` nos dias ${dias}` : ''}${referencia ? `, competência ${referencia}` : ''}.
+
+Para clareza e validade, firmo o presente recibo.
+
+${local}
+
+
+Assinatura: ____________________________     Data: ____ / ____ / ________
+
+
+_______________________________________
+${pro.display_name}
+${pro.cpf ? 'CPF: ' + pro.cpf : ''}
+
+
+_______________________________________
+${salao}
+${sal.cnpj ? 'CNPJ: ' + sal.cnpj : ''}
+`;
+}
+
+async function abrirRecibo(pro, semana, valor, mesRef) {
+  if (!valor || Number(valor) <= 0) {
+    window.skipUI.toast('Lance um valor nessa semana antes de gerar o recibo.', { type: 'error' });
+    return;
+  }
+  if (!pro.cpf) {
+    window.skipUI.toast(`${pro.display_name} está sem CPF no cadastro. Preencha em Profissionais para o recibo sair completo.`, { type: 'error' });
+  }
+  // dias trabalhados no mês, para preencher o texto
+  const dias = [...new Set(state.appointments
+    .filter(a => a.professional_id === pro.id && a.status === 'concluido' && monthKey(apptDate(a)) === mesRef)
+    .map(a => apptDate(a)))].sort();
+  const diasTxt = dias.map(d => fmtDate(d).slice(0, 5)).join(', ');
+  const mesLabel = new Date(mesRef + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  // data por extenso do dia de hoje (o dia/mês fica em branco para assinar)
+  const hoje = new Date();
+  const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const cidadeData = MESES[hoje.getMonth()] + ' de ' + hoje.getFullYear();
+
+  const texto = montarRecibo({
+    pro, valor: Number(valor), dias: diasTxt,
+    referencia: mesLabel, cidadeData
+  });
+
+  const dlg = document.createElement('dialog');
+  dlg.className = 'dialog';
+  dlg.id = 'dlg-recibo';
+  dlg.innerHTML = `
+    <div class="recibo-shell">
+      <header class="row between align-center no-print" style="gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0;font-size:1rem">Recibo — ${pro.display_name}</h2>
+        <div class="row gap-2">
+          <button type="button" class="btn" data-variant="outline" data-size="sm" id="rec-valor">Editar texto</button>
+          <button type="button" class="btn" data-size="sm" id="rec-imprimir">Imprimir</button>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="rec-fechar">Fechar</button>
+        </div>
+      </header>
+      <div class="recibo-papel" id="rec-papel"></div>
+      <textarea class="input no-print" id="rec-texto" rows="12" style="display:none"></textarea>
+    </div>`;
+  document.body.appendChild(dlg);
+  dlg.querySelector('#rec-papel').textContent = texto;
+  const ta = dlg.querySelector('#rec-texto');
+  ta.value = texto;
+  ta.addEventListener('input', () => { dlg.querySelector('#rec-papel').textContent = ta.value; });
+
+  dlg.querySelector('#rec-valor').addEventListener('click', () => {
+    const visivel = ta.style.display !== 'none';
+    ta.style.display = visivel ? 'none' : 'block';
+    dlg.querySelector('#rec-valor').textContent = visivel ? 'Editar texto' : 'Ver recibo';
+  });
+  dlg.querySelector('#rec-fechar').addEventListener('click', () => { dlg.close(); dlg.remove(); });
+  dlg.querySelector('#rec-imprimir').addEventListener('click', () => {
+    const conteudo = dlg.querySelector('#rec-papel').textContent;
+    const win = window.open('', '_blank', 'width=700,height=900');
+    if (!win) { window.skipUI.toast('O navegador bloqueou a janela. Libere pop-ups e tente de novo.', { type: 'error' }); return; }
+    win.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+      <title>Recibo — ${pro.display_name}</title>
+      <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: Georgia, 'Times New Roman', serif; font-size: 13pt; line-height: 1.7; color: #000; }
+        pre { white-space: pre-wrap; font-family: inherit; margin: 0; }
+      </style></head><body><pre>${conteudo.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</pre>
+      <` + `script>window.onload=function(){setTimeout(function(){window.print();},250);};<` + `/script>
+      </body></html>`);
+    win.document.close();
+  });
+  dlg.showModal();
+}
+
+// ============================================================
+// RETORNO — quem já passou do prazo de voltar
+//   Cada serviço tem um prazo próprio (alongamento 30 dias,
+//   manicure 20). A lista mostra a cliente quando a conta vence.
+// ============================================================
+const GEL_KEYWORDS = ['gel', 'alongamento', 'manuten', 'blindagem', 'fibra', 'acr'];
+
+function ehServicoGel(nome) {
+  const n = String(nome || '').toLowerCase();
+  return GEL_KEYWORDS.some(k => n.includes(k));
+}
+
+// Prazo de retorno de um serviço: o dele, senão o padrão do tipo
+function prazoDoServico(svc) {
+  if (svc && Number(svc.return_days) > 0) return Number(svc.return_days);
+  const nome = svc ? svc.name : '';
+  return ehServicoGel(nome)
+    ? (Number(state.settings.return_days_gel) || 30)
+    : (Number(state.settings.return_days_basic) || 20);
+}
+
+// Monta a lista: última visita por cliente + prazo do serviço que ela fez
+function listaDeRetorno() {
+  const hoje = todayISO();
+  const porCliente = {};
+  state.appointments
+    .filter(a => a.status === 'concluido')
+    .forEach(a => {
+      const c = porCliente[a.client_id];
+      const d = apptDate(a);
+      if (!c || d > c.ultima) porCliente[a.client_id] = { ultima: d, appt: a };
+    });
+
+  const lista = [];
+  Object.entries(porCliente).forEach(([cid, info]) => {
+    const cli = clientById(cid);
+    if (!cli || cli.deleted_at) return;
+    if (state.clients.find(c => c.id === cid)?.active === false) return;
+    const svc = serviceById(info.appt.service_id);
+    const prazo = prazoDoServico(svc);
+    const dias = daysBetween(info.ultima, hoje);
+    const atraso = dias - prazo;
+    lista.push({
+      cliente: cli, ultima: info.ultima, dias, prazo, atraso,
+      servico: apptServiceLabel(info.appt),
+      telefone: cli.phone || '',
+      atrasada: atraso >= 0
+    });
+  });
+  return lista.sort((a, b) => b.atraso - a.atraso);
+}
+
+function textoRetorno(item) {
+  const nome = firstName(item.cliente.full_name);
+  const salao = state.settings.salon_name || 'Esmalteria';
+  if (item.atraso >= 0) {
+    return `Oi ${nome}! Aqui é do ${salao} 💅 Faz ${item.dias} dias que você fez ${item.servico.toLowerCase()} e já está na hora de renovar. Quer marcar essa semana?`;
+  }
+  return `Oi ${nome}! Aqui é do ${salao} 💅 Seu ${item.servico.toLowerCase()} está chegando na hora de renovar (faz ${item.dias} dias). Quer já deixar marcado?`;
+}
+
+async function renderReturn(root) {
+  await Promise.all([loadAppointments(), loadClients(), loadServices(), loadSettings()]);
+  const todos = listaDeRetorno();
+  const atrasadas = todos.filter(t => t.atrasada);
+  const proximas = todos.filter(t => !t.atrasada && t.atraso >= -7);
+
+  const filtro = h('select', 'input');
+  [['atrasadas', 'Só as atrasadas'], ['proximas', 'Vencendo em 7 dias'], ['todas', 'Todas']]
+    .forEach(([v, l]) => filtro.append(new Option(l, v)));
+  filtro.value = state.retornoFiltro || 'atrasadas';
+  filtro.style.maxWidth = '210px';
+  filtro.addEventListener('change', () => { state.retornoFiltro = filtro.value; renderReturn(root); });
+
+  const base = filtro.value === 'atrasadas' ? atrasadas
+    : filtro.value === 'proximas' ? proximas : todos;
+
+  const cartao = (t) => {
+    const box = h('div', 'ret-card');
+    const atrasoTxt = t.atraso >= 0 ? `${t.atraso} dia${t.atraso === 1 ? '' : 's'} de atraso` : `vence em ${Math.abs(t.atraso)} dia${Math.abs(t.atraso) === 1 ? '' : 's'}`;
+    const topo = h('div', 'row between gap-2',
+      h('div', '',
+        h('strong', '', t.cliente.full_name),
+        h('div', 'text-xs muted', `${t.servico} · última visita ${fmtDate(t.ultima)} (${t.dias} dias)`)
+      ),
+      h('span', 'badge' + (t.atraso >= 0 ? ' badge-warn' : ''), atrasoTxt)
+    );
+    const msg = textoRetorno(t);
+    const acoes = h('div', 'row gap-2 mt-2');
+    if (digitsOnly(t.telefone).length >= 10) {
+      const wa = h('a', 'btn', 'Abrir no WhatsApp');
+      wa.href = linkWhatsApp(t.telefone, msg); wa.target = '_blank'; wa.rel = 'noopener';
+      acoes.append(wa);
+    } else {
+      const cp = h('button', 'btn', 'Copiar mensagem');
+      cp.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(msg); window.skipUI.toast('Mensagem copiada.', { type: 'success' }); }
+        catch { window.skipUI.toast(msg, { type: 'info' }); }
+      });
+      acoes.append(cp);
+    }
+    const ag = h('button', 'btn', 'Agendar');
+    ag.setAttribute('data-variant', 'outline');
+    ag.addEventListener('click', () => openApptDialog({ date: todayISO() }));
+    acoes.append(ag);
+    box.append(topo, acoes);
+    return box;
+  };
+
+  root.replaceChildren(
+    pageHead('Retorno', 'Quem já está na hora de voltar',
+      'O prazo vem do serviço que ela fez. Alongamento e gel: 30 dias. Manicure e pedicure: 20. Dá para mudar em Serviços.', filtro),
+    h('div', 'row gap-2 mb-3',
+      h('span', 'badge badge-warn', `${atrasadas.length} atrasadas`),
+      h('span', 'badge', `${proximas.length} vencendo essa semana`),
+      h('span', 'badge', `${todos.length} com histórico`)),
+    base.length
+      ? h('div', 'stack gap-2', ...base.map(cartao))
+      : emptyNode('Ninguém por aqui', filtro.value === 'atrasadas'
+          ? 'Nenhuma cliente passou do prazo ainda. Bom sinal.'
+          : 'Nenhuma cliente nesse filtro.', null)
+  );
+}
+
+// ============================================================
 // CLIENTES
 // ============================================================
 async function renderClients(root) {
@@ -2783,6 +3125,7 @@ function openServiceDialog(svc) {
   $('#sv-price').value = svc ? svc.price : 60;
   $('#sv-comm').value = svc ? svc.commission_pct : 40;
   $('#sv-active').value = svc && !svc.active ? '0' : '1';
+  $('#sv-return').value = svc ? (svc.return_days ?? 30) : 30;
   $('#dlg-service').showModal();
 }
 $('#form-service').addEventListener('submit', async e => {
@@ -2791,7 +3134,8 @@ $('#form-service').addEventListener('submit', async e => {
   await saveRecord('services', id || null, {
     name: $('#sv-name').value.trim(), duration_min: Number($('#sv-dur').value),
     price: Number($('#sv-price').value), commission_pct: Number($('#sv-comm').value),
-    active: $('#sv-active').value === '1'
+    active: $('#sv-active').value === '1',
+    return_days: Number($('#sv-return').value) || 30
   }, 'service', 'serviço');
   $('#dlg-service').close();
   await renderSection();
@@ -2853,6 +3197,8 @@ function openProDialog(p) {
   $('#pro-name').value = p ? p.display_name : '';
   $('#pro-color').value = p ? p.color || '#b5654a' : '#b5654a';
   $('#pro-email').value = p ? p.login_email || '' : '';
+  $('#pro-cpf').value = p ? p.cpf || '' : '';
+  $('#pro-doc').value = p ? p.document || '' : '';
   $('#pro-active').value = p && !p.active ? '0' : '1';
   $('#dlg-pro').showModal();
 }
@@ -2861,7 +3207,8 @@ $('#form-pro').addEventListener('submit', async e => {
   const id = $('#pro-id').value;
   await saveRecord('professionals', id || null, {
     display_name: $('#pro-name').value.trim(), color: $('#pro-color').value,
-    login_email: $('#pro-email').value.trim(), active: $('#pro-active').value === '1'
+    login_email: $('#pro-email').value.trim(), active: $('#pro-active').value === '1',
+    cpf: $('#pro-cpf').value.trim() || null, document: $('#pro-doc').value.trim() || null
   }, 'pro', 'profissional');
   $('#dlg-pro').close();
   await renderSection();
@@ -2988,8 +3335,11 @@ async function renderPanel(root) {
   state.appointments.filter(a => a.status === 'concluido').forEach(a => {
     const d = apptDate(a); if (!lastVisit[a.client_id] || d > lastVisit[a.client_id]) lastVisit[a.client_id] = d;
   });
-  const inactive = visibleClients().filter(c => c.active !== false && lastVisit[c.id] && daysBetween(lastVisit[c.id], today) > 45)
-    .map(c => ({ ...c, days: daysBetween(lastVisit[c.id], today) })).sort((a, b) => b.days - a.days);
+  // Mesmo critério da tela Retorno: o prazo vem do serviço que ela fez.
+  const inactive = listaDeRetorno()
+    .filter(t => t.atrasada)
+    .map(t => ({ ...t.cliente, days: t.dias, atraso: t.atraso, servico: t.servico }))
+    .sort((a, b) => b.atraso - a.atraso);
 
   // Birthdays this month
   const bdays = visibleClients().filter(c => c.birth_date && c.birth_date.slice(5, 7) === month.slice(5, 7))
@@ -3011,50 +3361,81 @@ async function renderPanel(root) {
   const totalGerado = payRows.reduce((a, r) => a + r.gerado, 0);
   const totalAdiantado = payRows.reduce((a, r) => a + r.adiantado, 0);
 
-  const payHead = h('tr', '', h('th', '', 'Profissional'),
-    ...[1,2,3,4,5].map(w => h('th', '', `Sem ${w}`)),
-    h('th', '', 'Total adiantado'), h('th', '', 'Ganho no mês'), h('th', '', 'A receber'));
-  const payBody = payRows.map(r => {
-    const tr = h('tr', '');
-    tr.append(h('td', '', h('strong', '', r.pro.display_name)));
-    r.semanas.forEach((valor, idx) => {
-      const semana = idx + 1;
-      const inp = h('input', 'input'); inp.type = 'number'; inp.min = '0'; inp.step = '0.01';
-      inp.value = valor ? String(valor) : '';
-      inp.placeholder = '0,00'; inp.style.maxWidth = '92px'; inp.style.textAlign = 'right';
-      inp.addEventListener('change', async () => {
-        const v = Number(String(inp.value).replace(',', '.')) || 0;
-        try {
-          const existente = advMonth.find(a => a.professional_id === r.pro.id && Number(a.week_no) === semana);
-          if (existente) {
-            await api(`/rest/v1/advances?id=eq.${existente.id}`, { method: 'PATCH', body: JSON.stringify({ amount: v }) });
-          } else {
-            await api('/rest/v1/advances', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ professional_id: r.pro.id, week_no: semana, period_month: month, amount: v }) });
-          }
-          window.skipUI.toast(`Semana ${semana} de ${r.pro.display_name}: ${BRL(v)}`, { type: 'success' });
-          await renderSection();
-        } catch (e) {
-          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
-          showError(e.message);
+  // Cada profissional vira um cartão: no celular a tabela de 9 colunas
+  // ficava ilegível, com os campos de semana espremidos.
+  const campo = (r, semana, valor) => {
+    const inp = h('input', 'input sem-input');
+    inp.type = 'number'; inp.min = '0'; inp.step = '0.01'; inp.inputMode = 'decimal';
+    inp.value = valor ? String(valor) : '';
+    inp.placeholder = '0,00';
+    inp.setAttribute('aria-label', `Semana ${semana} de ${r.pro.display_name}`);
+    inp.addEventListener('change', async () => {
+      const v = Number(String(inp.value).replace(',', '.')) || 0;
+      try {
+        const existente = advMonth.find(a => a.professional_id === r.pro.id && Number(a.week_no) === semana);
+        if (existente) {
+          await api(`/rest/v1/advances?id=eq.${existente.id}`, { method: 'PATCH', body: JSON.stringify({ amount: v }) });
+        } else {
+          await api('/rest/v1/advances', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ professional_id: r.pro.id, week_no: semana, period_month: month, amount: v }) });
         }
-      });
-      tr.append(h('td', '', inp));
+        window.skipUI.toast(`Semana ${semana} de ${r.pro.display_name}: ${BRL(v)}`, { type: 'success' });
+        await renderSection();
+      } catch (e) {
+        if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+        showError(e.message);
+      }
     });
-    tr.append(h('td', '', BRL(r.adiantado)), h('td', '', BRL(r.gerado)),
-      h('td', '', h('strong', '', BRL(r.aReceber))));
-    return tr;
+    return inp;
+  };
+
+  const payList = h('div', 'pay-list');
+  payRows.forEach(r => {
+    const card = h('div', 'pay-pro');
+    const negativo = r.aReceber < 0;
+    const valorARec = h('strong', negativo ? 'neg' : '', BRL(r.aReceber));
+    if (negativo) valorARec.title = 'Você adiantou mais do que ela gerou de comissão no mês';
+    const topo = h('div', 'pay-pro-top',
+      h('div', 'row gap-2 align-center',
+        h('span', 'cal-dot'), h('strong', '', r.pro.display_name)),
+      h('div', 'pay-a-receber',
+        h('span', '', negativo ? 'pago a mais' : 'a receber'),
+        valorARec)
+    );
+    topo.querySelector('.cal-dot').style.background = r.pro.color || '#999';
+
+    const semanasBox = h('div', 'pay-semanas');
+    [1,2,3,4,5].forEach((semana, idx) => {
+      const cel = h('div', 'pay-semana');
+      const valor = r.semanas[idx];
+      const btnRecibo = h('button', 'btn recibo-btn', 'recibo');
+      btnRecibo.type = 'button';
+      btnRecibo.setAttribute('data-variant', 'ghost');
+      btnRecibo.title = valor ? `Gerar recibo da semana ${semana} (${BRL(valor)})` : 'Lance um valor nesta semana primeiro';
+      btnRecibo.disabled = !valor;
+      btnRecibo.addEventListener('click', () => abrirRecibo(r.pro, semana, valor, month));
+      cel.append(h('label', '', `Sem ${semana}`), campo(r, semana, valor), btnRecibo);
+      semanasBox.append(cel);
+    });
+
+    const rodape = h('div', 'pay-totais',
+      h('span', '', 'Adiantado ', h('strong', '', BRL(r.adiantado))),
+      h('span', '', 'Ganho ', h('strong', '', BRL(r.gerado)))
+    );
+    card.append(topo, semanasBox, rodape);
+    payList.append(card);
   });
-  const payTable = h('table', 'data-table');
-  payTable.style.width = '100%';
-  payTable.append(h('thead', '', payHead), h('tbody', '', ...payBody));
 
   const payBox = h('div', 'card-soft',
     h('h3', '', 'Pagamentos semanais (adiantamentos)'),
     h('p', 'sub', 'Lance o que você pagou a cada semana. O “a receber” já desconta o total adiantado.'),
     state.advancesMissing ? h('div', 'warn-box mb-2', 'A tabela de adiantamentos ainda não existe no banco. Rode o sistema-esmalteria.sql no Supabase para poder lançar os pagamentos semanais.') : '',
-    h('div', 'text-sm muted mb-2', `Total adiantado no mês: ${BRL(totalAdiantado)} · Ganho no mês: ${BRL(totalGerado)} · Diferença: ${BRL(totalGerado - totalAdiantado)}`),
-    h('div', 'table-wrap', payTable)
+    h('div', 'pay-resumo',
+      h('span', '', 'Total adiantado ', h('strong', '', BRL(totalAdiantado))),
+      h('span', '', 'Ganho no mês ', h('strong', '', BRL(totalGerado))),
+      h('span', '', 'Diferença ', h('strong', '', BRL(totalGerado - totalAdiantado)))
+    ),
+    payRows.length ? payList : emptyNode('Nenhuma profissional ativa', 'Cadastre ou ative uma profissional para lançar pagamentos.', null)
   );
 
   const topTable = h('div', '');
@@ -3075,11 +3456,11 @@ async function renderPanel(root) {
   const inactiveBox = inactive.length ? h('div', 'stack gap-2', ...inactive.map(c => {
     const row = h('div', 'row between panel p-3');
     row.style.padding = '10px 12px';
-    const msg = `Oi ${firstName(c.full_name)}! Faz ${c.days} dias que não te vemos no ${state.settings.salon_name}. Que tal marcar um horário? Temos horários essa semana.`;
+    const msg = `Oi ${firstName(c.full_name)}! Faz ${c.days} dias desde seu último ${String(c.servico).toLowerCase()}. Já está na hora de renovar — quer marcar essa semana?`;
     const wa = h('a', 'wa-btn font-medium text-sm', 'WhatsApp de retorno'); wa.href = waLink(c.phone, msg); wa.target = '_blank'; wa.rel = 'noopener';
-    row.append(h('div', '', h('strong', '', c.full_name), h('div', 'text-xs muted', `${fmtPhone(c.phone)} · ${c.days} dias sem voltar`)), wa);
+    row.append(h('div', '', h('strong', '', c.full_name), h('div', 'text-xs muted', `${fmtPhone(c.phone)} · ${c.servico} · ${c.atraso} dias de atraso`)), wa);
     return row;
-  })) : emptyNode('Ninguém sumida', 'Todas as clientes voltaram nos últimos 45 dias.', null);
+  })) : emptyNode('Ninguém atrasada', 'Todas as clientes estão dentro do prazo de retorno.', null);
 
   const bdayBox = bdays.length ? h('div', 'stack gap-2', ...bdays.map(c => {
     const row = h('div', 'row between');
@@ -3091,8 +3472,70 @@ async function renderPanel(root) {
 
   const monthLabel = new Date(month + '-15T12:00:00').toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
 
+  // ---------- Panorama do ano ----------
+  const ano = month.slice(0, 4);
+  const MES_CURTO = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  const doAno = state.appointments.filter(a => apptDate(a).startsWith(ano) && a.status === 'concluido');
+  const porMes = MES_CURTO.map((_, i) => {
+    const chave = `${ano}-${String(i + 1).padStart(2, '0')}`;
+    const lista = doAno.filter(a => monthKey(apptDate(a)) === chave);
+    return {
+      mes: MES_CURTO[i],
+      faturamento: lista.reduce((t, a) => t + Number(a.price || 0), 0),
+      atendimentos: lista.length,
+      comissao: lista.reduce((t, a) => t + commissionOf(a), 0)
+    };
+  });
+  const totalAno = porMes.reduce((t, m) => t + m.faturamento, 0);
+  const totalAtendAno = porMes.reduce((t, m) => t + m.atendimentos, 0);
+  const comissaoAno = porMes.reduce((t, m) => t + m.comissao, 0);
+  const melhorMes = porMes.reduce((a, b) => (b.faturamento > a.faturamento ? b : a), porMes[0]);
+  const mesesComDado = porMes.filter(m => m.atendimentos > 0).length;
+  const mediaMes = mesesComDado ? totalAno / mesesComDado : 0;
+
+  // barras proporcionais (sem biblioteca de gráfico)
+  const maxFat = Math.max(1, ...porMes.map(m => m.faturamento));
+  const barras = h('div', 'ano-barras');
+  porMes.forEach(m => {
+    const altura = Math.round((m.faturamento / maxFat) * 100);
+    const col = h('div', 'ano-col');
+    col.title = `${m.mes}: ${BRL(m.faturamento)} · ${m.atendimentos} atendimento${m.atendimentos === 1 ? '' : 's'}`;
+    const barra = h('div', 'ano-barra');
+    barra.style.height = `${Math.max(m.faturamento > 0 ? 4 : 0, altura)}%`;
+    if (monthKey(month) === `${ano}-${String(MES_CURTO.indexOf(m.mes) + 1).padStart(2, '0')}`) barra.classList.add('atual');
+    col.append(barra, h('span', 'ano-mes', m.mes));
+    barras.append(col);
+  });
+
+  const anoTable = h('table', 'data-table ano-tabela');
+  anoTable.style.width = '100%';
+  anoTable.append(
+    h('thead', '', h('tr', '', h('th', '', 'Mês'), h('th', '', 'Atendimentos'),
+      h('th', '', 'Faturamento'), h('th', '', 'Comissões'))),
+    h('tbody', '', ...porMes.map(m => h('tr', m.atendimentos ? '' : 'muted',
+      h('td', '', m.mes.charAt(0).toUpperCase() + m.mes.slice(1)),
+      h('td', '', String(m.atendimentos)),
+      h('td', '', BRL(m.faturamento)),
+      h('td', '', BRL(m.comissao)))))
+  );
+
+  const anoBox = h('div', 'card-soft',
+    h('h3', '', `Panorama de ${ano}`),
+    h('p', 'sub', 'Faturamento mês a mês, contando apenas atendimentos concluídos.'),
+    h('div', 'ano-resumo',
+      h('span', '', 'Total no ano ', h('strong', '', BRL(totalAno))),
+      h('span', '', 'Atendimentos ', h('strong', '', String(totalAtendAno))),
+      h('span', '', 'Média por mês ', h('strong', '', BRL(mediaMes))),
+      h('span', '', 'Melhor mês ', h('strong', '', `${melhorMes.mes} · ${BRL(melhorMes.faturamento)}`)),
+      h('span', '', 'Comissões ', h('strong', '', BRL(comissaoAno)))
+    ),
+    barras,
+    anoTable
+  );
+
   root.replaceChildren(
     pageHead('Painel', `Painel de ${monthLabel}`, 'Indicadores do mês a partir de agendamentos, clientes e profissionais.', mInput),
+    anoBox,
     h('div', 'grid-kpi',
       kpi('Faturamento', BRL(revenue), 'atendimentos concluídos'),
       kpi('Atendimentos concluídos', done.length, 'no mês'),
@@ -3106,7 +3549,7 @@ async function renderPanel(root) {
       h('div', 'card-soft', h('h3', '', 'Top 10 clientes do mês'), h('p', 'sub', 'Quem mais gastou em atendimentos concluídos.'), topTable)
     ),
     h('div', 'grid-2',
-      h('div', 'card-soft', h('h3', '', 'Sem voltar há mais de 45 dias'), h('p', 'sub', 'Clientes para chamar de volta com mensagem pronta.'), inactiveBox),
+      h('div', 'card-soft', h('h3', '', 'Atrasadas para voltar'), h('p', 'sub', 'Prazo contado pelo serviço que ela fez.'), inactiveBox),
       h('div', 'card-soft', h('h3', '', 'Aniversariantes do mês'), h('p', 'sub', 'Parabenize e ofereça um agrado do salão.'), bdayBox)
     )
   );
@@ -3188,6 +3631,13 @@ async function renderConfig(root) {
   logo.value = s.logo_url || '';
   const msgConf = h('textarea', 'input'); msgConf.rows = 3;
   msgConf.value = s.msg_confirmacao || MSG_PADRAO;
+  const retGel = h('input', 'input'); retGel.type = 'number'; retGel.min = '1'; retGel.max = '365';
+  retGel.value = s.return_days_gel ?? 30;
+  const retBas = h('input', 'input'); retBas.type = 'number'; retBas.min = '1'; retBas.max = '365';
+  retBas.value = s.return_days_basic ?? 20;
+  const cnpj = h('input', 'input'); cnpj.value = s.cnpj || ''; cnpj.placeholder = '00.000.000/0000-00';
+  const endereco = h('input', 'input'); endereco.value = s.address || ''; endereco.placeholder = 'Rua, número, bairro';
+  const cidade = h('input', 'input'); cidade.value = s.city || ''; cidade.placeholder = 'Cidade / UF';
 
   // Horario por dia da semana
   const DAYS = [['1','Segunda'],['2','Terça'],['3','Quarta'],['4','Quinta'],['5','Sexta'],['6','Sábado'],['0','Domingo']];
@@ -3222,6 +3672,11 @@ async function renderConfig(root) {
     field('Janela de cancelamento (horas)', cancel, 'Antecedência mínima para cancelar sem cobrança.'),
     field('Logo (link de imagem)', logo, 'Cole o link de uma imagem quadrada. Deixe vazio para usar a inicial do nome.'),
     field('Mensagem de confirmação', msgConf, 'Use {nome}, {dia}, {hora}, {salao} e {servico} — eles são trocados pelos dados de cada cliente.'),
+    field('Retorno padrão — serviços em gel', retGel, 'Alongamento, manutenção, blindagem, esmaltação e banho de gel. Cada serviço pode ter o seu.'),
+    field('Retorno padrão — manicure e pedicure', retBas, 'Usado quando o serviço não tem prazo próprio.'),
+    field('CNPJ do salão', cnpj, 'Aparece no recibo de pagamento das profissionais.'),
+    field('Endereço', endereco, 'Rua, número e bairro — sai no recibo.'),
+    field('Cidade / UF', cidade, 'Ex.: Vitória da Conquista / BA'),
     field('Horário por dia da semana', dayBox, 'Marque os dias que abrem e ajuste a hora. O sábado pode fechar mais cedo que a semana.')
   );
   const saveBtn = h('button', 'btn', 'Salvar configurações'); saveBtn.type = 'submit';
@@ -3235,7 +3690,9 @@ async function renderConfig(root) {
       else { weekdays[r.key] = true; }
     });
     const payload = { salon_name: salon.value.trim(), open_time: open.value, close_time: close.value, slot_minutes: Number(slot.value), cancel_window_hours: Number(cancel.value), logo_url: logo.value.trim() || null, weekdays,
-      msg_confirmacao: msgConf.value.trim() || null };
+      msg_confirmacao: msgConf.value.trim() || null,
+      cnpj: cnpj.value.trim() || null, address: endereco.value.trim() || null, city: cidade.value.trim() || null,
+      return_days_gel: Number(retGel.value) || 30, return_days_basic: Number(retBas.value) || 20 };
     try {
       if (!state.useMock) await api('/rest/v1/settings?id=not.is.null', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) });
       state.settings = { ...state.settings, ...payload };
@@ -3294,7 +3751,15 @@ function showView(id) {
     const el = $('#forbidden-reason');
     if (el) el.textContent = state.forbiddenReason || 'Esta área é exclusiva do administrador. Fale com a responsável.';
   }
-  $('#bottom-nav').style.display = id === 'view-app' ? 'flex' : 'none';
+  const ver = document.getElementById('app-version');
+  if (ver) ver.textContent = `Versão ${APP_VERSION}`;
+  if (id === 'view-app' && typeof aplicarModo === 'function' && state.profile) {
+    try { aplicarModo(); } catch (e) {}
+  }
+  // A barra inferior é só do celular: o CSS decide pelo tamanho da tela.
+  // (antes, forçar display:flex aqui fazia ela aparecer no PC, colada e
+  // sobrepondo o rodapé)
+  $('#bottom-nav').style.removeProperty('display');
 }
 function backToLogin() { LS.clearSession(); showView('view-login'); }
 
@@ -3433,11 +3898,18 @@ function askPin(title, cb) {
 $('#btn-mode').addEventListener('click', () => {
   if (isOwnerMode()) {
     // entrar no modo equipe: pede para definir o PIN na primeira vez
-    const go = () => { MODE.set('equipe'); refreshModeButton(); goSection('agenda'); window.skipUI.toast('Modo equipe: só agenda e clientes.', { type: 'success' }); };
+    const go = () => {
+      MODE.set('equipe');
+      aplicarModo();
+      goSection('agenda');
+      window.skipUI.toast('Modo equipe: só agenda e clientes.', { type: 'success' });
+    };
     if (MODE.pin) go(); else askPin('Definir PIN do modo dono', go);
   } else {
     askPin('Voltar ao modo dono', () => {
-      MODE.set('owner'); refreshModeButton(); renderNav(); goSection('agenda');
+      MODE.set('owner');
+      aplicarModo();
+      goSection('agenda');
       window.skipUI.toast('Modo dono liberado.', { type: 'success' });
     });
   }
