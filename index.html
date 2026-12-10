@@ -1087,6 +1087,31 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 .st-cancelado { background: #fde2e2; color: #7f1d1d; border: 1px dashed #dc2626; }
 .badge-pay { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #efe7e2; color: #6b3a2a; font-size: .72rem; font-weight: 600; }
 .commission-box { background: rgba(181,101,74,.08); border: 1px dashed rgba(181,101,74,.45); border-radius: var(--radius); padding: 10px 12px; font-size: .85rem; }
+.conf-card { border:1px solid var(--border); border-radius:12px; padding:12px; background:#fff; }
+.conf-card.enviada { background:#f4faf5; border-color:#b8dcc0; }
+.conf-check { display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer; font-size:.82rem; }
+.conf-check input { width:16px; height:16px; accent-color:#2e7d4f; cursor:pointer; }
+.conf-card.enviada .check-lbl { color:#2e7d4f; font-weight:600; }
+.check-lbl { color:var(--text-muted); }
+.confores { display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+.conf-ok { display:inline-flex; align-items:center; gap:4px; font-size:.72rem; color:#2e7d4f; }
+.badge-ok { background:#e6f4ea !important; color:#2e7d4f !important; border-color:#b8dcc0 !important; }
+.conf-resp { margin-top:10px; padding-top:10px; border-top:1px dashed var(--border); flex-wrap:wrap; align-items:center; }
+.resp-btn { font-size:.76rem !important; padding:3px 10px !important; background:#fff; border:1px solid var(--border); }
+.resp-btn.ativo-ok { background:#e6f4ea; border-color:#2e7d4f; color:#1e5c37; font-weight:600; }
+.resp-btn.ativo-warn { background:#fdf0e6; border-color:#c97a3a; color:#8a4a17; font-weight:600; }
+.resp-status { font-size:.74rem; color:var(--text-muted); }
+.badge-warn { background:#fdf0e6 !important; color:#8a4a17 !important; border-color:#f0cdb0 !important; }
+.conf-msg { font-size:.86rem; line-height:1.45; resize:vertical; }
+.warn-box { background:#fff7e6; border:1px solid #f0d9a8; border-radius:10px; padding:10px 12px; font-size:.85rem; }
+
+.total-box { display:flex; justify-content:space-between; align-items:center; gap:10px;
+  margin-top:8px; padding:10px 12px; border-radius:10px;
+  background: var(--surface-2, #f6f1ee); border:1px solid var(--border); font-size:.9rem; }
+.total-box strong { font-size:1.05rem; }
+.extra-row { display:grid; grid-template-columns: 1fr 90px 110px 34px; gap:8px; align-items:center; }
+@media (max-width:560px){ .extra-row { grid-template-columns: 1fr 80px 34px; } }
+
 .setup-wrap { min-height: 100vh; display: grid; place-items: center; padding: 20px; background: var(--bg); }
 .setup-card { width: 100%; max-width: 520px; }
 .brand-block { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 6px; }
@@ -1279,8 +1304,23 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
             <label for="appt-duration">Duração (min)</label>
             <input class="input" id="appt-duration" type="number" min="5" step="5" value="45">
           </div>
-          <input type="hidden" id="appt-price" value="0">
-          <input type="hidden" id="appt-commission" value="0">
+          <div class="field">
+            <label for="appt-price">Preço do serviço (R$)</label>
+            <input class="input" id="appt-price" type="number" min="0" step="0.01" value="0">
+            <span class="helper">Pode ajustar na hora do atendimento.</span>
+          </div>
+          <div class="field" style="grid-column:1/-1">
+            <label>Serviços adicionais</label>
+            <div id="appt-extras" class="stack gap-2"></div>
+            <div class="row gap-2 mt-1">
+              <button type="button" class="btn" data-variant="outline" data-size="sm" id="btn-add-extra">+ Adicionar serviço</button>
+              <span class="helper">Ex.: pedicure + spa na mesma cliente. O total soma tudo.</span>
+            </div>
+            <div class="total-box" id="appt-total-box">
+              <span>Total do atendimento</span>
+              <strong id="appt-total">R$ 0,00</strong>
+            </div>
+          </div>
           <div class="field">
             <label for="appt-pay">Forma de pagamento</label>
             <select class="input" id="appt-pay">
@@ -1480,6 +1520,7 @@ const PAY_LABEL = { dinheiro: 'Dinheiro', pix: 'Pix', debito: 'Débito', credito
 const STATUS_LABEL = { agendado: 'Agendado', concluido: 'Concluído', faltou: 'Faltou', cancelado: 'Cancelado' };
 const SECTIONS = [
   { id: 'agenda', label: 'Agenda do dia', icon: '<path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/>' },
+  { id: 'confirmacoes', label: 'Confirmações', icon: '<path d="M21 11.5a8.4 8.4 0 01-9 8.4 8.5 8.5 0 01-3.8-1L3 21l2.1-5.2A8.4 8.4 0 013.2 11.5a8.4 8.4 0 018.4-8.4 8.4 8.4 0 019.4 8.4z"/><path d="M9 11l2 2 4-4"/>' },
   { id: 'clientes', label: 'Clientes', icon: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>' },
   { id: 'servicos', label: 'Serviços', icon: '<path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.1-2.1z"/>' },
   { id: 'profissionais', label: 'Profissionais', icon: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>' },
@@ -1497,10 +1538,18 @@ const $$ = sel => Array.from(document.querySelectorAll(sel));
 function h(tag, cls, ...kids) {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
-  n.append(...kids);
+  // append(null) viraria o texto "null" na tela; descarta vazios
+  kids.flat().forEach(k => {
+    if (k === null || k === undefined || k === false) return;
+    n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  });
   return n;
 }
 function esc(s) { return String(s ?? ''); }
+// Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
+const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
+const DIAS_SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+
 const BRL = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const pad = n => String(n).padStart(2, '0');
 function localISO(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
@@ -1707,8 +1756,17 @@ async function loadAppointments() {
   // leitura passa por uma funcao do banco: a comissao nao vem para a profissional
   state.appointments = await loadTable('/rest/v1/rpc/list_appointments', MOCK.appointments);
 }
+// A tabela de adiantamentos é opcional: se ela ainda não existir no banco,
+// o Painel mostra o aviso mas continua funcionando com os dados reais.
+// (Antes, a falta dela jogava o sistema inteiro em modo demonstração.)
 async function loadAdvances() {
-  state.advances = await loadTable('/rest/v1/advances?select=*&order=period_month.desc', []);
+  try {
+    state.advances = await api('/rest/v1/advances?select=*&order=period_month.desc');
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') throw e;
+    state.advances = [];
+    state.advancesMissing = true;
+  }
 }
 async function loadAudit() {
   state.auditRows = await loadTable('/rest/v1/audit_log?select=*&order=created_at.desc&limit=100', []);
@@ -1756,15 +1814,32 @@ function commissionValue(price, pct) { return (Number(price) || 0) * (Number(pct
 // Deixar a comissao no formulario de agendamento permitia que ela fosse alterada
 // antes do lancamento, estragando o fechamento.
 function commissionPctOf(appt) {
-  const svc = serviceById(appt.service_id);
-  if (svc && Number(svc.commission_pct) >= 0) return Number(svc.commission_pct) || 0;
-  return Number(appt.commission_pct) || 0;   // historico antigo
+  // O banco grava a comissão já calculada (média ponderada dos serviços e
+  // proporcional ao preço ajustado). Se ela vier, é a fonte da verdade.
+  if (appt.commission_pct !== null && appt.commission_pct !== undefined
+      && Number(appt.commission_pct) > 0) return Number(appt.commission_pct);
+  // Sem comissão gravada: usa a do serviço (ou a média dos serviços extras)
+  const pctDe = (id) => { const sv = serviceById(id); return sv ? Number(sv.commission_pct) || 0 : 0; };
+  const extras = Array.isArray(appt.extra_services) ? appt.extra_services : [];
+  if (!extras.length) return pctDe(appt.service_id);
+  const todos = [appt.service_id, ...extras.map(e => e.service_id)].map(pctDe);
+  return todos.reduce((a, b) => a + b, 0) / todos.length;
+}
+// "Pedicure + Spa", juntando o serviço base e os adicionais
+function apptServiceLabel(appt) {
+  const base = serviceById(appt.service_id)?.name || appt.service_name || 'Serviço';
+  const extras = Array.isArray(appt.extra_services) ? appt.extra_services : [];
+  if (!extras.length) return base;
+  return [base, ...extras.map(e => e.name || serviceById(e.service_id)?.name || '')].filter(Boolean).join(' + ');
 }
 function commissionOf(appt) {
   return commissionValue(appt.price, commissionPctOf(appt));
 }
 function serviceById(id) { return state.services.find(s => s.id === id); }
 function clientById(id) { return state.clients.find(c => c.id === id); }
+// Clientes que aparecem nas listas. As arquivadas (deleted_at) continuam no
+// estado para os atendimentos antigos mostrarem o nome, mas somem daqui.
+function visibleClients() { return state.clients.filter(c => !c.deleted_at); }
 function proById(id) { return state.professionals.find(p => p.id === id); }
 function statsForClient(clientId) {
   const done = state.appointments.filter(a => a.client_id === clientId && a.status === 'concluido');
@@ -1791,7 +1866,7 @@ const MODE = {
 };
 function isOwnerMode() { return MODE.get() !== 'equipe'; }
 
-const SECTIONS_EQUIPE = ['agenda', 'clientes'];
+const SECTIONS_EQUIPE = ['agenda', 'confirmacoes', 'clientes'];
 function visibleSections() {
   if (isOwnerMode()) return SECTIONS;
   return SECTIONS.filter(s => SECTIONS_EQUIPE.includes(s.id));
@@ -1856,6 +1931,7 @@ async function renderSection() {
   try {
     switch (state.section) {
       case 'agenda': await renderAgenda(root); break;
+      case 'confirmacoes': await renderConfirmations(root); break;
       case 'clientes': await renderClients(root); break;
       case 'servicos': await renderServices(root); break;
       case 'profissionais': await renderPros(root); break;
@@ -1951,7 +2027,7 @@ function buildCalendarGrid(date, dayAppts) {
         block.setAttribute('role', 'button'); block.tabIndex = 0;
         block.append(
           h('strong', '', `${apptTime(starts)} · ${cli ? firstName(cli.full_name) : 'Cliente'}`),
-          h('div', '', svc ? svc.name : 'Serviço'),
+          h('div', '', apptServiceLabel(starts)),
           h('div', '', `${BRL(starts.price)}${starts.status !== 'agendado' ? ' · ' + STATUS_LABEL[starts.status] : ''}`)
         );
         block.addEventListener('click', e => { e.stopPropagation(); openApptDialog({ appt: starts }); });
@@ -1979,7 +2055,7 @@ function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   $('#dlg-appt-title').textContent = isEdit ? 'Editar agendamento' : 'Novo agendamento';
   // Fill client & service selects
   const cSel = $('#appt-client'); cSel.replaceChildren();
-  state.clients.filter(c => c.active !== false).forEach(c => cSel.append(new Option(`${c.full_name} · ${c.phone}`, c.id)));
+  visibleClients().filter(c => c.active !== false).forEach(c => cSel.append(new Option(`${c.full_name} · ${c.phone}`, c.id)));
   const sSel = $('#appt-service'); sSel.replaceChildren();
   state.services.filter(s => s.active || (appt && appt.service_id === s.id)).forEach(s => sSel.append(new Option(`${s.name} (${s.duration_min} min)`, s.id)));
   const pSel = $('#appt-pro'); pSel.replaceChildren();
@@ -1993,8 +2069,19 @@ function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   $('#appt-date').value = appt ? apptDate(appt) : (date || state.agendaDate);
   $('#appt-time').value = appt ? apptTime(appt) : (time || hoursForDate(date || state.agendaDate).open || state.settings.open_time || '08:00');
   $('#appt-duration').value = appt ? appt.duration_min : (serviceById($('#appt-service').value)?.duration_min || 45);
-  $('#appt-price').value = appt ? appt.price : (serviceById($('#appt-service').value)?.price || 0);
-  $('#appt-commission').value = appt ? appt.commission_pct : (serviceById($('#appt-service').value)?.commission_pct || 0);
+  // O preço gravado é o TOTAL do atendimento. Na tela, o campo do serviço base
+  // mostra só a parte dele; os adicionais entram em linhas separadas e o
+  // total é recalculado embaixo. Sem isso o valor somaria duas vezes.
+  const jaGravados = appt && Array.isArray(appt.extra_services) ? appt.extra_services : [];
+  const somaExtras = jaGravados.reduce((t, e) => t + (Number(e.price) || 0), 0);
+  $('#appt-price').value = appt
+    ? Math.max(0, (Number(appt.price) || 0) - somaExtras)
+    : (serviceById($('#appt-service').value)?.price || 0);
+  // serviços adicionais: recria as linhas a partir do que está gravado
+  const extrasHost = $('#appt-extras');
+  if (extrasHost) extrasHost.replaceChildren();
+  jaGravados.forEach(e => addExtraRow(e));
+  updateApptTotal();
   $('#appt-pay').value = appt ? appt.payment_method : 'pix';
   $('#appt-status').value = appt ? appt.status : 'agendado';
   $('#appt-paid').value = appt && appt.paid ? 'sim' : 'nao';
@@ -2020,6 +2107,73 @@ function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   }
   dlg.showModal();
 }
+// ---------- Serviços adicionais do mesmo atendimento ----------
+// Cada linha guarda o serviço e o preço daquela linha. O total do atendimento
+// é a soma; a comissão não aparece em lugar nenhum (o banco recalcula).
+function extraRows() {
+  return Array.from(document.querySelectorAll('#appt-extras .extra-row'));
+}
+function collectExtras() {
+  return extraRows().map(row => {
+    const sel = row.querySelector('.extra-service');
+    const preco = row.querySelector('.extra-price');
+    const svc = serviceById(sel.value);
+    return {
+      service_id: sel.value || null,
+      name: svc ? svc.name : '',
+      price: Number(preco.value) || 0,
+      commission_pct: svc ? Number(svc.commission_pct) || 0 : 0,
+      duration_min: svc ? Number(svc.duration_min) || 0 : 0
+    };
+  }).filter(e => e.service_id);
+}
+function updateApptTotal() {
+  const base = Number($('#appt-price').value) || 0;
+  const extras = collectExtras().reduce((t, e) => t + (Number(e.price) || 0), 0);
+  const total = base + extras;
+  const box = $('#appt-total');
+  if (box) box.textContent = BRL(total);
+  updateApptPreview();
+  return total;
+}
+function addExtraRow(extra = null) {
+  const host = $('#appt-extras');
+  if (!host) return;
+  const row = h('div', 'extra-row');
+  const sel = h('select', 'input extra-service');
+  state.services.filter(sv => sv.active).forEach(sv => sel.append(new Option(`${sv.name} (${sv.duration_min} min)`, sv.id)));
+  if (extra && extra.service_id) sel.value = extra.service_id;
+  const preco = h('input', 'input extra-price'); preco.type = 'number'; preco.min = '0'; preco.step = '0.01';
+  preco.placeholder = 'R$'; preco.value = extra ? String(extra.price ?? '') : '';
+  const del = h('button', 'btn', '×'); del.type = 'button'; del.setAttribute('data-variant', 'ghost'); del.setAttribute('data-size', 'sm');
+  del.setAttribute('aria-label', 'Remover serviço');
+  const durTxt = h('span', 'helper');
+  const pintaDur = () => {
+    const sv = serviceById(sel.value);
+    durTxt.textContent = sv ? `${sv.duration_min} min` : '';
+  };
+  sel.addEventListener('change', () => {
+    const sv = serviceById(sel.value);
+    if (sv) preco.value = sv.price;
+    pintaDur();
+    applyDurationFromServices();
+    updateApptTotal();
+  });
+  preco.addEventListener('input', updateApptTotal);
+  del.addEventListener('click', () => { row.remove(); applyDurationFromServices(); updateApptTotal(); });
+  row.append(sel, preco, durTxt, del);
+  host.append(row);
+  pintaDur();
+}
+// duração = soma dos serviços escolhidos (base + extras)
+function applyDurationFromServices() {
+  const base = serviceById($('#appt-service').value);
+  const extras = collectExtras();
+  const totalMin = (base ? Number(base.duration_min) || 0 : 0) + extras.reduce((t, e) => t + (Number(e.duration_min) || 0), 0);
+  if (totalMin > 0) { $('#appt-duration').value = totalMin; updateApptPreview(); }
+}
+$('#btn-add-extra').addEventListener('click', () => { addExtraRow(); applyDurationFromServices(); updateApptTotal(); });
+
 function updateApptPreview() {
   const dur = Number($('#appt-duration').value) || 0;
   const start = $('#appt-time').value;
@@ -2031,16 +2185,16 @@ function updateApptPreview() {
 $('#appt-service').addEventListener('change', () => {
   const s = serviceById($('#appt-service').value);
   if (!s) return;
-  $('#appt-duration').value = s.duration_min;
   $('#appt-price').value = s.price;
-  $('#appt-commission').value = s.commission_pct;
-  updateApptPreview();
+  applyDurationFromServices();
+  updateApptTotal();
 });
+$('#appt-price').addEventListener('input', updateApptTotal);
 $('#appt-client-search').addEventListener('input', e => {
   const q = e.target.value.trim().toLowerCase();
   const digits = digitsOnly(q);
   const sel = $('#appt-client'); const cur = sel.value; sel.replaceChildren();
-  state.clients.filter(c => c.full_name.toLowerCase().includes(q) || (digits && digitsOnly(c.phone).includes(digits)))
+  visibleClients().filter(c => c.full_name.toLowerCase().includes(q) || (digits && digitsOnly(c.phone).includes(digits)))
     .forEach(c => sel.append(new Option(`${c.full_name} · ${c.phone}`, c.id)));
   if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
 });
@@ -2063,14 +2217,18 @@ $('#form-appt').addEventListener('submit', async e => {
     err.textContent = `Horário ocupado: ${proById(pro)?.display_name} já tem atendimento às ${apptTime(conflict)} neste dia.`;
     return;
   }
+  const extras = collectExtras();
+  const total = (Number($('#appt-price').value) || 0) + extras.reduce((t, e) => t + (Number(e.price) || 0), 0);
   const payload = {
     client_id: $('#appt-client').value, service_id: $('#appt-service').value, professional_id: pro,
     starts_at: `${date}T${time}:00`, ends_at: `${date}T${minToTime(timeToMin(time) + dur)}:00`,
-    duration_min: dur, price: Number($('#appt-price').value), commission_pct: Number($('#appt-commission').value),
+    duration_min: dur, price: total, commission_pct: 0,
+    extra_services: extras,
     payment_method: $('#appt-pay').value, status: $('#appt-status').value, paid: $('#appt-paid').value === 'sim',
     notes: $('#appt-notes').value.trim()
   };
   await saveRecord('appointments', id, payload, 'appt', 'agendamento');
+  $('#appt-extras').replaceChildren();
   $('#dlg-appt').close();
   await renderSection();
 });
@@ -2126,6 +2284,35 @@ async function removeRecord(table, id, label) {
     showError(e.message);
   }
 }
+// Excluir cliente: o banco decide entre apagar de vez (sem histórico) e
+// arquivar (com histórico). A tela só informa qual dos dois aconteceu.
+async function deleteClient(cli) {
+  const temHistorico = state.appointments.some(a => a.client_id === cli.id);
+  const aviso = temHistorico
+    ? `Excluir ${cli.full_name}?\n\nEla já tem atendimentos registrados, então o histórico (faturamento e comissões) será mantido. Ela sai da lista e não aparece mais para agendar.`
+    : `Excluir ${cli.full_name}?\n\nEla nunca teve atendimento, então o cadastro será apagado de vez. Não dá para desfazer.`;
+  if (!confirm(aviso)) return;
+  try {
+    if (state.useMock) {
+      applyLocal('clients', cli.id, null, true);
+    } else {
+      const r = await api('/rest/v1/rpc/delete_client', { method: 'POST', body: JSON.stringify({ p_id: cli.id }) });
+      const resultado = Array.isArray(r) ? r[0] : r;
+      if (resultado === 'arquivada') {
+        applyLocal('clients', cli.id, null, true);
+        window.skipUI.toast('Cliente excluída da lista. O histórico de atendimentos dela foi mantido.', { type: 'success' });
+      } else {
+        applyLocal('clients', cli.id, null, true);
+        window.skipUI.toast('Cliente excluída.', { type: 'success' });
+      }
+    }
+    await renderSection();
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+    showError(e.message);
+  }
+}
+
 function applyLocal(table, id, payload, remove = false) {
   const map = { appointments: state.appointments, clients: state.clients, services: state.services, professionals: state.professionals };
   const list = map[table]; if (!list) return;
@@ -2140,11 +2327,288 @@ function applyLocal(table, id, payload, remove = false) {
 function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 // ============================================================
+// CONFIRMAÇÕES DO DIA SEGUINTE
+//   Monta a mensagem padrao por cliente e abre o WhatsApp com tudo
+//   preenchido. O envio e manual (um clique); a automacao futura usa
+//   exatamente a mesma mensagem e os mesmos dados.
+// ============================================================
+// Junta os atendimentos da mesma cliente no mesmo horário num bloco só
+// (ex.: pedicure + spa marcados como dois agendamentos separados).
+function confirmacoesDoDia(dateISO) {
+  const doDia = state.appointments
+    .filter(a => apptDate(a) === dateISO && a.status === 'agendado')
+    .sort((a, b) => apptStartMin(a) - apptStartMin(b));
+  const blocos = [];
+  doDia.forEach(a => {
+    const cli = clientById(a.client_id);
+    const chave = `${a.client_id}|${apptTime(a)}`;
+    const label = apptServiceLabel(a);
+    const existente = blocos.find(b => b.chave === chave);
+    if (existente) {
+      existente.servicos.push(label);
+      existente.total += Number(a.price) || 0;
+      existente.ids.push(a.id);
+      // só conta como enviada se TODOS os serviços do bloco foram marcados
+      if (!a.confirmacao_enviada_em) existente.enviada = null;
+      // a resposta só vale se todos os serviços tiverem a mesma
+      if (existente.resposta !== (a.confirmacao_resposta || null)) existente.resposta = null;
+      return;
+    }
+    blocos.push({
+      chave, cliente: cli, nome: cli ? cli.full_name : 'Cliente', telefone: cli ? cli.phone : '',
+      hora: apptTime(a), servicos: [label], total: Number(a.price) || 0, ids: [a.id],
+      enviada: a.confirmacao_enviada_em || null,
+      resposta: a.confirmacao_resposta || null,
+      respostaEm: a.confirmacao_resposta_em || null
+    });
+  });
+  blocos.forEach(b => { b.texto = montarMensagem(b, dateISO); });
+  return blocos;
+}
+
+function textoDoServico(b) {
+  const lista = b.servicos.map(s => String(s).toLowerCase()).join(' + ');
+  return lista;
+}
+
+function montarMensagem(b, dateISO) {
+  const d = new Date(dateISO + 'T12:00:00');
+  const diaSemana = DIAS_SEMANA[d.getDay()] || '';
+  const dia = `${diaSemana}, ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+  const modelo = state.settings.msg_confirmacao || MSG_PADRAO;
+  return modelo
+    .replace(/\{nome\}/g, b.nome)
+    .replace(/\{dia\}/g, dia)
+    .replace(/\{hora\}/g, b.hora)
+    .replace(/\{salao\}/g, state.settings.salon_name || 'Esmalteria')
+    .replace(/\{servico\}/g, textoDoServico(b));
+}
+
+// Link do WhatsApp: abre o app no contato da cliente com a mensagem pronta.
+function linkWhatsApp(telefone, texto) {
+  const d = digitsOnly(telefone);
+  const numero = d.length >= 12 ? d : '55' + d;   // já tem DDI?
+  return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
+}
+
+// Marca (ou desmarca) a confirmação como enviada. Grava no banco, então
+// vale para qualquer computador — não some ao trocar de navegador.
+async function marcarConfirmacao(bloco, enviada) {
+  const ids = bloco.ids;
+  try {
+    if (state.useMock) {
+      state.appointments.forEach(a => { if (ids.includes(a.id)) a.confirmacao_enviada_em = enviada ? new Date().toISOString() : null; });
+    } else {
+      await api('/rest/v1/rpc/marcar_confirmacao', {
+        method: 'POST',
+        body: JSON.stringify({ p_ids: ids, p_enviada: !!enviada })
+      });
+      state.appointments.forEach(a => { if (ids.includes(a.id)) a.confirmacao_enviada_em = enviada ? new Date().toISOString() : null; });
+    }
+    window.skipUI.toast(enviada ? `Confirmado: ${bloco.nome} marcada como enviada.` : `${bloco.nome} voltou para "não enviada".`, { type: 'success' });
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+    showError(e.message);
+  }
+}
+
+// Registra o que a cliente respondeu: confirmou, não respondeu, ou nada.
+async function marcarResposta(bloco, resposta) {
+  const ids = bloco.ids;
+  try {
+    if (state.useMock) {
+      state.appointments.forEach(a => {
+        if (!ids.includes(a.id)) return;
+        a.confirmacao_resposta = resposta;
+        a.confirmacao_resposta_em = resposta ? new Date().toISOString() : null;
+        if (resposta) a.confirmacao_enviada_em = a.confirmacao_enviada_em || new Date().toISOString();
+      });
+    } else {
+      await api('/rest/v1/rpc/marcar_resposta', {
+        method: 'POST',
+        body: JSON.stringify({ p_ids: ids, p_resposta: resposta })
+      });
+      state.appointments.forEach(a => {
+        if (!ids.includes(a.id)) return;
+        a.confirmacao_resposta = resposta;
+        a.confirmacao_resposta_em = resposta ? new Date().toISOString() : null;
+        if (resposta) a.confirmacao_enviada_em = a.confirmacao_enviada_em || new Date().toISOString();
+      });
+    }
+    const nomes = { confirmou: 'confirmou presença', sem_resposta: 'não respondeu' };
+    window.skipUI.toast(resposta ? `${bloco.nome}: ${nomes[resposta]}.` : `${bloco.nome}: resposta apagada.`,
+      { type: resposta === 'confirmou' ? 'success' : 'info' });
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+    showError(e.message);
+  }
+}
+
+async function renderConfirmations(root) {
+  await Promise.all([loadAppointments(), loadClients(), loadServices(), loadSettings()]);
+  const amanha = addDays(todayISO(), 1);
+  const dateInput = h('input', 'input'); dateInput.type = 'date'; dateInput.value = amanha;
+  dateInput.style.maxWidth = '180px';
+  dateInput.addEventListener('change', () => { renderConfirmationsDate(root, dateInput.value); });
+
+  await renderConfirmationsDate(root, amanha, dateInput);
+}
+
+async function renderConfirmationsDate(root, dateISO, dateInput, estadoFiltro) {
+  if (!dateInput) {
+    dateInput = h('input', 'input'); dateInput.type = 'date'; dateInput.value = dateISO;
+    dateInput.style.maxWidth = '180px';
+    dateInput.addEventListener('change', () => renderConfirmationsDate(root, dateInput.value));
+  }
+  const blocos = confirmacoesDoDia(dateISO);
+  let comTel = blocos.filter(b => digitsOnly(b.telefone).length >= 10);
+  let semTel = blocos.filter(b => digitsOnly(b.telefone).length < 10);
+  const enviadas = blocos.filter(b => b.enviada).length;
+  const pendentes = blocos.length - enviadas;
+  const confirmadas = blocos.filter(b => b.resposta === 'confirmou').length;
+  const semResposta = blocos.filter(b => b.resposta === 'sem_resposta').length;
+  const aguardando = blocos.length - confirmadas - semResposta;
+
+  // filtro por situação (para achar rápido quem cobrar)
+  const passa = (b) => {
+    if (estadoFiltro === 'a_enviar') return !b.enviada;
+    if (estadoFiltro === 'aguardando') return !b.resposta;
+    if (estadoFiltro === 'confirmadas') return b.resposta === 'confirmou';
+    if (estadoFiltro === 'sem_resposta') return b.resposta === 'sem_resposta';
+    return true;
+  };
+  comTel = comTel.filter(passa);
+  semTel = semTel.filter(passa);
+
+  const copiarTodos = h('button', 'btn', 'Copiar todas as mensagens');
+  copiarTodos.setAttribute('data-variant', 'outline');
+  copiarTodos.addEventListener('click', async () => {
+    const texto = blocos.map((b, i) => `${i + 1}) ${b.nome} — ${b.hora} · ${textoDoServico(b)}\n${b.texto}`).join('\n\n');
+    try {
+      await navigator.clipboard.writeText(texto);
+      window.skipUI.toast('Lista copiada. Cole no WhatsApp ou onde quiser.', { type: 'success' });
+    } catch {
+      const ta = h('textarea', 'input'); ta.value = texto; document.body.append(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      window.skipUI.toast('Lista copiada.', { type: 'success' });
+    }
+  });
+
+  const cartao = (b, temTelefone) => {
+    const enviada = !!b.enviada;
+    const box = h('div', 'conf-card' + (enviada ? ' enviada' : ''));
+    const topo = h('div', 'row between', 
+      h('div', '', h('strong', '', `${b.hora} · ${b.nome}`),
+                  h('div', 'text-xs muted', `${textoDoServico(b)}${b.total ? ' · ' + BRL(b.total) : ''}`)),
+      h('div', 'row gap-1', temTelefone ? null : h('span', 'badge', 'sem telefone'))
+    );
+    const msgBox = h('textarea', 'input conf-msg');
+    msgBox.value = b.texto; msgBox.rows = 3;
+    msgBox.addEventListener('input', () => { b.texto = msgBox.value; });
+
+    // Caixa de seleção: "já enviei". Fica verde e marca a hora do envio.
+    const check = h('input'); check.type = 'checkbox'; check.checked = enviada;
+    check.setAttribute('aria-label', `Marcar ${b.nome} como já enviada`);
+    const checkLbl = h('span', 'check-lbl', enviada
+      ? `Enviada ${b.enviada ? 'em ' + new Date(b.enviada).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }) : ''}`
+      : 'Marcar como enviada');
+    check.addEventListener('change', async () => {
+      await marcarConfirmacao(b, check.checked);
+      await renderConfirmationsDate(root, dateISO, dateInput);
+    });
+    const linhaCheck = h('label', 'conf-check', check, checkLbl);
+
+    // ---- O que a cliente respondeu ----
+    const respAtual = b.resposta || null;
+    const bConfirmou = h('button', 'btn resp-btn' + (respAtual === 'confirmou' ? ' ativo-ok' : ''), 'Confirmou');
+    bConfirmou.type = 'button';
+    bConfirmou.addEventListener('click', async () => {
+      await marcarResposta(b, respAtual === 'confirmou' ? null : 'confirmou');
+      await renderConfirmationsDate(root, dateISO, dateInput);
+    });
+    const bSem = h('button', 'btn resp-btn' + (respAtual === 'sem_resposta' ? ' ativo-warn' : ''), 'Não respondeu');
+    bSem.type = 'button';
+    bSem.addEventListener('click', async () => {
+      await marcarResposta(b, respAtual === 'sem_resposta' ? null : 'sem_resposta');
+      await renderConfirmationsDate(root, dateISO, dateInput);
+    });
+    const respTxt = h('span', 'resp-status', respAtual === 'confirmou' ? '✓ confirmou presença'
+      : respAtual === 'sem_resposta' ? '— não respondeu' : 'aguardando resposta');
+    const linhaResp = h('div', 'row gap-2 conf-resp', bConfirmou, bSem, respTxt);
+
+    const acoes = h('div', 'row gap-2 mt-2');
+    if (temTelefone) {
+      const wa = h('a', 'btn', 'Abrir no WhatsApp');
+      wa.href = linkWhatsApp(b.telefone, b.texto); wa.target = '_blank'; wa.rel = 'noopener';
+      wa.addEventListener('click', async () => {
+        wa.href = linkWhatsApp(b.telefone, msgBox.value);
+        // abre o WhatsApp e já marca como enviada (dá para desmarcar)
+        if (!b.enviada) await marcarConfirmacao(b, true);
+      });
+      acoes.append(wa);
+    } else {
+      const copiar = h('button', 'btn', 'Copiar mensagem');
+      copiar.addEventListener('click', async () => {
+        try { await navigator.clipboard.writeText(msgBox.value); window.skipUI.toast('Mensagem copiada. Cole na conversa da cliente.', { type: 'success' }); }
+        catch { msgBox.select(); document.execCommand('copy'); window.skipUI.toast('Mensagem copiada.', { type: 'success' }); }
+      });
+      acoes.append(copiar);
+    }
+    const email = h('a', 'btn', 'E-mail'); email.setAttribute('data-variant', 'ghost');
+    email.href = `mailto:?subject=${encodeURIComponent(`Confirmação de horário — ${state.settings.salon_name || 'Esmalteria'}`)}&body=${encodeURIComponent(msgBox.value)}`;
+    acoes.append(email);
+
+    box.append(topo, msgBox, linhaCheck, linhaResp, acoes);
+    return box;
+  };
+
+  const filtro = h('select', 'input');
+  [['todas','Todas'],['a_enviar','Só as que faltam enviar'],
+   ['aguardando','Só as que aguardam resposta'],['confirmadas','Só as confirmadas'],
+   ['sem_resposta','Só as sem resposta']].forEach(([v,l]) => filtro.append(new Option(l, v)));
+  filtro.value = estadoFiltro || 'todas';
+  filtro.style.maxWidth = '230px';
+  filtro.addEventListener('change', () => renderConfirmationsDate(root, dateISO, dateInput, filtro.value));
+
+  const marcarTodas = h('button', 'btn', 'Marcar todas como enviadas');
+  marcarTodas.setAttribute('data-variant', 'outline');
+  marcarTodas.addEventListener('click', async () => {
+    const faltam = blocos.filter(b => !b.enviada);
+    if (!faltam.length) return;
+    if (!confirm(`Marcar ${faltam.length} cliente(s) como já enviadas?`)) return;
+    for (const b of faltam) await marcarConfirmacao(b, true);
+    await renderConfirmationsDate(root, dateISO, dateInput);
+  });
+
+  const d = new Date(dateISO + 'T12:00:00');
+  const tituloDia = `${DIAS_SEMANA[d.getDay()]}, ${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}`;
+
+  root.replaceChildren(
+    pageHead('Confirmações', `Confirmações de ${tituloDia}`,
+      'Cada mensagem já vai com o nome, o dia, o horário e os serviços da cliente.', dateInput),
+    h('div', 'row gap-2 mb-3',
+      h('span', 'badge', `${blocos.length} clientes`),
+      h('span', 'badge' + (enviadas === blocos.length && blocos.length ? ' badge-ok' : ''), `${enviadas} enviadas`),
+      pendentes ? h('span', 'badge', `${pendentes} a enviar`) : '',
+      h('span', 'badge' + (confirmadas ? ' badge-ok' : ''), `${confirmadas} confirmaram`),
+      h('span', 'badge' + (semResposta ? ' badge-warn' : ''), `${semResposta} sem resposta`),
+      h('span', 'badge', `${aguardando} aguardando`),
+      h('span', 'badge', `${semTel.length} sem telefone`),
+      filtro,
+      copiarTodos,
+      pendentes ? marcarTodas : ''),
+    blocos.length ? '' : emptyNode('Nenhuma cliente agendada', 'Não há atendimentos com status "agendado" nesta data.', null),
+    comTel.length ? h('div', 'card-soft', h('h3', '', 'Com telefone'), h('p', 'sub', 'Um clique abre o WhatsApp no contato dela com a mensagem pronta; é só enviar.'), h('div', 'stack gap-2', ...comTel.map(b => cartao(b, true)))) : '',
+    semTel.length ? h('div', 'card-soft', h('h3', '', 'Sem telefone cadastrado'), h('p', 'sub', 'Copie a mensagem e procure a cliente pelo nome no WhatsApp. A busca pelo nome só dá no app.'), h('div', 'stack gap-2', ...semTel.map(b => cartao(b, false)))) : ''
+  );
+}
+
+// ============================================================
 // CLIENTES
 // ============================================================
 async function renderClients(root) {
   await Promise.all([loadClients(), loadAppointments()]);
-  const rows = state.clients.map(c => ({ ...c, ...statsForClient(c.id) }));
+  const rows = visibleClients().map(c => ({ ...c, ...statsForClient(c.id) }));
   const sort = state.clientSort;
   const cmp = {
     spent: (a, b) => b.total - a.total,
@@ -2163,9 +2627,9 @@ async function renderClients(root) {
   const exportBtn = h('button', 'btn', '');
   exportBtn.setAttribute('data-variant', 'outline');
   exportBtn.textContent = 'Exportar CSV';
-  exportBtn.addEventListener('click', () => { exportCSV('clientes.csv', state.clients); window.skipUI.toast('Clientes exportadas em CSV', { type: 'success' }); });
+  exportBtn.addEventListener('click', () => { exportCSV('clientes.csv', visibleClients()); window.skipUI.toast('Clientes exportadas em CSV', { type: 'success' }); });
 
-  const active = state.clients.length;
+  const active = visibleClients().length;
   const totalBilled = rows.reduce((s, r) => s + r.total, 0);
   const pills = h('div', 'row gap-2 mb-3', h('span', 'badge', `${active} clientes`), h('span', 'badge', `${rows.filter(r => r.visits > 0).length} já visitaram`), h('span', 'badge', `${BRL(totalBilled)} faturados`));
 
@@ -2185,9 +2649,21 @@ async function renderClients(root) {
       return a;
     }},
     { key: 'actions', label: '', render: (v, r) => {
-      const b = h('button', 'btn', 'Editar'); b.setAttribute('data-variant', 'ghost'); b.setAttribute('data-size', 'sm');
-      b.addEventListener('click', () => openClientDialog(r));
-      return b;
+      const box = h('div', 'row gap-1');
+      const ed = h('button', 'btn', 'Editar'); ed.setAttribute('data-variant', 'ghost'); ed.setAttribute('data-size', 'sm');
+      ed.addEventListener('click', () => openClientDialog(r));
+      const on = h('button', 'btn', r.active === false ? 'Ativar' : 'Desativar');
+      on.setAttribute('data-variant', 'ghost'); on.setAttribute('data-size', 'sm');
+      on.addEventListener('click', async () => {
+        await saveRecord('clients', r.id, { active: r.active === false }, 'cliente', 'cliente');
+        await renderSection();
+      });
+      const del = h('button', 'btn', 'Excluir');
+      del.setAttribute('data-variant', 'ghost'); del.setAttribute('data-size', 'sm');
+      del.style.color = '#b3261e';
+      del.addEventListener('click', () => deleteClient(r));
+      box.append(ed, on, del);
+      return box;
     }}
   ];
 
@@ -2258,7 +2734,7 @@ $('#form-client').addEventListener('submit', async e => {
       await loadClients();
       const created = state.clients[state.clients.length - 1];
       const sel = $('#appt-client');
-      sel.replaceChildren(); state.clients.forEach(c => sel.append(new Option(`${c.full_name} · ${c.phone}`, c.id)));
+      sel.replaceChildren(); visibleClients().forEach(c => sel.append(new Option(`${c.full_name} · ${c.phone}`, c.id)));
       if (created) sel.value = created.id;
     } else {
       await renderSection();
@@ -2458,7 +2934,7 @@ function exportClosing(date) {
   const done = state.appointments.filter(a => apptDate(a) === date && a.status === 'concluido');
   const rows = done.map(a => ({
     data: fmtDate(date), horario: apptTime(a), cliente: clientById(a.client_id)?.full_name || '',
-    servico: serviceById(a.service_id)?.name || '', profissional: proById(a.professional_id)?.display_name || '',
+    servico: apptServiceLabel(a), profissional: proById(a.professional_id)?.display_name || '',
     pagamento: PAY_LABEL[a.payment_method] || '', valor: Number(a.price).toFixed(2).replace('.', ','),
     comissao: commissionOf(a).toFixed(2).replace('.', ',')
   }));
@@ -2512,11 +2988,11 @@ async function renderPanel(root) {
   state.appointments.filter(a => a.status === 'concluido').forEach(a => {
     const d = apptDate(a); if (!lastVisit[a.client_id] || d > lastVisit[a.client_id]) lastVisit[a.client_id] = d;
   });
-  const inactive = state.clients.filter(c => c.active !== false && lastVisit[c.id] && daysBetween(lastVisit[c.id], today) > 45)
+  const inactive = visibleClients().filter(c => c.active !== false && lastVisit[c.id] && daysBetween(lastVisit[c.id], today) > 45)
     .map(c => ({ ...c, days: daysBetween(lastVisit[c.id], today) })).sort((a, b) => b.days - a.days);
 
   // Birthdays this month
-  const bdays = state.clients.filter(c => c.birth_date && c.birth_date.slice(5, 7) === month.slice(5, 7))
+  const bdays = visibleClients().filter(c => c.birth_date && c.birth_date.slice(5, 7) === month.slice(5, 7))
     .sort((a, b) => a.birth_date.slice(8).localeCompare(b.birth_date.slice(8)));
 
   // ---------- Adiantamentos semanais (5 semanas) ----------
@@ -2576,6 +3052,7 @@ async function renderPanel(root) {
   const payBox = h('div', 'card-soft',
     h('h3', '', 'Pagamentos semanais (adiantamentos)'),
     h('p', 'sub', 'Lance o que você pagou a cada semana. O “a receber” já desconta o total adiantado.'),
+    state.advancesMissing ? h('div', 'warn-box mb-2', 'A tabela de adiantamentos ainda não existe no banco. Rode o sistema-esmalteria.sql no Supabase para poder lançar os pagamentos semanais.') : '',
     h('div', 'text-sm muted mb-2', `Total adiantado no mês: ${BRL(totalAdiantado)} · Ganho no mês: ${BRL(totalGerado)} · Diferença: ${BRL(totalGerado - totalAdiantado)}`),
     h('div', 'table-wrap', payTable)
   );
@@ -2709,6 +3186,8 @@ async function renderConfig(root) {
   const cancel = h('input', 'input'); cancel.type = 'number'; cancel.min = 0; cancel.value = s.cancel_window_hours ?? 24;
   const logo = h('input', 'input'); logo.type = 'url'; logo.placeholder = 'https://.../logo.png';
   logo.value = s.logo_url || '';
+  const msgConf = h('textarea', 'input'); msgConf.rows = 3;
+  msgConf.value = s.msg_confirmacao || MSG_PADRAO;
 
   // Horario por dia da semana
   const DAYS = [['1','Segunda'],['2','Terça'],['3','Quarta'],['4','Quinta'],['5','Sexta'],['6','Sábado'],['0','Domingo']];
@@ -2742,6 +3221,7 @@ async function renderConfig(root) {
     field('Duração da grade (min)', slot, 'Intervalo entre linhas da agenda.'),
     field('Janela de cancelamento (horas)', cancel, 'Antecedência mínima para cancelar sem cobrança.'),
     field('Logo (link de imagem)', logo, 'Cole o link de uma imagem quadrada. Deixe vazio para usar a inicial do nome.'),
+    field('Mensagem de confirmação', msgConf, 'Use {nome}, {dia}, {hora}, {salao} e {servico} — eles são trocados pelos dados de cada cliente.'),
     field('Horário por dia da semana', dayBox, 'Marque os dias que abrem e ajuste a hora. O sábado pode fechar mais cedo que a semana.')
   );
   const saveBtn = h('button', 'btn', 'Salvar configurações'); saveBtn.type = 'submit';
@@ -2754,7 +3234,8 @@ async function renderConfig(root) {
       else if (r.dOpen.value !== open.value || r.dClose.value !== close.value) { weekdays[r.key] = { open: r.dOpen.value, close: r.dClose.value }; }
       else { weekdays[r.key] = true; }
     });
-    const payload = { salon_name: salon.value.trim(), open_time: open.value, close_time: close.value, slot_minutes: Number(slot.value), cancel_window_hours: Number(cancel.value), logo_url: logo.value.trim() || null, weekdays };
+    const payload = { salon_name: salon.value.trim(), open_time: open.value, close_time: close.value, slot_minutes: Number(slot.value), cancel_window_hours: Number(cancel.value), logo_url: logo.value.trim() || null, weekdays,
+      msg_confirmacao: msgConf.value.trim() || null };
     try {
       if (!state.useMock) await api('/rest/v1/settings?id=not.is.null', { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(payload) });
       state.settings = { ...state.settings, ...payload };
@@ -2766,7 +3247,7 @@ async function renderConfig(root) {
 
   const exportAll = h('button', 'btn', 'Exportar todos os dados (CSV)'); exportAll.setAttribute('data-variant', 'outline');
   exportAll.addEventListener('click', () => {
-    exportCSV('clientes.csv', state.clients);
+    exportCSV('clientes.csv', visibleClients());
     exportCSV('agendamentos.csv', state.appointments);
     exportCSV('servicos.csv', state.services);
     exportCSV('profissionais.csv', state.professionals);
