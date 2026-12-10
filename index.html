@@ -1243,7 +1243,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
   <div style="max-width:620px; width:100%;">
     <header>
       <h2 class="text-lg font-bold m-0" id="dlg-appt-title">Novo agendamento</h2>
-      <p class="text-xs muted m-0">Escolha o serviço para preencher duração, preço e comissão automaticamente.</p>
+      <p class="text-xs muted m-0">Escolha o serviço e a duração é preenchida automaticamente.</p>
     </header>
     <section>
       <form id="form-appt" class="stack gap-3 mt-3">
@@ -1279,15 +1279,8 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
             <label for="appt-duration">Duração (min)</label>
             <input class="input" id="appt-duration" type="number" min="5" step="5" value="45">
           </div>
-          <div class="field">
-            <label for="appt-price">Preço (R$)</label>
-            <input class="input" id="appt-price" type="number" min="0" step="0.01" value="0">
-          </div>
-          <div class="field">
-            <label for="appt-commission">Comissão (%)</label>
-            <input class="input" id="appt-commission" type="number" readonly disabled tabindex="-1">
-            <span class="helper">Vem do serviço. Só muda em Serviços.</span>
-          </div>
+          <input type="hidden" id="appt-price" value="0">
+          <input type="hidden" id="appt-commission" value="0">
           <div class="field">
             <label for="appt-pay">Forma de pagamento</label>
             <select class="input" id="appt-pay">
@@ -1319,7 +1312,6 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
           <label for="appt-notes">Observações</label>
           <textarea class="input" id="appt-notes" rows="2" placeholder="Ex.: prefere cores neutras, alergia a acetona"></textarea>
         </div>
-        <div class="commission-box" id="appt-commission-preview">Comissão prevista: R$ 0,00</div>
         <div id="appt-error" class="banner-error" hidden></div>
         <footer class="row justify-end gap-2">
           <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
@@ -1966,7 +1958,7 @@ function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   const cSel = $('#appt-client'); cSel.replaceChildren();
   state.clients.filter(c => c.active !== false).forEach(c => cSel.append(new Option(`${c.full_name} · ${c.phone}`, c.id)));
   const sSel = $('#appt-service'); sSel.replaceChildren();
-  state.services.filter(s => s.active || (appt && appt.service_id === s.id)).forEach(s => sSel.append(new Option(`${s.name} (${s.duration_min} min · ${BRL(s.price)})`, s.id)));
+  state.services.filter(s => s.active || (appt && appt.service_id === s.id)).forEach(s => sSel.append(new Option(`${s.name} (${s.duration_min} min)`, s.id)));
   const pSel = $('#appt-pro'); pSel.replaceChildren();
   state.professionals.filter(p => p.active).forEach(p => pSel.append(new Option(p.display_name, p.id)));
   $('#appt-client-search').value = '';
@@ -2006,16 +1998,13 @@ function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   dlg.showModal();
 }
 function updateApptPreview() {
-  const price = Number($('#appt-price').value) || 0;
-  const pct = Number($('#appt-commission').value) || 0;
   const dur = Number($('#appt-duration').value) || 0;
   const start = $('#appt-time').value;
   let ends = '—';
   if (start && dur) ends = minToTime(timeToMin(start) + dur);
   $('#appt-ends').textContent = `Término previsto: ${ends}`;
-  $('#appt-commission-preview').textContent = `Comissão prevista: ${BRL(price)} × ${pct}% = ${BRL(commissionValue(price, pct))}`;
 }
-['#appt-price', '#appt-commission', '#appt-duration', '#appt-time'].forEach(sel => $(sel).addEventListener('input', updateApptPreview));
+['#appt-duration', '#appt-time'].forEach(sel => $(sel).addEventListener('input', updateApptPreview));
 $('#appt-service').addEventListener('change', () => {
   const s = serviceById($('#appt-service').value);
   if (!s) return;
