@@ -1569,9 +1569,16 @@ const BRAND = {
   }
 };
 
+// Conexão padrão do sistema, já preenchida. A chave publishable é pública
+// por natureza (vai no navegador de qualquer jeito) e o acesso real é feito
+// pelo login de cada pessoa, com as regras do banco.
+const DEFAULT_CFG = {
+  url: 'https://kzrynohtmnjepnfxgcnj.supabase.co',
+  key: 'sb_publishable_IFkCR1363JcoW4sK8nWlCQ_3JLbJ'
+};
 const LS = {
-  get url() { return localStorage.getItem('esmalteria_url') || ''; },
-  get key() { return localStorage.getItem('esmalteria_key') || ''; },
+  get url() { return localStorage.getItem('esmalteria_url') || DEFAULT_CFG.url; },
+  get key() { return localStorage.getItem('esmalteria_key') || DEFAULT_CFG.key; },
   set url(v) { localStorage.setItem('esmalteria_url', v); },
   set key(v) { localStorage.setItem('esmalteria_key', v); },
   get access() { return localStorage.getItem('esmalteria_access') || ''; },
@@ -2792,11 +2799,11 @@ function showView(id) {
   }
   $('#bottom-nav').style.display = id === 'view-app' ? 'flex' : 'none';
 }
-function backToLogin() { LS.clearSession(); showView(LS.url && LS.key ? 'view-login' : 'view-setup'); }
+function backToLogin() { LS.clearSession(); showView('view-login'); }
 
 async function logout() {
   LS.clearSession();
-  showView(LS.url && LS.key ? 'view-login' : 'view-setup');
+  showView('view-login');
   window.skipUI.toast('Você saiu da área do admin');
 }
 
@@ -2810,7 +2817,10 @@ $('#form-setup').addEventListener('submit', e => {
   window.skipUI.toast('Configuração salva', { type: 'success' });
   showView('view-login');
 });
-$('#btn-back-setup').addEventListener('click', () => { showView('view-setup'); $('#setup-url').value = LS.url; $('#setup-key').value = LS.key; });
+$('#btn-back-setup').addEventListener('click', () => {
+  showView('view-setup');
+  $('#setup-url').value = LS.url; $('#setup-key').value = LS.key;
+});
 
 $('#form-login').addEventListener('submit', async e => {
   e.preventDefault();
@@ -2938,7 +2948,7 @@ $('#global-error-close').addEventListener('click', hideError);
 document.addEventListener('DOMContentLoaded', async () => {
   // Preselect salon name in setup-style defaults via settings mock
   BRAND.apply();
-  if (!LS.url || !LS.key) { showView('view-setup'); return; }
+  if (!LS.url || !LS.key) { showView('view-login'); return; }
   const userId = localStorage.getItem('esmalteria_userid');
   if (LS.access && userId) {
     await bootAfterLogin(userId);
