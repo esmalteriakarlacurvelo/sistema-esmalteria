@@ -1082,6 +1082,8 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 .appt-block { position: absolute; left: 3px; right: 3px; border-radius: 6px; padding: 4px 6px; font-size: .72rem; overflow: hidden; cursor: pointer; z-index: 1; line-height: 1.25; }
 .appt-block strong { display: block; font-size: .76rem; }
 .appt-block .dep-info { font-size: .66rem; opacity: .85; font-weight: 600; }
+/* atendimento preso a uma profissional excluída por engano */
+.appt-block.pro-excluida { outline: 2px dashed #b3261e; outline-offset: -2px; }
 .st-agendado { background: #dbe8fb; color: #1e3a6e; border-left: 3px solid #2563eb; }
 .st-concluido { background: #d9f2e3; color: #14532d; border-left: 3px solid #16a34a; }
 .st-faltou { background: #e5e7eb; color: #374151; border-left: 3px solid #6b7280; }
@@ -1629,6 +1631,9 @@ const MONTHS_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho'
 // Formas de pagamento agora vêm do banco (tabela payment_methods) e são
 // editáveis em Configurações. PAY_LABEL fica só como reserva para quando a
 // tabela ainda não existir no projeto.
+// Fuso do salão: America/Bahia. O Brasil não tem mais horário de verão, então
+// o deslocamento é fixo em UTC-3 — mas usar o nome do fuso evita erro futuro.
+const SALON_TZ = 'America/Bahia';
 const PAY_LABEL_PADRAO = { dinheiro: 'Dinheiro', pix: 'Pix', debito: 'Débito', credito: 'Crédito', outro: 'Outro' };
 let PAY_METHODS = Object.keys(PAY_LABEL_PADRAO).map((k, i) => ({ code: k, label: PAY_LABEL_PADRAO[k], sort_order: i, active: true }));
 function payLabel(code) {
@@ -1669,7 +1674,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '10/12/2026 · 22:10';
+const APP_VERSION = '10/12/2026 · 22:50';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -1692,8 +1697,26 @@ function daysBetween(isoA, isoB) {
 function addDays(iso, n) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
 function timeToMin(t) { const [h_, m] = String(t).slice(0, 5).split(':').map(Number); return h_ * 60 + m; }
 function minToTime(m) { return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; }
-function apptDate(a) { return String(a.starts_at).slice(0, 10); }
-function apptTime(a) { return String(a.starts_at).slice(11, 16); }
+// O Supabase devolve o horário em UTC ("2026-12-10T11:00:00+00:00"), que no
+// horário da Bahia (-3) é 08:00. Ler o texto cru colocava todo atendimento 3
+// horas depois do lugar certo. Aqui convertemos para o fuso do salão.
+function _dt(iso) {
+  const s = String(iso || '');
+  // sem marca de fuso = já está no horário local, não converter
+  if (!s || /Z$|[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
+  return new Date(s);
+}
+function _partes(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return { data: String(iso).slice(0, 10), hora: String(iso).slice(11, 16) };
+  const f = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: SALON_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).format(d);           // sv-SE devolve "AAAA-MM-DD HH:MM"
+  return { data: f.slice(0, 10), hora: f.slice(11, 16) };
+}
+function apptDate(a) { return _partes(a.starts_at).data; }
+function apptTime(a) { return _partes(a.starts_at).hora; }
 function apptStartMin(a) { return timeToMin(apptTime(a)); }
 function digitsOnly(s) { return String(s || '').replace(/\D/g, ''); }
 function waLink(phone, msg) { return `https://wa.me/55${digitsOnly(phone)}?text=${encodeURIComponent(msg)}`; }
@@ -1998,7 +2021,8 @@ function serviceById(id) { return state.services.find(s => s.id === id); }
 // Nome curto da profissional para a agenda. Se ela não tiver, usa o completo.
 function nomeCurto(p) {
   if (!p) return 'Profissional';
-  return (p.short_name && String(p.short_name).trim()) || p.display_name || 'Profissional';
+  const n = (p.short_name && String(p.short_name).trim()) || p.display_name || 'Profissional';
+  return p.deleted_at ? `${n} (excluída)` : n;
 }
 function clientById(id) { return state.clients.find(c => c.id === id); }
 // Clientes que aparecem nas listas. As arquivadas (deleted_at) continuam no
@@ -2316,6 +2340,8 @@ function buildCalendarGrid(date, dayAppts) {
         const block = h('div', `appt-block st-${starts.status}`);
         block.style.height = `calc(${Math.max(1, Math.round(starts.duration_min / step))} * 42px - 6px)`;
         block.setAttribute('role', 'button'); block.tabIndex = 0;
+        const proDoBloco = proById(starts.professional_id);
+        if (proDoBloco && proDoBloco.deleted_at) block.classList.add('pro-excluida');
         block.append(
           h('strong', '', `${apptTime(starts)} · ${cli ? firstName(cli.full_name) : 'Cliente'}`),
           h('div', '', apptServiceLabel(starts)),
@@ -3575,6 +3601,19 @@ async function renderPros(root) {
   const tableHost = h('div', '');
   const addBtn = h('button', 'btn', 'Nova profissional');
   addBtn.addEventListener('click', () => openProDialog(null));
+  // Excluir por engano acontece (o histórico fica preservado, mas ela some da
+  // lista). Este botão mostra as arquivadas para poder restaurar.
+  const arquivadas = state.professionals.filter(p => p.deleted_at);
+  state.mostrarExcluidas = state.mostrarExcluidas || false;
+  const verExcluidas = h('button', 'btn',
+    state.mostrarExcluidas ? 'Ocultar excluídas' : `Ver excluídas${arquivadas.length ? ` (${arquivadas.length})` : ''}`);
+  verExcluidas.setAttribute('data-variant', 'outline');
+  if (!arquivadas.length) verExcluidas.disabled = true;
+  verExcluidas.addEventListener('click', () => {
+    state.mostrarExcluidas = !state.mostrarExcluidas;
+    renderSection();
+  });
+  const listaPro = state.mostrarExcluidas ? state.professionals : visibleProfessionals();
   const cols = [
     { key: 'display_name', label: 'Nome completo', sortable: true, render: (v, r) => h('div', 'row gap-2', h('span', 'cal-dot').also?.call ? null : null, h('strong', '', r.display_name)) },
     { key: 'color', label: 'Cor', render: v => { const d = h('span', 'row gap-2', h('span', 'cal-dot'), v || '—'); d.querySelector('.cal-dot').style.background = v || '#999'; return d; } },
@@ -3595,6 +3634,19 @@ async function renderPros(root) {
   // Ações: editar, desativar e excluir
   cols[cols.length - 1] = { key: 'actions', label: '', render: (v, r) => {
     const box = h('div', 'row gap-1');
+    if (r.deleted_at) {
+      const rest = h('button', 'btn', 'Restaurar'); rest.setAttribute('data-variant', 'outline'); rest.setAttribute('data-size', 'sm');
+      rest.addEventListener('click', async () => {
+        if (!confirm(`Restaurar ${r.display_name}? Ela volta para a lista e para a agenda, com os atendimentos que já eram dela.`)) return;
+        try {
+          await saveRecord('professionals', r.id, { deleted_at: null, active: true }, 'pro', 'profissional');
+          await loadProfessionals();
+          await renderSection();
+        } catch (e) { showError(e.message); }
+      });
+      box.append(rest);
+      return box;
+    }
     const ed = h('button', 'btn', 'Editar'); ed.setAttribute('data-variant', 'ghost'); ed.setAttribute('data-size', 'sm');
     ed.addEventListener('click', () => openProDialog(r));
     const on = h('button', 'btn', r.active ? 'Desativar' : 'Ativar');
@@ -3610,7 +3662,7 @@ async function renderPros(root) {
     box.append(ed, on, del);
     return box;
   }};
-  window.skipUI.table(tableHost, { columns: cols, rows: visibleProfessionals(), empty: 'Nenhuma profissional cadastrada. Cadastre a primeira para montar a agenda.' });
+  window.skipUI.table(tableHost, { columns: cols, rows: listaPro, empty: 'Nenhuma profissional cadastrada. Cadastre a primeira para montar a agenda.' });
   root.replaceChildren(
     pageHead('Profissionais', 'Equipe de atendimento', 'Cada profissional aparece como coluna na agenda, na cor cadastrada.', addBtn),
     h('div', 'card-soft', h('h3', '', 'Equipe'), h('p', 'sub', 'A comissão é definida por serviço, igual para todas as profissionais.'), tableHost),
