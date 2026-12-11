@@ -1681,7 +1681,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '11/12/2026 · 23:05';
+const APP_VERSION = '11/12/2026 · 23:30';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -4621,51 +4621,57 @@ function aplicarAlertaBackup() {
 
 // Comandos de backup, um por área. O plano grátis do Supabase não tem
 // exportação de banco: a cópia é feita no SQL Editor e baixada em CSV.
+// Duas armadilhas resolvidas aqui:
+//  - a data vem de "starts_at at time zone 'America/Bahia'", senão sai em UTC (3h adiantada);
+//  - cada comando termina em "limit 5000", senão o Supabase corta em 100 linhas
+//    e o backup sai pela metade sem avisar.
 const BACKUP_COMANDOS = [
-  { nome: "1. Agendamentos (o mais importante)", sql: `select to_char(starts_at,'YYYY-MM-DD HH24:MI') as data_hora,
+  { nome: "1. Agendamentos (o mais importante)", sql: `select to_char(a.starts_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as data_hora,
        c.full_name as cliente, p.display_name as profissional,
        a.service_name as servico, a.price as valor, a.deposit as sinal,
+       (a.price - a.deposit) as falta_receber,
        a.commission_pct as comissao_pct, a.commission_value as comissao,
        a.status, a.payment_method as pagamento, a.paid as pago,
        a.notes as observacoes, a.extra_services::text as servicos_extras
   from public.appointments a
   left join public.clients c on c.id = a.client_id
   left join public.professionals p on p.id = a.professional_id
- order by a.starts_at desc;` },
+ order by a.starts_at desc limit 5000;` },
   { nome: "2. Clientes", sql: `select full_name as nome, phone as telefone, email,
        birth_date as nascimento, first_visit as primeira_visita,
        source as como_conheceu, notes as observacoes,
        active as ativo, deleted_at as excluida_em
-  from public.clients order by full_name;` },
+  from public.clients order by full_name limit 5000;` },
   { nome: "3. Profissionais", sql: `select display_name as nome, short_name as nome_na_agenda, color as cor,
        login_email, cpf, document as documento, active as ativa,
        deleted_at as excluida_em
-  from public.professionals order by display_name;` },
+  from public.professionals order by display_name limit 5000;` },
   { nome: "4. Serviços", sql: `select name as servico, duration_min as duracao_min, price as preco,
        commission_pct as comissao_pct, return_days as retorno_dias,
        active as ativo, deleted_at as excluido_em
-  from public.services order by name;` },
+  from public.services order by name limit 5000;` },
   { nome: "5. Adiantamentos", sql: `select p.display_name as profissional, a.period_month as mes,
        a.week_no as semana, a.amount as valor, a.paid_on as pago_em,
        a.notes as observacoes
   from public.advances a
   left join public.professionals p on p.id = a.professional_id
- order by a.period_month desc, a.week_no;` },
+ order by a.period_month desc, a.week_no limit 5000;` },
   { nome: "6. Formas de pagamento", sql: `select code as codigo, label as nome, active as ativa
-  from public.payment_methods order by sort_order;` },
-  { nome: "7. Bloqueios", sql: `select to_char(starts_at,'YYYY-MM-DD HH24:MI') as inicio,
-       to_char(ends_at,'YYYY-MM-DD HH24:MI') as fim,
+  from public.payment_methods order by sort_order limit 5000;` },
+  { nome: "7. Bloqueios", sql: `select to_char(b.starts_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as inicio,
+       to_char(b.ends_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as fim,
        p.display_name as profissional, b.reason as motivo
   from public.blocks b
   left join public.professionals p on p.id = b.professional_id
- order by b.starts_at desc;` },
+ order by b.starts_at desc limit 5000;` },
   { nome: "8. Configurações do salão", sql: `select salon_name as nome_do_salao, slot_minutes as duracao_grade,
        open_time as abre, close_time as fecha, weekdays::text as horarios_por_dia,
        msg_confirmacao as mensagem_confirmacao, cnpj, address as endereco,
        city as cidade, return_days_gel as retorno_gel,
        return_days_basic as retorno_basico
-  from public.settings where id = 1;` },
+  from public.settings where id = 1 limit 5000;` },
 ];
+
 
 // Desenha cada área de backup com o comando e um botão copiar.
 function renderizarComandosBackup(host) {
@@ -4723,10 +4729,19 @@ async function abrirBackupDialog() {
       <ol class="backup-passos">
         <li>Abra o projeto no <strong>supabase.com</strong> e entre em <strong>SQL Editor</strong>.</li>
         <li>Copie o comando de <strong>uma área por vez</strong> (botão Copiar ao lado).</li>
-        <li>Cole, clique em <strong>Run</strong> e depois em <strong>Download CSV</strong>, acima do resultado.</li>
-        <li>Repita para as outras áreas.</li>
-        <li>Guarde os arquivos numa pasta com a data, no Google Drive ou num pendrive.</li>
+        <li>Cole no editor e clique em <strong>Run</strong> (ou Ctrl+Enter).</li>
+        <li>Onde baixar: logo <strong>acima da tabela de resultado</strong>, no canto direito, tem os dizeres
+            <strong>“N rows”</strong> e o botão <strong>Export</strong>. Clique nele e escolha
+            <strong>Download as CSV</strong>. O arquivo vai para a pasta Downloads do computador.</li>
+        <li>Se o botão não aparecer, é porque a consulta ainda está rodando ou não devolveu linhas.</li>
+        <li>Repita para as outras áreas e guarde tudo numa pasta com a data, no Google Drive ou num pendrive.</li>
       </ol>
+      <div class="warn-box mt-2" style="background:#eef6ff;border-color:#cfe3f7;color:#1a4f7a">
+        <strong>O limite de 100 linhas.</strong> O SQL Editor do Supabase corta o resultado em 100 linhas
+        por padrão e avisa “Limited to only 100 rows”. Os comandos abaixo já terminam em
+        <code>limit 5000</code>, então trazem tudo. Se ainda aparecer o aviso, suba o limite no
+        seletor de linhas da barra de ferramentas (canto superior direito do resultado).
+      </div>
 
       <h3 style="margin:16px 0 4px;font-size:.92rem">Os comandos</h3>
       <p class="text-xs muted" style="margin:0 0 8px">
