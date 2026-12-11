@@ -1681,7 +1681,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '11/12/2026 · 23:45';
+const APP_VERSION = '12/12/2026 · 00:05';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -4417,13 +4417,42 @@ async function renderConfig(root) {
     h('div', 'row gap-2 mt-2', novaForma, addForma)
   );
 
-  const exportAll = h('button', 'btn', 'Exportar todos os dados (CSV)'); exportAll.setAttribute('data-variant', 'outline');
+  // Exportação legível: serve para olhar e levar para o contador, NÃO para
+  // restaurar. Ela grava os nomes (e não os códigos internos), então os
+  // vínculos se perdem. O backup de verdade é o da janela "Backup do sistema".
+  const exportAll = h('button', 'btn', 'Exportar para planilha (CSV)');
+  exportAll.setAttribute('data-variant', 'outline');
   exportAll.addEventListener('click', () => {
-    exportCSV('clientes.csv', visibleClients());
-    exportCSV('agendamentos.csv', state.appointments);
-    exportCSV('servicos.csv', state.services);
-    exportCSV('profissionais.csv', state.professionals);
-    window.skipUI.toast('Quatro arquivos CSV gerados', { type: 'success' });
+    exportCSV('clientes.csv', visibleClients().map(c => ({
+      nome: c.full_name, telefone: fmtPhone(c.phone), email: c.email || '',
+      nascimento: c.birth_date || '', primeira_visita: c.first_visit || '',
+      como_conheceu: c.source || '', observacoes: c.notes || '',
+      ativa: c.active ? 'sim' : 'não'
+    })));
+    exportCSV('agendamentos.csv', state.appointments.map(a => ({
+      data: fmtDate(apptDate(a)), horario: apptTime(a),
+      cliente: clientById(a.client_id)?.full_name || '',
+      profissional: nomeCurto(proById(a.professional_id)),
+      servico: apptServiceLabel(a), valor: Number(a.price).toFixed(2).replace('.', ','),
+      sinal: Number(a.deposit || 0).toFixed(2).replace('.', ','),
+      falta_receber: Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)).toFixed(2).replace('.', ','),
+      comissao: commissionOf(a).toFixed(2).replace('.', ','),
+      status: STATUS_LABEL[a.status] || a.status,
+      pagamento: PAY_LABEL[a.payment_method] || '', pago: a.paid ? 'sim' : 'não',
+      observacoes: a.notes || ''
+    })));
+    exportCSV('servicos.csv', state.services.map(sv => ({
+      servico: sv.name, duracao_min: sv.duration_min,
+      preco: Number(sv.price).toFixed(2).replace('.', ','),
+      comissao_pct: sv.commission_pct + '%',
+      retorno_dias: sv.return_days || '', ativo: sv.active ? 'sim' : 'não'
+    })));
+    exportCSV('profissionais.csv', state.professionals.map(p => ({
+      nome: p.display_name, nome_na_agenda: p.short_name || p.display_name,
+      cor: p.color || '', email_login: p.login_email || '', cpf: p.cpf || '',
+      ativa: p.active ? 'sim' : 'não'
+    })));
+    window.skipUI.toast('Quatro planilhas geradas — para olhar, não para backup.', { type: 'success' });
   });
   const changeConn = h('button', 'btn', 'Trocar conexão'); changeConn.setAttribute('data-variant', 'secondary');
   changeConn.addEventListener('click', openConnDialog);
@@ -4440,7 +4469,11 @@ async function renderConfig(root) {
           h('div', 'row between mb-2', h('span', 'text-sm', 'Projeto'), h('span', 'badge', masked)),
           h('div', 'row gap-2', changeConn, logoutBtn)),
         payBox,
-        h('div', 'card-soft', h('h3', '', 'Exportação'), h('p', 'sub', 'Gera quatro arquivos CSV no seu navegador: clientes, agendamentos, serviços e profissionais.'), exportAll)
+        h('div', 'card-soft',
+          h('h3', '', 'Exportar para planilha'),
+          h('p', 'sub', 'Gera quatro planilhas para você abrir e conferir, com os nomes por extenso.'),
+          h('div', 'warn-box mb-2', 'Isto <strong>não é backup</strong>: serve para olhar e mandar para o contador. O backup de verdade é o do botão <strong>Backup do sistema</strong>, no topo da página.'),
+          exportAll)
       )
     )
   );
@@ -4625,7 +4658,9 @@ function aplicarAlertaBackup() {
 //  - a data usa "at time zone 'America/Bahia'", senão sai em UTC (3h adiantada);
 //  - cada comando termina em "limit 5000", senão o Supabase corta em 100 linhas;
 //  - o arquivo baixado vem com o nome do snippet ("Untitled query"), então cada
-//    item traz o nome sugerido para renomear.
+//    item traz o nome sugerido para renomear;
+//  - os itens 9 e 10 vieram depois: o 9 guarda o histórico (que faz o Desfazer
+//    funcionar) e o 10 guarda TUDO com os vínculos, para restaurar sem adivinhar.
 const BACKUP_COMANDOS = [
   { nome: "1. Agendamentos", arquivo: "agendamentos", sql: `select to_char(a.starts_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as data_hora,
        c.full_name as cliente, p.display_name as profissional,
@@ -4671,7 +4706,46 @@ const BACKUP_COMANDOS = [
        city as cidade, return_days_gel as retorno_gel,
        return_days_basic as retorno_basico
   from public.settings where id = 1 limit 5000;` },
+  { nome: "9. Histórico de alterações", arquivo: "historico", sql: `select a.created_at as quando, a.table_name as tabela,
+       a.action as acao, a.actor_name as quem,
+       a.record_id as registro,
+       a.before_data::text as antes, a.after_data::text as depois
+  from public.audit_log a
+ order by a.created_at desc limit 5000;` },
+  { nome: "10. Arquivo completo (restaura sozinho)", arquivo: "backup-completo", sql: `-- Backup "de verdade": guarda os dados COM os vínculos (o id de cada
+-- cliente, profissional e serviço), então quem for restaurar não precisa
+-- adivinhar nada.
+--
+-- Cada área sai em pedaços de até 20.000 caracteres, porque o Excel corta
+-- célula acima de 32.767 e o histórico sozinho passa de 300 mil. A coluna
+-- "parte" diz a ordem: junte os pedaços para remontar.
+with t as (
+  select 'CLIENTES' as tabela, 1 as ordem,
+         jsonb_agg(to_jsonb(c) order by c.created_at)::text as j from public.clients c
+  union all select 'PROFISSIONAIS', 2,
+         jsonb_agg(to_jsonb(p) order by p.created_at)::text from public.professionals p
+  union all select 'SERVICOS', 3,
+         jsonb_agg(to_jsonb(s) order by s.created_at)::text from public.services s
+  union all select 'AGENDAMENTOS', 4,
+         jsonb_agg(to_jsonb(a) order by a.starts_at)::text from public.appointments a
+  union all select 'ADIANTAMENTOS', 5,
+         jsonb_agg(to_jsonb(v) order by v.period_month)::text from public.advances v
+  union all select 'FORMAS_PAGAMENTO', 6,
+         jsonb_agg(to_jsonb(m) order by m.sort_order)::text from public.payment_methods m
+  union all select 'BLOQUEIOS', 7,
+         coalesce(jsonb_agg(to_jsonb(b) order by b.starts_at), '[]'::jsonb)::text from public.blocks b
+  union all select 'CONFIGURACOES', 8,
+         coalesce(jsonb_agg(to_jsonb(n)), '[]'::jsonb)::text from public.settings n
+  union all select 'HISTORICO', 9,
+         coalesce(jsonb_agg(to_jsonb(h) order by h.created_at), '[]'::jsonb)::text from public.audit_log h
+)
+select tabela, parte,
+       substr(j, (parte - 1) * 20000 + 1, 20000) as dados
+  from t,
+       lateral generate_series(1, greatest(1, ceil(coalesce(length(j), 0) / 20000.0)::int)) as parte
+ order by ordem, parte;` },
 ];
+
 
 
 
