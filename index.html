@@ -1176,6 +1176,14 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 .pay-semanas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
 .pay-semana label { display: block; font-size: .66rem; color: var(--text-muted); margin-bottom: 2px; text-align: center; }
 .sem-input { width: 100%; padding: 6px 4px !important; text-align: center; font-size: .8rem; }
+/* Saldo que veio do mes anterior (mes que terminou no meio da semana). */
+.pay-saldo { background:#fff7e6; border:1px solid #f5d08a; border-radius:10px; padding:7px 10px; margin-top:8px;
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:.78rem; color:#7a4d00; }
+.pay-saldo b { font-size:.9rem; }
+.pay-saldo.quitado { background:#f2f8f3; border-color:#cfe4d3; color:#2e6b3e; }
+/* sem saldo lancado: discreto, para nao poluir todo cartao todo mes */
+.pay-saldo.vazio { background:#fbfafc; border-color:var(--border); color:var(--text-muted); }
+.pay-saldo.vazio .btn { opacity:.75; }
 .pay-totais { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: .78rem; color: var(--text-muted); }
 .pay-resumo { display: flex; flex-wrap: wrap; gap: 12px; font-size: .82rem; color: var(--text-muted); margin-bottom: 10px; }
 @media (max-width: 420px) {
@@ -1681,13 +1689,30 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '12/12/2026 · 00:30';
+const APP_VERSION = '12/12/2026 · 00:45';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
 const DIAS_SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 
 const BRL = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Le "1.234,56" ou "1234.56" ou "1234,56" e devolve 1234.56.
+function parseDinheiro(txt) {
+  let t = String(txt == null ? '' : txt).replace(/[^\d.,-]/g, '');
+  if (!t) return 0;
+  if (t.includes(',')) {
+    t = t.replace(/\./g, '').replace(',', '.');        // 1.234,56 -> 1234.56
+  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) {
+    t = t.replace(/\./g, '');                         // 1.000 -> 1000
+  }
+  const n = Number(t);
+  return isFinite(n) ? n : 0;
+}
+// Mostra o valor como dinheiro dentro do campo: "R$ 1.234,56".
+function dinheiroCampo(v) {
+  const n = Number(v || 0);
+  return n ? BRL(n) : '';
+}
 const pad = n => String(n).padStart(2, '0');
 function localISO(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 function todayISO() { return localISO(new Date()); }
@@ -1988,6 +2013,17 @@ async function loadAdvances() {
     if (e.message === '__SESSION_EXPIRED__') throw e;
     state.advances = [];
     state.advancesMissing = true;
+  }
+}
+// Saldo de comissao do mes anterior (mes que terminou no meio da semana).
+// Tolerante: se a tabela ainda nao existir, o Painel funciona sem ela.
+async function loadCarry() {
+  try {
+    state.carry = await api('/rest/v1/commission_carry?select=*');
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') throw e;
+    state.carry = [];
+    state.carryMissing = true;
   }
 }
 async function loadAudit() {
@@ -3885,6 +3921,7 @@ function exportCSV(filename, rows) {
 async function renderPanel(root) {
   await Promise.all([loadAppointments(), loadClients(), loadProfessionals(), loadServices()]);
   await loadAdvances();
+  await loadCarry();
   const month = state.panelMonth;
   const mInput = h('input', 'input'); mInput.type = 'month'; mInput.value = month; mInput.style.maxWidth = '200px';
   mInput.addEventListener('change', () => { state.panelMonth = mInput.value; renderSection(); });
@@ -3927,6 +3964,39 @@ async function renderPanel(root) {
   // ---------- Adiantamentos semanais (5 semanas) ----------
   const proActive = state.professionals.filter(p => p.active && !p.deleted_at);
   const advMonth = (state.advances || []).filter(a => a.period_month === month);
+
+  // ---------- Saldo de comissao vindo do mes anterior ----------
+  // A semana de pagamento vai de domingo a sabado. Quando o mes termina no
+  // meio da semana, o sabado seguinte paga dias dos dois meses. Cada linha de
+  // commission_carry guarda a comissao que sobrou de um mes; aqui ela aparece
+  // para ser somada no "a receber" do mes seguinte (ou ja consta como quitada).
+  const mesAnterior = (() => {
+    const [y, m] = month.split('-').map(Number);
+    const d = new Date(y, m - 2, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  })();
+  {
+    const m = Number(mesAnterior.slice(5, 7));
+    const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    state.mesAnteriorLabel = MESES[m - 1];
+  }
+  const carryAll = state.carry || [];
+  // Saldos pendentes de QUALQUER mes anterior (nao so o imediatamente antes):
+  // se ele esquecer de lancar em janeiro, o saldo reaparece em fevereiro em vez
+  // de sumir. Cada mes aparece na sua propria linha.
+  const carriesOf = (pid) => carryAll
+    .filter(c => c.professional_id === pid && c.from_month < month)
+    .sort((a, b) => a.from_month.localeCompare(b.from_month));
+  const carryOf = (pid) => {
+    const pend = carriesOf(pid).filter(c => !c.settled_on && Number(c.amount) > 0);
+    return pend.length ? pend[pend.length - 1] : null;
+  };
+  const MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const mesLabel = (ym) => {
+    const m = Number(ym.slice(5, 7));
+    const y = ym.slice(0, 4);
+    return MESES_NOME[m - 1] + (y !== month.slice(0, 4) ? ' de ' + y : '');
+  };
   const advOf = (pid, w) => {
     const row = advMonth.find(a => a.professional_id === pid && Number(a.week_no) === w);
     return row ? Number(row.amount) : 0;
@@ -3935,21 +4005,41 @@ async function renderPanel(root) {
     const gerado = done.filter(a => a.professional_id === p.id).reduce((sc, a) => sc + commissionOf(a), 0);
     const semanas = [1,2,3,4,5].map(w => advOf(p.id, w));
     const adiantado = semanas.reduce((a, b) => a + b, 0);
-    return { pro: p, gerado, semanas, adiantado, aReceber: gerado - adiantado };
+    // saldo antigo so entra enquanto nao foi quitado
+    const pendentes = carriesOf(p.id).filter(c => !c.settled_on && Number(c.amount) > 0);
+    const saldoAtivo = pendentes.reduce((a, c) => a + Number(c.amount), 0);
+    return { pro: p, gerado, semanas, adiantado, pendentes, saldoAtivo,
+             aReceber: gerado - adiantado + saldoAtivo };
   });
   const totalGerado = payRows.reduce((a, r) => a + r.gerado, 0);
   const totalAdiantado = payRows.reduce((a, r) => a + r.adiantado, 0);
+  const totalSaldo = payRows.reduce((a, r) => a + r.saldoAtivo, 0);
 
   // Cada profissional vira um cartão: no celular a tabela de 9 colunas
   // ficava ilegível, com os campos de semana espremidos.
   const campo = (r, semana, valor) => {
+    // Campo de dinheiro: mostra "R$ 1.234,56" e aceita digitar só os numeros.
     const inp = h('input', 'input sem-input');
-    inp.type = 'number'; inp.min = '0'; inp.step = '0.01'; inp.inputMode = 'decimal';
-    inp.value = valor ? String(valor) : '';
-    inp.placeholder = '0,00';
+    inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off';
+    inp.value = dinheiroCampo(valor);
+    inp.placeholder = 'R$ 0,00';
     inp.setAttribute('aria-label', `Semana ${semana} de ${nomeCurto(r.pro)}`);
+    // ao sair do campo, reformata; ao entrar, fica so o numero para digitar rapido
+    inp.addEventListener('focus', () => {
+      const atual = parseDinheiro(inp.dataset.valor);
+      inp.value = atual ? String(atual).replace('.', ',') : '';
+      inp.select();
+    });
+    inp.addEventListener('blur', () => {
+      const v = parseDinheiro(inp.value);
+      inp.dataset.valor = String(v);
+      inp.value = dinheiroCampo(v);
+    });
+    inp.dataset.valor = String(valor || 0);
     inp.addEventListener('change', async () => {
-      const v = Number(String(inp.value).replace(',', '.')) || 0;
+      const v = parseDinheiro(inp.value);
+      // so salva se mudou de verdade: entrar e sair do campo nao pode gravar
+      if (Math.abs(v - parseDinheiro(inp.dataset.valor)) < 0.005) { inp.value = dinheiroCampo(v); return; }
       try {
         const existente = advMonth.find(a => a.professional_id === r.pro.id && Number(a.week_no) === semana);
         if (existente) {
@@ -3966,6 +4056,105 @@ async function renderPanel(root) {
       }
     });
     return inp;
+  };
+
+  // Bloco do saldo do mes anterior, um por profissional. Nasce vazio: o Lucas
+  // digita o valor que sobrou do mes passado e ele entra no "a receber".
+  // "Zerar" marca como pago para nao somar de novo no mes seguinte.
+  const blocoSaldo = (r) => {
+    // uma linha por mes pendente + uma linha livre para lancar o mes anterior
+    const caixa = h('div', '');
+    const linhaSaldo = (valor, rotuloTexto, opts) => {
+      const { quitado, mes } = opts;
+      const inp = h('input', 'input');
+      inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off';
+      inp.style.maxWidth = '120px'; inp.style.padding = '5px 8px'; inp.style.fontSize = '.82rem';
+      inp.value = valor ? dinheiroCampo(valor) : '';
+      inp.placeholder = 'R$ 0,00';
+      inp.disabled = !!quitado;
+      inp.dataset.valor = String(valor || 0);
+      inp.setAttribute('aria-label', rotuloTexto);
+      inp.addEventListener('focus', () => {
+        const a = parseDinheiro(inp.dataset.valor || '0');
+        inp.value = a ? String(a).replace('.', ',') : '';
+        inp.select();
+      });
+      inp.addEventListener('blur', () => { inp.value = dinheiroCampo(parseDinheiro(inp.value)); });
+      inp.addEventListener('change', async () => {
+        const v = parseDinheiro(inp.value);
+        const anterior = parseDinheiro(inp.dataset.valor || '0');
+        inp.dataset.valor = String(v);
+        inp.value = dinheiroCampo(v);
+        if (Math.abs(v - anterior) < 0.005) return;
+        try {
+          const existente = (r.pendentes || []).find(c => c.from_month === mes);
+          if (existente) {
+            await api(`/rest/v1/commission_carry?id=eq.${existente.id}`, { method: 'PATCH', body: JSON.stringify({ amount: v }) });
+          } else {
+            await api('/rest/v1/commission_carry', { method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ professional_id: r.pro.id, from_month: mes, amount: v }) });
+          }
+          window.skipUI.toast(`Saldo de ${mesLabel(mes)} de ${nomeCurto(r.pro)}: ${BRL(v)}`, { type: 'success' });
+          await renderSection();
+        } catch (e) {
+          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+          showError(e.message);
+        }
+      });
+
+      const btnZerar = h('button', 'btn', quitado ? 'reabrir' : 'zerar');
+      btnZerar.type = 'button';
+      btnZerar.setAttribute('data-variant', 'ghost');
+      btnZerar.style.fontSize = '.72rem'; btnZerar.style.padding = '3px 8px';
+      btnZerar.title = quitado
+        ? 'Voltar a somar este saldo no "a receber"'
+        : 'Marcar como já pago: o saldo some daqui e nao entra mais na conta';
+      btnZerar.addEventListener('click', async () => {
+        try {
+          const existente = (r.pendentes || []).find(c => c.from_month === mes);
+          if (!existente) { window.skipUI.toast('Lance um valor no saldo primeiro', { type: 'error' }); return; }
+          await api(`/rest/v1/commission_carry?id=eq.${existente.id}`, { method: 'PATCH',
+            body: JSON.stringify({ settled_on: quitado ? null : todayISO() }) });
+          window.skipUI.toast(quitado ? 'Saldo voltou a ser somado' : 'Saldo marcado como pago', { type: 'success' });
+          await renderSection();
+        } catch (e) {
+          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+        showError(e.message);
+        }
+      });
+
+      const semValor = !quitado && !valor;
+      const linha = h('div', 'pay-saldo' + (quitado ? ' quitado' : '') + (semValor ? ' vazio' : ''));
+      const rot = h('span', '');
+      if (quitado) {
+        rot.append('Saldo de ', h('b', '', mesLabel(mes)), ' — ', h('b', '', BRL(valor)), ' ');
+        rot.append(h('span', '', '(já pago, não soma mais)'));
+        linha.append(rot, btnZerar);
+      } else {
+        rot.append(rotuloTexto, ': ');
+        linha.append(rot, h('span', 'row gap-2 align-center', inp, btnZerar));
+      }
+      return linha;
+    };
+
+    // 1) cada mes pendente, com valor
+    (r.pendentes || []).forEach(c => {
+      caixa.append(linhaSaldo(Number(c.amount), `Saldo de ${mesLabel(c.from_month)}`, { quitado: false, mes: c.from_month }));
+    });
+    // 2) meses ja quitados: so mostra se foi quitado neste mes de referencia
+    (state.carry || [])
+      .filter(c => c.professional_id === r.pro.id && c.settled_on && c.from_month < month)
+      .sort((a, b) => a.from_month.localeCompare(b.from_month))
+      .slice(-1)
+      .forEach(c => {
+        caixa.append(linhaSaldo(Number(c.amount), `Saldo de ${mesLabel(c.from_month)}`, { quitado: true, mes: c.from_month }));
+      });
+    // 3) linha para lancar o mes imediatamente anterior, se ainda nao existe
+    if (!(r.pendentes || []).some(c => c.from_month === mesAnterior)) {
+      caixa.append(linhaSaldo(0, `Saldo de ${state.mesAnteriorLabel}`, { quitado: false, mes: mesAnterior }));
+    }
+    return caixa;
   };
 
   const payList = h('div', 'pay-list');
@@ -3999,9 +4188,10 @@ async function renderPanel(root) {
 
     const rodape = h('div', 'pay-totais',
       h('span', '', 'Adiantado ', h('strong', '', BRL(r.adiantado))),
-      h('span', '', 'Ganho ', h('strong', '', BRL(r.gerado)))
+      h('span', '', 'Ganho ', h('strong', '', BRL(r.gerado))),
+      r.saldoAtivo > 0 ? h('span', '', 'Saldo anterior ', h('strong', '', BRL(r.saldoAtivo))) : ''
     );
-    card.append(topo, semanasBox, rodape);
+    card.append(topo, semanasBox, blocoSaldo(r), rodape);
     payList.append(card);
   });
 
@@ -4012,7 +4202,8 @@ async function renderPanel(root) {
     h('div', 'pay-resumo',
       h('span', '', 'Total adiantado ', h('strong', '', BRL(totalAdiantado))),
       h('span', '', 'Ganho no mês ', h('strong', '', BRL(totalGerado))),
-      h('span', '', 'Diferença ', h('strong', '', BRL(totalGerado - totalAdiantado)))
+      totalSaldo > 0 ? h('span', '', 'Saldo anterior ', h('strong', '', BRL(totalSaldo))) : '',
+      h('span', '', 'Diferença ', h('strong', '', BRL(totalGerado - totalAdiantado + totalSaldo)))
     ),
     payRows.length ? payList : emptyNode('Nenhuma profissional ativa', 'Cadastre ou ative uma profissional para lançar pagamentos.', null)
   );
@@ -4705,27 +4896,32 @@ const BACKUP_COMANDOS = [
   from public.advances a
   left join public.professionals p on p.id = a.professional_id
  order by a.period_month desc, a.week_no limit 5000;` },
-  { nome: "6. Formas de pagamento", arquivo: "formas-de-pagamento", sql: `select code as codigo, label as nome, active as ativa
+  { nome: "6. Saldos de meses anteriores", arquivo: "saldos-anteriores", sql: `select p.display_name as profissional, c.from_month as mes_de_origem,
+       c.amount as valor, c.settled_on as zerado_em, c.notes as observacoes
+  from public.commission_carry c
+  left join public.professionals p on p.id = c.professional_id
+ order by c.from_month desc limit 5000;` },
+  { nome: "7. Formas de pagamento", arquivo: "formas-de-pagamento", sql: `select code as codigo, label as nome, active as ativa
   from public.payment_methods order by sort_order limit 5000;` },
-  { nome: "7. Bloqueios", arquivo: "bloqueios", sql: `select to_char(b.starts_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as inicio,
+  { nome: "8. Bloqueios", arquivo: "bloqueios", sql: `select to_char(b.starts_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as inicio,
        to_char(b.ends_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as fim,
        p.display_name as profissional, b.reason as motivo
   from public.blocks b
   left join public.professionals p on p.id = b.professional_id
  order by b.starts_at desc limit 5000;` },
-  { nome: "8. Configurações do salão", arquivo: "configuracoes", sql: `select salon_name as nome_do_salao, slot_minutes as duracao_grade,
+  { nome: "9. Configurações do salão", arquivo: "configuracoes", sql: `select salon_name as nome_do_salao, slot_minutes as duracao_grade,
        open_time as abre, close_time as fecha, weekdays::text as horarios_por_dia,
        msg_confirmacao as mensagem_confirmacao, cnpj, address as endereco,
        city as cidade, return_days_gel as retorno_gel,
        return_days_basic as retorno_basico
   from public.settings where id = 1 limit 5000;` },
-  { nome: "9. Histórico de alterações", arquivo: "historico", sql: `select a.created_at as quando, a.table_name as tabela,
+  { nome: "10. Histórico de alterações", arquivo: "historico", sql: `select a.created_at as quando, a.table_name as tabela,
        a.action as acao, a.actor_name as quem,
        a.record_id as registro,
        a.before_data::text as antes, a.after_data::text as depois
   from public.audit_log a
  order by a.created_at desc limit 5000;` },
-  { nome: "10. Arquivo completo (restaura sozinho)", arquivo: "backup-completo", sql: `-- Backup "de verdade": guarda os dados COM os vínculos (o id de cada
+  { nome: "11. Arquivo completo (restaura sozinho)", arquivo: "backup-completo", sql: `-- Backup "de verdade": guarda os dados COM os vínculos (o id de cada
 -- cliente, profissional e serviço), então quem for restaurar não precisa
 -- adivinhar nada.
 --
@@ -4742,14 +4938,16 @@ with t as (
   union all select 'AGENDAMENTOS', 4,
          jsonb_agg(to_jsonb(a) order by a.starts_at)::text from public.appointments a
   union all select 'ADIANTAMENTOS', 5,
-         jsonb_agg(to_jsonb(v) order by v.period_month)::text from public.advances v
-  union all select 'FORMAS_PAGAMENTO', 6,
+         coalesce(jsonb_agg(to_jsonb(v) order by v.period_month), '[]'::jsonb)::text from public.advances v
+  union all select 'SALDOS_ANTERIORES', 6,
+         coalesce(jsonb_agg(to_jsonb(k) order by k.from_month), '[]'::jsonb)::text from public.commission_carry k
+  union all select 'FORMAS_PAGAMENTO', 7,
          jsonb_agg(to_jsonb(m) order by m.sort_order)::text from public.payment_methods m
-  union all select 'BLOQUEIOS', 7,
+  union all select 'BLOQUEIOS', 8,
          coalesce(jsonb_agg(to_jsonb(b) order by b.starts_at), '[]'::jsonb)::text from public.blocks b
-  union all select 'CONFIGURACOES', 8,
+  union all select 'CONFIGURACOES', 9,
          coalesce(jsonb_agg(to_jsonb(n)), '[]'::jsonb)::text from public.settings n
-  union all select 'HISTORICO', 9,
+  union all select 'HISTORICO', 10,
          coalesce(jsonb_agg(to_jsonb(h) order by h.created_at), '[]'::jsonb)::text from public.audit_log h
 )
 select tabela, parte,
