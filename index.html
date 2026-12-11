@@ -1081,6 +1081,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 .cal-cell.blocked { cursor: not-allowed; background: rgba(0,0,0,.02); }
 .appt-block { position: absolute; left: 3px; right: 3px; border-radius: 6px; padding: 4px 6px; font-size: .72rem; overflow: hidden; cursor: pointer; z-index: 1; line-height: 1.25; }
 .appt-block strong { display: block; font-size: .76rem; }
+.appt-block .dep-info { font-size: .66rem; opacity: .85; font-weight: 600; }
 .st-agendado { background: #dbe8fb; color: #1e3a6e; border-left: 3px solid #2563eb; }
 .st-concluido { background: #d9f2e3; color: #14532d; border-left: 3px solid #16a34a; }
 .st-faltou { background: #e5e7eb; color: #374151; border-left: 3px solid #6b7280; }
@@ -1409,15 +1410,19 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
               <strong id="appt-total">R$ 0,00</strong>
             </div>
           </div>
+          <div class="field" style="grid-column:1/-1" id="appt-deposit-box">
+            <label for="appt-deposit">Sinal já pago pela cliente (R$)</label>
+            <div class="row gap-2" style="align-items:center;flex-wrap:wrap">
+              <input class="input" id="appt-deposit" type="number" min="0" step="0.01" value="0"
+                     style="max-width:140px" placeholder="0,00">
+              <select class="input" id="appt-deposit-method" style="max-width:150px"></select>
+              <input class="input" id="appt-deposit-date" type="date" style="max-width:160px">
+            </div>
+            <span class="helper" id="appt-balance">Deixe 0 se ela não adiantou nada. O restante a receber aparece aqui.</span>
+          </div>
           <div class="field">
             <label for="appt-pay">Forma de pagamento</label>
-            <select class="input" id="appt-pay">
-              <option value="dinheiro">Dinheiro</option>
-              <option value="pix">Pix</option>
-              <option value="debito">Débito</option>
-              <option value="credito">Crédito</option>
-              <option value="outro">Outro</option>
-            </select>
+            <select class="input" id="appt-pay"></select>
           </div>
           <div class="field">
             <label for="appt-status">Status</label>
@@ -1442,6 +1447,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
         </div>
         <div id="appt-error" class="banner-error" hidden></div>
         <footer class="row justify-end gap-2">
+          <button type="button" class="btn" data-variant="outline" id="btn-recibo-sinal" hidden>Recibo do sinal</button>
           <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
           <button type="submit" class="btn">Salvar</button>
         </footer>
@@ -1509,7 +1515,19 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
         <input type="hidden" id="pro-id">
         <div class="field"><label for="pro-name">Nome completo</label><input class="input" id="pro-name" required placeholder="Maria Clara Souza"><span class="helper">Sai no recibo de pagamento.</span></div>
         <div class="field"><label for="pro-short">Nome na agenda</label><input class="input" id="pro-short" placeholder="Clara"><span class="helper">Como aparece na agenda. Deixe vazio para usar o nome completo.</span></div>
-        <div class="field"><label for="pro-color">Cor na agenda</label><input class="input" id="pro-color" type="color" value="#b5654a"></div>
+        <div class="field"><label for="pro-color">Cor na agenda (a mesma que ela usa no Google Agenda)</label>
+          <div class="row gap-2" style="align-items:center">
+            <input class="input" id="pro-color" type="color" value="#f2c14e" style="width:56px;padding:2px">
+            <select class="input" id="pro-color-nome" style="flex:1">
+              <option value="">outra cor…</option>
+              <option value="#f2c14e">Banana (amarela)</option>
+              <option value="#f3a1b5">Flamingo (rosa claro)</option>
+              <option value="#4b5262">Grafite (cinza escuro)</option>
+              <option value="#2e6b3e">Manjericão (verde escuro)</option>
+              <option value="#8e5fb0">Uva (roxa)</option>
+            </select>
+          </div>
+        </div>
         <div class="field" style="grid-column:1/-1"><label for="pro-email">E-mail de login vinculado</label><input class="input" id="pro-email" type="email" placeholder="camila@esmalteria.com.br"><span class="helper">Mesmo e-mail usado para entrar no sistema, se houver acesso.</span></div>
         <div class="field"><label for="pro-cpf">CPF</label><input class="input" id="pro-cpf" inputmode="numeric" placeholder="000.000.000-00"><span class="helper">Sai no recibo de pagamento.</span></div>
         <div class="field"><label for="pro-doc">RG / outro documento</label><input class="input" id="pro-doc" placeholder="Opcional"></div>
@@ -1608,7 +1626,17 @@ function buildMockAppointments() {
 MOCK.appointments = buildMockAppointments();
 
 const MONTHS_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const PAY_LABEL = { dinheiro: 'Dinheiro', pix: 'Pix', debito: 'Débito', credito: 'Crédito', outro: 'Outro' };
+// Formas de pagamento agora vêm do banco (tabela payment_methods) e são
+// editáveis em Configurações. PAY_LABEL fica só como reserva para quando a
+// tabela ainda não existir no projeto.
+const PAY_LABEL_PADRAO = { dinheiro: 'Dinheiro', pix: 'Pix', debito: 'Débito', credito: 'Crédito', outro: 'Outro' };
+let PAY_METHODS = Object.keys(PAY_LABEL_PADRAO).map((k, i) => ({ code: k, label: PAY_LABEL_PADRAO[k], sort_order: i, active: true }));
+function payLabel(code) {
+  const m = PAY_METHODS.find(x => x.code === code);
+  return m ? m.label : (PAY_LABEL_PADRAO[code] || code || '');
+}
+// mantém compatibilidade com o código antigo que usava PAY_LABEL[x]
+const PAY_LABEL = new Proxy({}, { get: (_, k) => payLabel(k) });
 const STATUS_LABEL = { agendado: 'Agendado', concluido: 'Concluído', faltou: 'Faltou', cancelado: 'Cancelado' };
 const SECTIONS = [
   { id: 'agenda', label: 'Agenda do dia', icon: '<path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/>' },
@@ -1641,7 +1669,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '10/12/2026 · 19:20';
+const APP_VERSION = '10/12/2026 · 22:10';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -1846,6 +1874,29 @@ async function loadProfessionals() {
 async function loadServices() {
   state.services = await loadTable('/rest/v1/services?select=*&order=name', MOCK.services);
 }
+async function loadPaymentMethods() {
+  try {
+    PAY_METHODS = await api('/rest/v1/payment_methods?select=*&order=sort_order');
+    if (!Array.isArray(PAY_METHODS) || !PAY_METHODS.length) throw new Error('vazio');
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') throw e;
+    // tabela ainda não existe: usa a lista padrão sem derrubar a página
+    PAY_METHODS = Object.keys(PAY_LABEL_PADRAO).map((k, i) => ({ code: k, label: PAY_LABEL_PADRAO[k], sort_order: i, active: true }));
+    state.paymentMethodsMissing = true;
+  }
+}
+// preenche um <select> com as formas ativas (mais a atual, se estiver desativada)
+function fillPayOptions(sel, selecionado) {
+  if (!sel) return;
+  sel.replaceChildren();
+  const ativas = PAY_METHODS.filter(m => m.active);
+  const atual = PAY_METHODS.find(m => m.code === selecionado);
+  if (atual && !atual.active) ativas.push(atual);
+  ativas.forEach(m => sel.append(new Option(m.label, m.code)));
+  if (selecionado) sel.value = selecionado;
+  else if (ativas[0]) sel.value = ativas[0].code;
+}
+
 async function loadClients() {
   state.clients = await loadTable('/rest/v1/clients?select=*&order=full_name', MOCK.clients);
 }
@@ -2268,7 +2319,10 @@ function buildCalendarGrid(date, dayAppts) {
         block.append(
           h('strong', '', `${apptTime(starts)} · ${cli ? firstName(cli.full_name) : 'Cliente'}`),
           h('div', '', apptServiceLabel(starts)),
-          h('div', '', `${BRL(starts.price)}${starts.status !== 'agendado' ? ' · ' + STATUS_LABEL[starts.status] : ''}`)
+          h('div', '', `${BRL(starts.price)}${starts.status !== 'agendado' ? ' · ' + STATUS_LABEL[starts.status] : ''}`),
+          Number(starts.deposit) > 0
+            ? h('div', 'dep-info', `sinal ${BRL(starts.deposit)} · falta ${BRL(Math.max(0, Number(starts.price) - Number(starts.deposit)))}`)
+            : ''
         );
         block.addEventListener('click', e => { e.stopPropagation(); openApptDialog({ appt: starts }); });
         block.addEventListener('keydown', e => { if (e.key === 'Enter') openApptDialog({ appt: starts }); });
@@ -2370,10 +2424,11 @@ function abrirBloqueioDialog({ date = null, pro = null, inicio = null } = {}) {
 }
 
 // Appointment modal
-function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
+async function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   const dlg = $('#dlg-appt');
   $('#appt-error').hidden = true;
   const isEdit = !!appt;
+  await loadPaymentMethods();
   $('#dlg-appt-title').textContent = isEdit ? 'Editar agendamento' : 'Novo agendamento';
   // Fill client & service selects
   const cSel = $('#appt-client'); cSel.replaceChildren();
@@ -2403,11 +2458,29 @@ function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   const extrasHost = $('#appt-extras');
   if (extrasHost) extrasHost.replaceChildren();
   jaGravados.forEach(e => addExtraRow(e));
+  // sinal já pago pela cliente
+  const sinalGravado = appt ? Number(appt.deposit) || 0 : 0;
+  if ($('#appt-deposit')) {
+    $('#appt-deposit').value = sinalGravado ? String(sinalGravado) : '';
+    $('#appt-deposit-method').value = (appt && appt.deposit_method) || 'pix';
+    $('#appt-deposit-date').value = (appt && appt.deposit_paid_on) || '';
+  }
   updateApptTotal();
-  $('#appt-pay').value = appt ? appt.payment_method : 'pix';
+  fillPayOptions($('#appt-pay'), appt ? appt.payment_method : (PAY_METHODS.find(m=>m.active)||{}).code);
+  fillPayOptions($('#appt-deposit-method'), (appt && appt.deposit_method) || 'pix');
   $('#appt-status').value = appt ? appt.status : 'agendado';
   $('#appt-paid').value = appt && appt.paid ? 'sim' : 'nao';
   $('#appt-notes').value = appt ? appt.notes || '' : '';
+  const btnSinal = $('#btn-recibo-sinal');
+  if (btnSinal) {
+    btnSinal.hidden = !(appt && Number(appt.deposit) > 0);
+    btnSinal.onclick = () => {
+      // usa o que está na tela se a pessoa acabou de digitar
+      const naTela = { ...appt, deposit: Number($('#appt-deposit').value) || 0,
+                       price: updateApptTotal() };
+      abrirReciboCliente(naTela);
+    };
+  }
   $('#btn-del-appt')?.remove();
   updateApptPreview();
   // Action buttons for edit mode
@@ -2455,6 +2528,18 @@ function updateApptTotal() {
   const total = base + extras;
   const box = $('#appt-total');
   if (box) box.textContent = BRL(total);
+  // sinal da cliente: o que falta receber
+  const sinal = Number($('#appt-deposit') ? $('#appt-deposit').value : 0) || 0;
+  const restante = Math.max(0, total - sinal);
+  const st = $('#appt-balance');
+  if ($('#appt-deposit') && sinal > 0) {
+    $('#appt-deposit').value = String(Math.min(sinal, total));
+    st.innerHTML = total > 0
+      ? `Falta receber <strong>${BRL(restante)}</strong> (total ${BRL(total)} menos sinal ${BRL(Math.min(sinal, total))}).`
+      : 'Informe o preço do serviço para calcular o restante.';
+  } else if (st) {
+    st.textContent = 'Deixe 0 se ela não adiantou nada. O restante a receber aparece aqui.';
+  }
   updateApptPreview();
   return total;
 }
@@ -2512,6 +2597,10 @@ $('#appt-service').addEventListener('change', () => {
   updateApptTotal();
 });
 $('#appt-price').addEventListener('input', updateApptTotal);
+['#appt-deposit'].forEach(sel => {
+  const el = $(sel);
+  if (el) el.addEventListener('input', updateApptTotal);
+});
 $('#appt-client-search').addEventListener('input', e => {
   const q = e.target.value.trim().toLowerCase();
   const digits = digitsOnly(q);
@@ -2555,7 +2644,10 @@ $('#form-appt').addEventListener('submit', async e => {
     duration_min: dur, price: total, commission_pct: 0,
     extra_services: extras,
     payment_method: $('#appt-pay').value, status: $('#appt-status').value, paid: $('#appt-paid').value === 'sim',
-    notes: $('#appt-notes').value.trim()
+    notes: $('#appt-notes').value.trim(),
+    deposit: Math.min(Number($('#appt-deposit').value) || 0, total),
+    deposit_method: $('#appt-deposit-method').value || null,
+    deposit_paid_on: $('#appt-deposit-date').value || null
   };
   await saveRecord('appointments', id, payload, 'appt', 'agendamento');
   $('#appt-extras').replaceChildren();
@@ -2998,6 +3090,56 @@ _______________________________________
 ${salao}
 ${sal.cnpj ? 'CNPJ: ' + sal.cnpj : ''}
 `;
+}
+
+// Recibo do SINAL pago pela cliente para reservar o horário.
+// É diferente do recibo da profissional: aqui quem paga é a cliente.
+function abrirReciboCliente(appt) {
+  const sinal = Number(appt.deposit) || 0;
+  if (sinal <= 0) {
+    window.skipUI.toast('Este agendamento não tem sinal lançado.', { type: 'error' });
+    return;
+  }
+  const sal = state.settings;
+  const salao = sal.salon_name || 'Esmalteria';
+  const cli = clientById(appt.client_id);
+  const pro = proById(appt.professional_id);
+  const total = Number(appt.price) || 0;
+  const restante = Math.max(0, total - sinal);
+  const quando = fmtDate(apptDate(appt));
+  const local = sal.city || '';
+  const texto = `RECIBO DE SINAL
+
+Recebi de ${cli?.full_name || 'cliente'} a importância de ${BRL(sinal)} (${valorEmReaisPorExtenso(sinal)}), como sinal para o atendimento de ${apptServiceLabel(appt)}${pro ? ' com ' + nomeCurto(pro) : ''}, marcado para ${quando} às ${apptTime(appt)}, na ${salao}.
+
+Valor total do atendimento: ${BRL(total)}.
+${restante > 0 ? `Saldo a pagar na data do atendimento: ${BRL(restante)}.` : 'Atendimento quitado — não há saldo a pagar.'}
+
+${local ? local + ', ' : ''}${new Date().toLocaleDateString('pt-BR')}
+
+
+_______________________________________
+${salao}
+`;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'dialog';
+  dlg.innerHTML = `
+    <div class="recibo-shell">
+      <header class="row between align-center no-print" style="gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0;font-size:1rem">Recibo do sinal — ${cli?.full_name || ''}</h2>
+        <div class="row gap-2">
+          <button type="button" class="btn" data-size="sm" id="rs-imprimir">Imprimir</button>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="rs-fechar">Fechar</button>
+        </div>
+      </header>
+      <div class="recibo-papel" id="rs-papel"></div>
+    </div>`;
+  document.body.appendChild(dlg);
+  dlg.querySelector('#rs-papel').textContent = texto;
+  dlg.querySelector('#rs-imprimir').addEventListener('click', () => window.print());
+  dlg.querySelector('#rs-fechar').addEventListener('click', () => dlg.remove());
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.showModal();
 }
 
 async function abrirRecibo(pro, semana, valor, mesRef) {
@@ -3521,7 +3663,16 @@ function openProDialog(p) {
   $('#pro-id').value = p ? p.id : '';
   $('#pro-name').value = p ? p.display_name : '';
   $('#pro-short').value = p ? (p.short_name || '') : '';
-  $('#pro-color').value = p ? p.color || '#b5654a' : '#b5654a';
+  $('#pro-color').value = p ? p.color || '#f2c14e' : '#f2c14e';
+  const selCor = $('#pro-color-nome');
+  if (selCor) {
+    selCor.value = Array.from(selCor.options).some(o => o.value === $('#pro-color').value) ? $('#pro-color').value : '';
+    selCor.onchange = () => { if (selCor.value) $('#pro-color').value = selCor.value; };
+  }
+  $('#pro-color').oninput = () => {
+    if (!selCor) return;
+    selCor.value = Array.from(selCor.options).some(o => o.value === $('#pro-color').value) ? $('#pro-color').value : '';
+  };
   $('#pro-email').value = p ? p.login_email || '' : '';
   $('#pro-cpf').value = p ? p.cpf || '' : '';
   $('#pro-doc').value = p ? p.document || '' : '';
@@ -3559,9 +3710,14 @@ async function renderClosing(root) {
   const done = state.appointments.filter(a => apptDate(a) === date && a.status === 'concluido');
   const revenue = done.reduce((s, a) => s + Number(a.price || 0), 0);
   const ticket = done.length ? revenue / done.length : 0;
+  // Sinal pago antes (adiantamento da cliente) não é caixa do dia: entra
+  // descontado, e o total mostra quanto ainda falta receber.
+  const totalSinal = done.reduce((s, a) => s + Number(a.deposit || 0), 0);
+  const totalRestante = done.reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)), 0);
   const payRows = ['dinheiro', 'pix', 'debito', 'credito', 'outro'].map(m => {
     const list = done.filter(a => a.payment_method === m);
-    return { method: PAY_LABEL[m], qty: list.length, total: list.reduce((s, a) => s + Number(a.price || 0), 0) };
+    const liq = list.reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)), 0);
+    return { method: PAY_LABEL[m], qty: list.length, total: liq };
   });
   const payTotal = payRows.reduce((s, r) => s + r.total, 0);
   const proRows = state.professionals.filter(p => p.active && !p.deleted_at).map(p => {
@@ -3591,6 +3747,7 @@ async function renderClosing(root) {
     pageHead('Fechamento', `Fechamento de ${fmtDate(date)}`, 'Resumo do caixa do dia. Considera apenas atendimentos concluídos.', [input, exportBtn, printBtn]),
     h('div', 'grid-kpi',
       kpi('Atendimentos concluídos', done.length, 'no dia selecionado'),
+      totalSinal > 0 ? kpi('Já recebido como sinal', BRL(totalSinal), `falta receber ${BRL(totalRestante)}`) : '',
       kpi('Faturamento do dia', BRL(revenue), 'soma dos concluídos'),
       kpi('Ticket médio', BRL(ticket), 'faturamento ÷ atendimentos'),
       kpi('Faltas no dia', missed, 'agendamentos não comparecidos')
@@ -3611,6 +3768,8 @@ function exportClosing(date) {
     data: fmtDate(date), horario: apptTime(a), cliente: clientById(a.client_id)?.full_name || '',
     servico: apptServiceLabel(a), profissional: nomeCurto(proById(a.professional_id)),
     pagamento: PAY_LABEL[a.payment_method] || '', valor: Number(a.price).toFixed(2).replace('.', ','),
+    sinal: Number(a.deposit || 0).toFixed(2).replace('.', ','),
+    falta_receber: Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)).toFixed(2).replace('.', ','),
     comissao: commissionOf(a).toFixed(2).replace('.', ',')
   }));
   exportCSV(`fechamento-${date}.csv`, rows);
@@ -3949,6 +4108,7 @@ async function renderAudit(root) {
 // ============================================================
 async function renderConfig(root) {
   await loadSettings();
+  await loadPaymentMethods();
   const s = state.settings;
   const salon = h('input', 'input'); salon.value = s.salon_name || '';
   const open = h('input', 'input'); open.type = 'time'; open.value = s.open_time || '08:00';
@@ -4030,6 +4190,76 @@ async function renderConfig(root) {
     } catch (err) { if (err.message === '__SESSION_EXPIRED__') return backToLogin(); showError(err.message); window.skipUI.toast('Não foi possível salvar', { type: 'error' }); }
   });
 
+  // ---------- Formas de pagamento (editáveis) ----------
+  const payHost = h('div', 'stack gap-2');
+  const novaForma = h('input', 'input'); novaForma.placeholder = 'Ex.: Vale-presente, Parceria, Voucher';
+  const addForma = h('button', 'btn', 'Incluir forma'); addForma.type = 'button';
+  addForma.setAttribute('data-variant', 'outline');
+
+  function desenharFormas() {
+    payHost.replaceChildren();
+    PAY_METHODS.slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).forEach(m => {
+      const nome = h('input', 'input'); nome.value = m.label; nome.style.flex = '1';
+      nome.setAttribute('aria-label', `Nome da forma ${m.label}`);
+      const ativa = h('input'); ativa.type = 'checkbox'; ativa.checked = m.active;
+      ativa.setAttribute('aria-label', `Ativa ${m.label}`);
+      const salvar = h('button', 'btn', 'Salvar'); salvar.type = 'button';
+      salvar.setAttribute('data-variant', 'ghost'); salvar.setAttribute('data-size', 'sm');
+      const usar = h('span', 'text-xs muted', m.code);
+      salvar.addEventListener('click', async () => {
+        try {
+          await api(`/rest/v1/payment_methods?code=eq.${encodeURIComponent(m.code)}`, {
+            method: 'PATCH', body: JSON.stringify({ label: nome.value.trim(), active: ativa.checked })
+          });
+          await loadPaymentMethods();
+          desenharFormas();
+          window.skipUI.toast(`Forma "${nome.value.trim()}" atualizada`, { type: 'success' });
+        } catch (e) {
+          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+          showError(e.message);
+        }
+      });
+      const linha = h('div', 'row gap-2 align-center');
+      linha.style.flexWrap = 'wrap';
+      linha.append(ativa, nome, usar, salvar);
+      payHost.append(linha);
+    });
+  }
+  desenharFormas();
+
+  addForma.addEventListener('click', async () => {
+    const nome = novaForma.value.trim();
+    if (!nome) { window.skipUI.toast('Digite o nome da forma de pagamento.', { type: 'error' }); return; }
+    // code: sem acento, minúsculo, sem espaço (o nome de exibição pode ter acento)
+    const code = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || ('forma_' + Date.now());
+    if (PAY_METHODS.some(m => m.code === code)) {
+      window.skipUI.toast('Já existe uma forma com esse nome.', { type: 'error' });
+      return;
+    }
+    try {
+      await api('/rest/v1/payment_methods', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, label: nome, sort_order: (PAY_METHODS.length + 1), active: true })
+      });
+      novaForma.value = '';
+      await loadPaymentMethods();
+      desenharFormas();
+      window.skipUI.toast(`Forma "${nome}" incluída`, { type: 'success' });
+    } catch (e) {
+      if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+      showError(e.message);
+    }
+  });
+
+  const payBox = h('div', 'card-soft',
+    h('h3', '', 'Formas de pagamento'),
+    h('p', 'sub', 'As que aparecem no agendamento e no fechamento. Desmarque "ativa" para tirar da lista sem perder o histórico.'),
+    state.paymentMethodsMissing ? h('div', 'warn-box mb-2', 'A tabela de formas de pagamento ainda não existe no banco. Rode o sistema-esmalteria.sql no Supabase.') : '',
+    payHost,
+    h('div', 'row gap-2 mt-2', novaForma, addForma)
+  );
+
   const exportAll = h('button', 'btn', 'Exportar todos os dados (CSV)'); exportAll.setAttribute('data-variant', 'outline');
   exportAll.addEventListener('click', () => {
     exportCSV('clientes.csv', visibleClients());
@@ -4052,6 +4282,7 @@ async function renderConfig(root) {
         h('div', 'card-soft', h('h3', '', 'Conexão atual'), h('p', 'sub', 'Projeto Supabase conectado a esta área.'),
           h('div', 'row between mb-2', h('span', 'text-sm', 'Projeto'), h('span', 'badge', masked)),
           h('div', 'row gap-2', changeConn, logoutBtn)),
+        payBox,
         h('div', 'card-soft', h('h3', '', 'Exportação'), h('p', 'sub', 'Gera quatro arquivos CSV no seu navegador: clientes, agendamentos, serviços e profissionais.'), exportAll)
       )
     )
