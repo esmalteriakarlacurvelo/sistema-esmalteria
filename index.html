@@ -1681,7 +1681,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '11/12/2026 · 22:40';
+const APP_VERSION = '11/12/2026 · 23:05';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -1818,8 +1818,41 @@ const state = {
 // Supabase REST client (fetch only)
 // ============================================================
 class DbError extends Error {}
+// Traduz os erros técnicos do banco que o Lucas pode encontrar. Mensagem em
+// inglês com nome de constraint não ajuda ninguém a resolver o problema.
+function traduzErro(msg) {
+  const m = String(msg || '');
+  if (/duplicate key value violates unique constraint/i.test(m)) {
+    if (/services_name/i.test(m)) {
+      return 'Já existe outro serviço com esse nome. Escolha um nome diferente.';
+    }
+    if (/payment_methods/i.test(m)) {
+      return 'Já existe uma forma de pagamento com esse nome.';
+    }
+    if (/advances_unique/i.test(m)) {
+      return 'Já existe um lançamento para essa semana e essa profissional.';
+    }
+    return 'Esse registro já existe — não é possível cadastrar duas vezes.';
+  }
+  if (/violates foreign key constraint/i.test(m)) {
+    return 'Esse registro está sendo usado em outro lugar e não pode ser apagado. Use Desativar ou Excluir, que preservam o histórico.';
+  }
+  if (/violates check constraint/i.test(m)) {
+    const c = (m.match(/constraint "([^"]+)"/) || [])[1] || '';
+    if (/deposit/i.test(c)) return 'O sinal não pode ser maior que o valor total do atendimento.';
+    if (/periodo_valido/i.test(c)) return 'O horário de término precisa ser depois do de início.';
+    return 'Algum valor está fora do permitido. Confira os campos e tente de novo.';
+  }
+  if (/permission denied|violates row-level security/i.test(m)) {
+    return 'Sua conta não tem permissão para essa ação. Entre como administradora.';
+  }
+  if (/JWT|token|not authenticated/i.test(m)) {
+    return 'Sua sessão expirou. Entre novamente.';
+  }
+  return m;
+}
 function showError(msg) {
-  $('#global-error-msg').textContent = msg;
+  $('#global-error-msg').textContent = traduzErro(msg);
   $('#global-error').hidden = false;
 }
 function hideError() { $('#global-error').hidden = true; }
