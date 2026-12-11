@@ -1681,7 +1681,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '12/12/2026 · 00:05';
+const APP_VERSION = '12/12/2026 · 00:30';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -4422,7 +4422,18 @@ async function renderConfig(root) {
   // vínculos se perdem. O backup de verdade é o da janela "Backup do sistema".
   const exportAll = h('button', 'btn', 'Exportar para planilha (CSV)');
   exportAll.setAttribute('data-variant', 'outline');
-  exportAll.addEventListener('click', () => {
+  exportAll.addEventListener('click', async () => {
+    // A tela de Configuracoes nao carrega as listas: sem isso, o export
+    // sairia vazio ou com dados velhos de outra tela.
+    exportAll.disabled = true; exportAll.textContent = 'Gerando…';
+    try {
+      await Promise.all([loadAppointments(), loadClients(), loadProfessionals(), loadServices()]);
+    } catch (e) {
+      exportAll.disabled = false; exportAll.textContent = 'Exportar para planilha (CSV)';
+      window.skipUI.toast('Não consegui buscar os dados agora. Tente de novo.', { type: 'error' });
+      return;
+    }
+    exportAll.disabled = false; exportAll.textContent = 'Exportar para planilha (CSV)';
     exportCSV('clientes.csv', visibleClients().map(c => ({
       nome: c.full_name, telefone: fmtPhone(c.phone), email: c.email || '',
       nascimento: c.birth_date || '', primeira_visita: c.first_visit || '',
@@ -4472,7 +4483,9 @@ async function renderConfig(root) {
         h('div', 'card-soft',
           h('h3', '', 'Exportar para planilha'),
           h('p', 'sub', 'Gera quatro planilhas para você abrir e conferir, com os nomes por extenso.'),
-          h('div', 'warn-box mb-2', 'Isto <strong>não é backup</strong>: serve para olhar e mandar para o contador. O backup de verdade é o do botão <strong>Backup do sistema</strong>, no topo da página.'),
+          h('div', 'warn-box mb-2',
+            'Isto ', h('strong', '', 'não é backup'), ': serve para olhar e mandar para o contador. O backup de verdade é o do botão ',
+            h('strong', '', 'Backup do sistema'), ', no topo da página.'),
           exportAll)
       )
     )
