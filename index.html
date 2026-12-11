@@ -1093,6 +1093,13 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 /* Alerta de backup no topo */
 .backup-alerta { border: 1px solid transparent; border-radius: 999px; padding: 4px 11px;
   font-size: .72rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.backup-cmd { border: 1px solid #e3e3e3; border-radius: 8px; padding: 10px 12px; }
+.backup-sql {
+  margin: 8px 0 0; padding: 10px; background: #f6f6f4; border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .70rem;
+  line-height: 1.45; white-space: pre-wrap; word-break: break-word;
+  max-height: 190px; overflow: auto;
+}
 .backup-alerta.atrasado { background: #fdecea; color: #b3261e; border-color: #f5c2bd; }
 .backup-alerta.atrasado:hover { background: #fbdad6; }
 .backup-alerta.em-dia { background: #e9f6ec; color: #1e6b3a; border-color: #bfe0c8; }
@@ -1674,7 +1681,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '10/12/2026 · 23:40';
+const APP_VERSION = '11/12/2026 · 22:40';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -4579,6 +4586,87 @@ function aplicarAlertaBackup() {
   }
 }
 
+// Comandos de backup, um por área. O plano grátis do Supabase não tem
+// exportação de banco: a cópia é feita no SQL Editor e baixada em CSV.
+const BACKUP_COMANDOS = [
+  { nome: "1. Agendamentos (o mais importante)", sql: `select to_char(starts_at,'YYYY-MM-DD HH24:MI') as data_hora,
+       c.full_name as cliente, p.display_name as profissional,
+       a.service_name as servico, a.price as valor, a.deposit as sinal,
+       a.commission_pct as comissao_pct, a.commission_value as comissao,
+       a.status, a.payment_method as pagamento, a.paid as pago,
+       a.notes as observacoes, a.extra_services::text as servicos_extras
+  from public.appointments a
+  left join public.clients c on c.id = a.client_id
+  left join public.professionals p on p.id = a.professional_id
+ order by a.starts_at desc;` },
+  { nome: "2. Clientes", sql: `select full_name as nome, phone as telefone, email,
+       birth_date as nascimento, first_visit as primeira_visita,
+       source as como_conheceu, notes as observacoes,
+       active as ativo, deleted_at as excluida_em
+  from public.clients order by full_name;` },
+  { nome: "3. Profissionais", sql: `select display_name as nome, short_name as nome_na_agenda, color as cor,
+       login_email, cpf, document as documento, active as ativa,
+       deleted_at as excluida_em
+  from public.professionals order by display_name;` },
+  { nome: "4. Serviços", sql: `select name as servico, duration_min as duracao_min, price as preco,
+       commission_pct as comissao_pct, return_days as retorno_dias,
+       active as ativo, deleted_at as excluido_em
+  from public.services order by name;` },
+  { nome: "5. Adiantamentos", sql: `select p.display_name as profissional, a.period_month as mes,
+       a.week_no as semana, a.amount as valor, a.paid_on as pago_em,
+       a.notes as observacoes
+  from public.advances a
+  left join public.professionals p on p.id = a.professional_id
+ order by a.period_month desc, a.week_no;` },
+  { nome: "6. Formas de pagamento", sql: `select code as codigo, label as nome, active as ativa
+  from public.payment_methods order by sort_order;` },
+  { nome: "7. Bloqueios", sql: `select to_char(starts_at,'YYYY-MM-DD HH24:MI') as inicio,
+       to_char(ends_at,'YYYY-MM-DD HH24:MI') as fim,
+       p.display_name as profissional, b.reason as motivo
+  from public.blocks b
+  left join public.professionals p on p.id = b.professional_id
+ order by b.starts_at desc;` },
+  { nome: "8. Configurações do salão", sql: `select salon_name as nome_do_salao, slot_minutes as duracao_grade,
+       open_time as abre, close_time as fecha, weekdays::text as horarios_por_dia,
+       msg_confirmacao as mensagem_confirmacao, cnpj, address as endereco,
+       city as cidade, return_days_gel as retorno_gel,
+       return_days_basic as retorno_basico
+  from public.settings where id = 1;` },
+];
+
+// Desenha cada área de backup com o comando e um botão copiar.
+function renderizarComandosBackup(host) {
+  if (!host) return;
+  host.replaceChildren();
+  BACKUP_COMANDOS.forEach((item, i) => {
+    const caixa = h('div', 'backup-cmd');
+    const topo = h('div', 'row between align-center');
+    topo.append(h('strong', '', item.nome));
+    const copiar = h('button', 'btn', 'Copiar');
+    copiar.type = 'button';
+    copiar.setAttribute('data-variant', 'outline');
+    copiar.setAttribute('data-size', 'sm');
+    copiar.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(item.sql);
+        copiar.textContent = 'Copiado!';
+        setTimeout(() => { copiar.textContent = 'Copiar'; }, 1800);
+      } catch (e) {
+        // navegador sem permissão de área de transferência: seleciona o texto
+        const pre = caixa.querySelector('pre');
+        const r = document.createRange(); r.selectNodeContents(pre);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        window.skipUI.toast('Selecione e copie o texto marcado (Ctrl+C).', { type: 'error' });
+      }
+    });
+    topo.append(copiar);
+    const pre = h('pre', 'backup-sql');
+    pre.textContent = item.sql;
+    caixa.append(topo, pre);
+    host.append(caixa);
+  });
+}
+
 async function abrirBackupDialog() {
   const dias = diasSemBackup();
   const ultimo = ultimoBackup();
@@ -4594,21 +4682,32 @@ async function abrirBackupDialog() {
         </p>
       </header>
       <div class="warn-box mt-3">
-        O plano grátis do Supabase <strong>não guarda backup automático</strong>. A cópia é feita por você, no painel, e o arquivo fica com você.
+        O plano grátis do Supabase <strong>não guarda backup automático</strong> — nem tem botão de exportar.
+        A cópia é feita por você aqui, no SQL Editor, e o arquivo fica com você.
       </div>
+
+      <h3 style="margin:14px 0 4px;font-size:.92rem">Passo a passo</h3>
       <ol class="backup-passos">
-        <li>Abra <strong>supabase.com/dashboard</strong> e entre no projeto da esmalteria.</li>
-        <li>No menu da esquerda, procure <strong>Database</strong> e depois <strong>Backups</strong>.</li>
-        <li>Se houver botão de baixar/exportar, use ele. Se não houver no plano grátis, use o <strong>SQL Editor</strong> e peça a mim o comando de exportação.</li>
-        <li>Salve o arquivo com a data no nome, ex.: <em>backup-esmalteria-${todayISO()}</em>.</li>
-        <li>Guarde uma cópia no Google Drive ou num pendrive.</li>
+        <li>Abra o projeto no <strong>supabase.com</strong> e entre em <strong>SQL Editor</strong>.</li>
+        <li>Copie o comando de <strong>uma área por vez</strong> (botão Copiar ao lado).</li>
+        <li>Cole, clique em <strong>Run</strong> e depois em <strong>Download CSV</strong>, acima do resultado.</li>
+        <li>Repita para as outras áreas.</li>
+        <li>Guarde os arquivos numa pasta com a data, no Google Drive ou num pendrive.</li>
       </ol>
+
+      <h3 style="margin:16px 0 4px;font-size:.92rem">Os comandos</h3>
+      <p class="text-xs muted" style="margin:0 0 8px">
+        Cada comando traz uma área do sistema em forma de tabela, pronta para virar planilha.
+        Rode um por vez: o SQL Editor do Supabase mostra o último resultado.
+      </p>
+      <div id="bk-lista" class="stack gap-2"></div>
       <div class="row justify-end gap-2 mt-3">
         <button type="button" class="btn" data-variant="ghost" id="bk-fechar">Fechar</button>
         <button type="button" class="btn" id="bk-feito">Já fiz o backup hoje</button>
       </div>
     </div>`;
   document.body.appendChild(dlg);
+  renderizarComandosBackup(dlg.querySelector('#bk-lista'));
   dlg.querySelector('#bk-fechar').addEventListener('click', () => { dlg.close(); dlg.remove(); });
   dlg.querySelector('#bk-feito').addEventListener('click', () => {
     localStorage.setItem(BACKUP_KEY, todayISO());
