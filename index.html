@@ -1674,7 +1674,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '10/12/2026 · 22:50';
+const APP_VERSION = '10/12/2026 · 23:15';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -4116,6 +4116,70 @@ function describeChange(row) {
 function actionLabel(a) {
   return { INSERT: 'Inclusão', UPDATE: 'Alteração', DELETE: 'Exclusão' }[a] || a;
 }
+// ============================================================
+// DESFAZER — o "Ctrl+Z" do sistema
+//   O banco guarda o antes e o depois de cada alteração. Desfazer volta a
+//   última alteração de uma tabela ao estado anterior: uma exclusão volta,
+//   uma inclusão some, uma edição retorna ao valor de antes.
+// ============================================================
+const TABELAS_DESFAZER = [
+  ['appointments',  'Agendamentos'],
+  ['clients',       'Clientes'],
+  ['professionals', 'Profissionais'],
+  ['services',      'Serviços'],
+  ['advances',      'Adiantamentos'],
+  ['payment_methods', 'Formas de pagamento'],
+  ['blocks',        'Bloqueios']
+];
+function desfazerBox() {
+  const box = h('div', 'card-soft');
+  box.style.borderLeft = '4px solid #b3261e';
+  const info = h('p', 'sub', '');
+  const lista = h('div', 'stack gap-2');
+
+  async function atualizar() {
+    lista.replaceChildren();
+    if (state.useMock) {
+      info.textContent = 'Desfazer não está disponível no modo demonstração.';
+      return;
+    }
+    info.textContent = 'Volta a última alteração de cada área. Use assim que perceber o engano — cada desfazer age sobre a alteração mais recente.';
+    for (const [tabela, nome] of TABELAS_DESFAZER) {
+      const btn = h('button', 'btn', `Desfazer — ${nome}`);
+      btn.setAttribute('data-variant', 'outline');
+      btn.setAttribute('data-size', 'sm');
+      btn.addEventListener('click', async () => {
+        if (!confirm(`Desfazer a última alteração em ${nome}?\n\nSe foi uma exclusão, o registro volta. Se foi uma edição, o valor anterior retorna.`)) return;
+        try {
+          const r = await api('/rest/v1/rpc/desfazer_ultimo', { method: 'POST', body: JSON.stringify({ p_tabela: tabela }) });
+          const qtd = Number(Array.isArray(r) ? r[0] : r) || 0;
+          if (!qtd) {
+            window.skipUI.toast(`Nada para desfazer em ${nome}.`, { type: 'error' });
+          } else {
+            window.skipUI.toast(`${nome}: ${qtd} registro(s) voltaram ao estado anterior.`, { type: 'success' });
+            await Promise.all([loadProfessionals(), loadServices(), loadClients(), loadAppointments(), loadBlocks()]);
+            await renderSection();
+          }
+        } catch (e) {
+          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+          showError(e.message);
+        }
+      });
+      const linha = h('div', 'row gap-2 align-center');
+      linha.append(btn, h('span', 'text-xs muted', 'a alteração mais recente'));
+      lista.append(linha);
+    }
+  }
+  atualizar();
+  box.append(
+    h('h3', '', 'Desfazer alteração'),
+    info,
+    h('p', 'helper', 'Isto não apaga o histórico: o próprio desfazer também fica registrado, e dá para desfazê-lo depois.'),
+    lista
+  );
+  return box;
+}
+
 async function renderAudit(root) {
   await loadAudit();
   if (!state.auditRows.length && state.useMock) {
@@ -4149,6 +4213,7 @@ async function renderAudit(root) {
   exportBtn.addEventListener('click', () => exportCSV('auditoria.csv', state.auditRows.map(r => ({ data: fmtDateTime(r.created_at), tabela: r.table_name, acao: actionLabel(r.action), quem: r.actor_name, papel: r.actor_role, resumo: describeChange(r) }))));
   root.replaceChildren(
     pageHead('Auditoria', 'Histórico de alterações', 'Últimas 100 alterações. Mostra o que mudou em cada registro e quem fez.', exportBtn),
+    desfazerBox(),
     h('div', 'toolbar', tSel, aSel),
     h('div', 'card-soft', h('h3', '', 'Registro de alterações'), h('p', 'sub', 'Valores antigos e novos são comparados automaticamente para gerar o resumo.'), tableHost)
   );
