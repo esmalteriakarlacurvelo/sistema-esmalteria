@@ -1689,7 +1689,7 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '12/12/2026 · 00:45';
+const APP_VERSION = '12/12/2026 · 20:50';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
@@ -2623,6 +2623,16 @@ function collectExtras() {
       duration_min: svc ? Number(svc.duration_min) || 0 : 0
     };
   }).filter(e => e.service_id);
+}
+// Quanto a cliente ainda deve neste atendimento.
+// Levava em conta só o sinal, e não o "pago": um atendimento concluido e pago
+// aparecia com o valor inteiro em "falta receber". No fechamento, que so tem
+// atendimento concluido, o campo saia repetindo o valor da coluna valor.
+function faltaReceberDe(a) {
+  const total = Number(a.price || 0);
+  const sinal = Number(a.deposit || 0);
+  if (a.paid) return 0;
+  return Math.max(0, total - sinal);
 }
 function updateApptTotal() {
   const base = Number($('#appt-price').value) || 0;
@@ -3841,11 +3851,14 @@ async function renderClosing(root) {
   // Sinal pago antes (adiantamento da cliente) não é caixa do dia: entra
   // descontado, e o total mostra quanto ainda falta receber.
   const totalSinal = done.reduce((s, a) => s + Number(a.deposit || 0), 0);
-  const totalRestante = done.reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)), 0);
-  const payRows = ['dinheiro', 'pix', 'debito', 'credito', 'outro'].map(m => {
-    const list = done.filter(a => a.payment_method === m);
-    const liq = list.reduce((s, a) => s + Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)), 0);
-    return { method: PAY_LABEL[m], qty: list.length, total: liq };
+  const totalRestante = done.reduce((s, a) => s + faltaReceberDe(a), 0);
+  // Atendimento que ainda consta como nao pago: e o que sobra para receber.
+  const naoPagos = done.filter(a => !a.paid);
+  const payRows = PAY_METHODS.filter(m => m.active).map(m => {
+    const list = done.filter(a => a.payment_method === m.code);
+    // so conta como recebido o que foi baixado como pago (ou adiantado no sinal)
+    const liq = list.reduce((s, a) => s + (a.paid ? Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)) : 0), 0);
+    return { method: m.label, qty: list.length, total: liq };
   });
   const payTotal = payRows.reduce((s, r) => s + r.total, 0);
   const proRows = state.professionals.filter(p => p.active && !p.deleted_at).map(p => {
@@ -3875,7 +3888,10 @@ async function renderClosing(root) {
     pageHead('Fechamento', `Fechamento de ${fmtDate(date)}`, 'Resumo do caixa do dia. Considera apenas atendimentos concluídos.', [input, exportBtn, printBtn]),
     h('div', 'grid-kpi',
       kpi('Atendimentos concluídos', done.length, 'no dia selecionado'),
-      totalSinal > 0 ? kpi('Já recebido como sinal', BRL(totalSinal), `falta receber ${BRL(totalRestante)}`) : '',
+      totalSinal > 0 ? kpi('Já recebido como sinal', BRL(totalSinal), 'pago antes de vir') : '',
+      naoPagos.length
+        ? kpi('Falta receber', BRL(totalRestante), `${naoPagos.length} atendimento${naoPagos.length > 1 ? 's' : ''} sem baixa de pagamento`)
+        : kpi('Falta receber', BRL(0), 'tudo recebido'),
       kpi('Faturamento do dia', BRL(revenue), 'soma dos concluídos'),
       kpi('Ticket médio', BRL(ticket), 'faturamento ÷ atendimentos'),
       kpi('Faltas no dia', missed, 'agendamentos não comparecidos')
@@ -3897,7 +3913,8 @@ function exportClosing(date) {
     servico: apptServiceLabel(a), profissional: nomeCurto(proById(a.professional_id)),
     pagamento: PAY_LABEL[a.payment_method] || '', valor: Number(a.price).toFixed(2).replace('.', ','),
     sinal: Number(a.deposit || 0).toFixed(2).replace('.', ','),
-    falta_receber: Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)).toFixed(2).replace('.', ','),
+    falta_receber: faltaReceberDe(a).toFixed(2).replace('.', ','),
+    pago: a.paid ? 'sim' : 'não',
     comissao: commissionOf(a).toFixed(2).replace('.', ',')
   }));
   exportCSV(`fechamento-${date}.csv`, rows);
@@ -4637,7 +4654,7 @@ async function renderConfig(root) {
       profissional: nomeCurto(proById(a.professional_id)),
       servico: apptServiceLabel(a), valor: Number(a.price).toFixed(2).replace('.', ','),
       sinal: Number(a.deposit || 0).toFixed(2).replace('.', ','),
-      falta_receber: Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)).toFixed(2).replace('.', ','),
+      falta_receber: faltaReceberDe(a).toFixed(2).replace('.', ','),
       comissao: commissionOf(a).toFixed(2).replace('.', ','),
       status: STATUS_LABEL[a.status] || a.status,
       pagamento: PAY_LABEL[a.payment_method] || '', pago: a.paid ? 'sim' : 'não',
@@ -4869,7 +4886,8 @@ const BACKUP_COMANDOS = [
   { nome: "1. Agendamentos", arquivo: "agendamentos", sql: `select to_char(a.starts_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as data_hora,
        c.full_name as cliente, p.display_name as profissional,
        a.service_name as servico, a.price as valor, a.deposit as sinal,
-       (a.price - a.deposit) as falta_receber,
+       -- pago = nada a receber; senao, o que ficou depois do sinal
+       case when a.paid then 0 else greatest(0, a.price - a.deposit) end as falta_receber,
        a.commission_pct as comissao_pct, a.commission_value as comissao,
        a.status, a.payment_method as pagamento, a.paid as pago,
        a.notes as observacoes, a.extra_services::text as servicos_extras
