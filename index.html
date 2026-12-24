@@ -1653,9 +1653,9 @@ function localISO(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad
 function todayISO() { return localISO(new Date()); }
 function fmtDate(iso) { if (!iso) return '—'; const [y, m, d] = String(iso).slice(0, 10).split('-'); return `${d}/${m}/${y}`; }
 function fmtDateTime(ts) {
-  const d = new Date(ts);
-  return d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
+  const d = new Date(a.starts_at).toLocaleTimeString('pt-BR', {
+  timeZone: 'America/Bahia', hour: '2-digit', minute: '2-digit'
+});
 function monthKey(iso) { return String(iso).slice(0, 7); }
 function daysBetween(isoA, isoB) {
   const a = new Date(isoA + 'T00:00:00'); const b = new Date(isoB + 'T00:00:00');
