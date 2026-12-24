@@ -5147,6 +5147,204 @@ document.addEventListener('DOMContentLoaded', async () => {
     showView('view-login');
   }
 });
+/* ============================================================
+   PAGAMENTOS DIVIDIDOS — complemento
+   Permite dividir um atendimento em várias formas de pagamento
+   (ex.: R$ 50 em dinheiro + R$ 100 no crédito).
+   Não altera nada do que já existe: só acrescenta.
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var HOST_ID = 'appt-payments';
+
+  function linhas() {
+    var host = document.getElementById(HOST_ID);
+    return host ? Array.prototype.slice.call(host.querySelectorAll('[data-pag]')) : [];
+  }
+
+  function formasDisponiveis() {
+    var base = document.getElementById('appt-pay');
+    var out = [];
+    if (base) Array.prototype.forEach.call(base.options, function (o) { out.push({ code: o.value, label: o.textContent }); });
+    if (!out.length) out = [{ code: 'dinheiro', label: 'Dinheiro' }, { code: 'pix', label: 'Pix' },
+                            { code: 'debito', label: 'Débito' }, { code: 'credito', label: 'Crédito' },
+                            { code: 'outro', label: 'Outro' }];
+    return out;
+  }
+
+  function numero(txt) {
+    var s = String(txt == null ? '' : txt).replace(/[^\d,.-]/g, '');
+    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
+    var n = parseFloat(s);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function somaPago() {
+    return linhas().reduce(function (t, l) {
+      return t + numero(l.querySelector('.pag-valor').value);
+    }, 0);
+  }
+
+  function totalAtendimento() {
+    var el = document.getElementById('appt-total');
+    return el ? numero(el.textContent) : 0;
+  }
+
+  function atualizarResumo() {
+    var res = document.getElementById('pag-resumo');
+    if (!res) return;
+    var pago = somaPago();
+    var total = totalAtendimento();
+    var txt = 'Pago: ' + BRL(pago);
+    if (total > 0) {
+      var falta = total - pago;
+      if (falta > 0.009) txt += ' · Falta: ' + BRL(falta);
+      else if (falta < -0.009) txt += ' · Passa do total em ' + BRL(Math.abs(falta));
+      else txt += ' · Fechado';
+    }
+    res.textContent = txt;
+  }
+
+  function addLinha(method, amount) {
+    var host = document.getElementById(HOST_ID);
+    if (!host) return;
+    var row = h('div', 'extra-row');
+    row.setAttribute('data-pag', '1');
+
+    var sel = h('select', 'input pag-forma');
+    formasDisponiveis().forEach(function (f) { sel.append(new Option(f.label, f.code)); });
+    if (method) sel.value = method;
+
+    var val = h('input', 'input pag-valor');
+    val.type = 'number'; val.min = '0'; val.step = '0.01'; val.placeholder = 'R$';
+    if (amount !== undefined && amount !== null && amount !== '') val.value = amount;
+
+    var del = h('button', 'btn', '×');
+    del.type = 'button';
+    del.setAttribute('data-variant', 'ghost');
+    del.setAttribute('data-size', 'sm');
+    del.setAttribute('aria-label', 'Remover forma de pagamento');
+    del.addEventListener('click', function () {
+      if (linhas().length > 1) row.remove();
+      else { sel.selectedIndex = 0; val.value = ''; }
+      atualizarResumo();
+    });
+
+    val.addEventListener('input', atualizarResumo);
+    sel.addEventListener('change', atualizarResumo);
+
+    row.append(sel, val, h('span', 'helper', ''), del);
+    host.append(row);
+    atualizarResumo();
+  }
+
+  function montarUI() {
+    if (document.getElementById(HOST_ID)) return;
+    var paySel = document.getElementById('appt-pay');
+    if (!paySel) return;
+    var campo = paySel.closest ? paySel.closest('.field') : null;
+    if (!campo || !campo.parentElement) return;
+
+    var box = h('div', 'field');
+    box.style.gridColumn = '1/-1';
+    box.append(h('label', '', 'Formas de pagamento (pode dividir)'));
+
+    var host = h('div', 'stack gap-2');
+    host.id = HOST_ID;
+    box.append(host);
+
+    var add = h('button', 'btn', '+ Adicionar forma');
+    add.type = 'button';
+    add.setAttribute('data-variant', 'outline');
+    add.setAttribute('data-size', 'sm');
+    add.addEventListener('click', function () { addLinha('', ''); });
+
+    var resto = h('button', 'btn', 'Completar o resto');
+    resto.type = 'button';
+    resto.setAttribute('data-variant', 'ghost');
+    resto.setAttribute('data-size', 'sm');
+    resto.addEventListener('click', function () {
+      var total = totalAtendimento();
+      var falta = Math.max(0, total - somaPago());
+      var ult = linhas().length ? linhas()[linhas().length - 1] : null;
+      if (!ult) { addLinha('', falta.toFixed(2)); return; }
+      ult.querySelector('.pag-valor').value = falta.toFixed(2);
+      atualizarResumo();
+    });
+
+    var resumo = h('div', 'helper');
+    resumo.id = 'pag-resumo';
+
+    box.append(h('div', 'row gap-2 mt-1', add, resto), resumo);
+    campo.parentElement.insertBefore(box, campo.nextSibling);
+
+    var totalEl = document.getElementById('appt-total');
+    if (totalEl && window.MutationObserver) {
+      new MutationObserver(atualizarResumo).observe(totalEl, { childList: true, characterData: true, subtree: true });
+    }
+  }
+
+  function limparLinhas() {
+    var host = document.getElementById(HOST_ID);
+    if (host) host.replaceChildren();
+  }
+
+  async function preparar() {
+    var host = document.getElementById(HOST_ID);
+    if (!host) return;
+    limparLinhas();
+    var idEl = document.getElementById('appt-id');
+    var id = idEl ? idEl.value : '';
+    if (id) {
+      try {
+        var rows = await api('/rest/v1/appointment_payments?appointment_id=eq.' + id + '&select=method,amount&order=created_at');
+        (rows || []).forEach(function (r) { addLinha(r.method, Number(r.amount)); });
+      } catch (e) { /* tabela ausente ou sem permissão: segue vazio */ }
+    }
+    if (!linhas().length) addLinha('', '');
+    atualizarResumo();
+  }
+
+  // Monta a caixa sempre que o modal de agendamento abrir
+  var openOriginal = window.openApptDialog;
+  if (typeof openOriginal === 'function') {
+    window.openApptDialog = function () {
+      var r = openOriginal.apply(this, arguments);
+      try { montarUI(); preparar(); } catch (e) {}
+      return r;
+    };
+  }
+
+  // Envia os pagamentos junto no save_appointment
+  var apiOriginal = window.api;
+  if (typeof apiOriginal === 'function') {
+    window.api = function (path, opts, retry) {
+      if (path === '/rest/v1/rpc/save_appointment' && opts && typeof opts.body === 'string') {
+        try {
+          var dlg = document.getElementById('dlg-appt');
+          if (dlg && dlg.open) {
+            var pag = linhas().map(function (l) {
+              return {
+                method: l.querySelector('.pag-forma').value,
+                amount: numero(l.querySelector('.pag-valor').value)
+              };
+            }).filter(function (p) { return p.method && p.amount > 0; });
+
+            if (pag.length) {
+              var corpo = JSON.parse(opts.body);
+              if (corpo && corpo.p_data) {
+                corpo.p_data.payments = pag;
+                opts = Object.assign({}, opts, { body: JSON.stringify(corpo) });
+              }
+            }
+          }
+        } catch (e) {}
+      }
+      return apiOriginal(path, opts, retry);
+    };
+  }
+})();
 </script>
 </body>
 </html>
