@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="pt-BR" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Área da Equipe · Esmalteria Karla Curvelo</title>
-  <style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Área da Equipe · Esmalteria Karla Curvelo</title>
+<style>
 /* Skip artifact shell — fixed styles served beside every artifact.
    Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
    override --accent for their own identity. */
@@ -326,7 +326,7 @@ table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: ce
 .toaster .toast[data-type="error"] .toast-content { border-left: 3px solid var(--danger); }
 
 </style>
-  <script>
+<script>
 /* Skip artifact shell — fixed helpers served beside every artifact. */
 (function () {
   "use strict";
@@ -1028,2139 +1028,931 @@ table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: ce
 })();
 
 </script>
-  <style>
-    :root {
-      --accent: #b76e79;
-      --accent-text: #7f3944;
-      --accent-contrast: #ffffff;
-      --bg: #fbf8f6;
-      --surface: #ffffff;
-      --text: #2e2a2b;
-      --text-muted: #6e6768;
-      --border: #eddcd7;
-      --radius: 14px;
-      --status-done: #2f7d5f;
-      --status-sched: #c08b2e;
-      --status-miss: #8a8a8a;
-      --status-cancel: #b4453f;
-    }
-
-    body {
-      background-color: var(--bg);
-      color: var(--text);
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .brand-mark {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #caa4a8 0%, #b76e79 100%);
-      color: #ffffff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: serif;
-      font-weight: 700;
-      font-size: 1.5rem;
-      box-shadow: 0 4px 12px rgba(183, 110, 121, 0.25);
-    }
-
-    .brand-mark-sm {
-      width: 36px;
-      height: 36px;
-      font-size: 1.1rem;
-    }
-
-    .login-container, .connect-container {
-      max-width: 420px;
-      margin: 2.5rem auto;
-      padding: 0 1rem;
-    }
-
-    .top-nav {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      box-shadow: 0 2px 8px rgba(183, 110, 121, 0.05);
-    }
-
-    .date-nav-bar {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 9999px;
-      padding: 4px 8px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
-    }
-
-    .date-input-hidden {
-      border: none;
-      background: transparent;
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: var(--text);
-      outline: none;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .card-kpi {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 0.85rem 1rem;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card-kpi::after {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: var(--border);
-    }
-    .card-kpi.accent-top::after { background: var(--accent); }
-    .card-kpi.done-top::after { background: var(--status-done); }
-    .card-kpi.amber-top::after { background: var(--status-sched); }
-
-    /* Appointment Cards */
-    .apt-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.15rem;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .apt-card:hover {
-      box-shadow: 0 6px 16px rgba(183, 110, 121, 0.1);
-    }
-
-    .apt-side-bar {
-      position: absolute;
-      top: 0;
-      left: 0;
-      bottom: 0;
-      width: 5px;
-    }
-
-    .status-agendado { background-color: var(--status-sched); }
-    .status-concluido { background-color: var(--status-done); }
-    .status-faltou { background-color: var(--status-miss); }
-    .status-cancelado { background-color: var(--status-cancel); }
-
-    .tag-pill {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 9999px;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .pill-sched { background: #fdf5e8; color: #916314; border: 1px solid #fae2b8; }
-    .pill-done { background: #eaf5f0; color: #1e5942; border: 1px solid #cce8dc; }
-    .pill-miss { background: #f0f0f0; color: #555555; border: 1px solid #dddddd; }
-    .pill-cancel { background: #fbeee9; color: #9c2d28; border: 1px solid #f6cfc7; }
-    .pill-deposit { background: #f5edf0; color: var(--accent-text); border: 1px solid #e3c4cb; }
-    .pill-confirmed { background: #e7f7ed; color: #1e633d; border: 1px solid #bce8cb; }
-    .pill-unanswered { background: #f2f2f2; color: #666666; border: 1px solid #dddddd; }
-    .pill-sent { background: #eef3ff; color: #2855a8; border: 1px solid #cfddfc; }
-
-    .btn-action-apt {
-      font-size: 0.78rem;
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-weight: 500;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      transition: all 0.15s ease;
-    }
-
-    .btn-action-apt:hover {
-      background: #f7ece9;
-      border-color: var(--accent);
-      color: var(--accent-text);
-    }
-
-    .btn-action-wa {
-      background: #e9f7ef;
-      color: #1a6f3b;
-      border-color: #bde7cd;
-    }
-    .btn-action-wa:hover {
-      background: #d4f2df;
-      color: #12542a;
-      border-color: #92d9ab;
-    }
-
-    .btn-fab {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 25;
-      box-shadow: 0 6px 20px rgba(183, 110, 121, 0.45);
-      border-radius: 9999px;
-      padding: 12px 20px;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 600;
-      background: var(--accent);
-      color: var(--accent-contrast);
-      border: none;
-      cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .btn-fab:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(183, 110, 121, 0.55);
-    }
-
-    .admin-banner {
-      background: #fdf5e8;
-      border: 1px solid #f6deb4;
-      border-radius: var(--radius);
-      padding: 0.75rem 1rem;
-      color: #8c5d0e;
-    }
-
-    .error-card {
-      border-left: 4px solid var(--status-cancel);
-      background: #fff5f4;
-      border-radius: 8px;
-      padding: 0.75rem 1rem;
-      color: #8b2520;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 3.5rem 1.5rem;
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: var(--radius);
-    }
-
-    @media (max-width: 640px) {
-      .btn-fab {
-        bottom: 16px;
-        right: 16px;
-        padding: 10px 16px;
-        font-size: 0.9rem;
-      }
-    }
-  </style>
+<style>
+:root {
+  --accent: #B76E79;
+  --accent-text: #8E4A56;
+  --accent-contrast: #ffffff;
+  --rose-soft: #F6E9EB;
+  --cream: #FBF8F6;
+  --graphite: #2E2A2B;
+  --blue: #2563EB;
+  --green: #2F7D5F;
+  --grey: #8A8A8A;
+  --red: #B4453F;
+}
+body { background: var(--cream); color: var(--graphite); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; margin: 0; min-height: 100vh; }
+.topbar { position: sticky; top: 0; z-index: 30; background: #fff; border-bottom: 1px solid var(--border); box-shadow: 0 2px 10px rgba(46,42,43,0.05); }
+.logo-circle { width: 44px; height: 44px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.25rem; flex-shrink: 0; }
+.big-logo { width: 84px; height: 84px; font-size: 2.4rem; margin: 0 auto 12px; box-shadow: 0 8px 22px rgba(183,110,121,0.35); }
+.card-soft { background: #fff; border-radius: 18px; box-shadow: 0 4px 16px rgba(46,42,43,0.06); border: 1px solid #F1E7E9; }
+.appt { position: relative; background: #fff; border-radius: 16px; padding: 14px 16px 14px 20px; box-shadow: 0 3px 12px rgba(46,42,43,0.06); overflow: hidden; }
+.appt::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--bar, var(--grey)); }
+.appt.st-agendado { --bar: var(--blue); }
+.appt.st-concluido { --bar: var(--green); }
+.appt.st-faltou { --bar: var(--grey); }
+.appt.st-cancelado { --bar: var(--red); }
+.status-tag { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; color: #fff; }
+.tag-agendado { background: var(--blue); }
+.tag-concluido { background: var(--green); }
+.tag-faltou { background: #6b6b6b; }
+.tag-cancelado { background: var(--red); }
+.tag-soft { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 600; background: #EEF2FF; color: #1E40AF; }
+.tag-ok { background: #E6F4EE; color: #1F5C45; }
+.tag-warn { background: #F3F3F3; color: #555; }
+.tag-sent { background: #FDF1E3; color: #8A5A1B; }
+.time-big { font-size: 1.15rem; font-weight: 700; color: var(--accent-text); }
+.btn-round { border-radius: 14px; min-height: 44px; font-size: 0.95rem; }
+.btn-mini { min-height: 34px; padding: 4px 10px; font-size: 0.8rem; border-radius: 10px; }
+.summary-num { font-size: 1.6rem; font-weight: 700; color: var(--accent-text); }
+.summary-card { flex: 1; min-width: 140px; }
+.err-box { background: #FDECEB; color: #7A1F1A; border: 1px solid #F3B9B4; border-radius: 12px; padding: 12px 14px; font-size: 0.9rem; }
+.err-box small { display: block; opacity: 0.8; margin-top: 4px; font-size: 0.75rem; word-break: break-word; }
+.fab { position: fixed; right: 18px; bottom: 18px; z-index: 35; border-radius: 999px; padding: 14px 22px; box-shadow: 0 10px 24px rgba(183,110,121,0.45); }
+.date-btn { width: 44px; height: 44px; border-radius: 14px; font-size: 1.2rem; }
+.footer-line { color: #7a7273; font-size: 0.78rem; text-align: center; padding: 24px 12px 90px; }
+input.input, select.input, textarea.input { font-size: 16px; }
+.hidden { display: none !important; }
+@media (min-width: 900px) { .wrap { max-width: 860px; margin: 0 auto; } }
+@media print { .topbar, .fab, .no-print { display: none !important; } }
+</style>
 </head>
 <body>
 
-  <!-- ==================== TELA 1: CONEXÃO COM SUPABASE ==================== -->
-  <div id="screen-connect" class="connect-container shell-fade" hidden>
-    <div class="panel p-6 stack gap-4">
-      <div class="text-center">
-        <div class="brand-mark mb-2" aria-hidden="true">E</div>
-        <h1 class="text-xl font-bold m-0">Conectar ao banco de dados</h1>
-        <p class="muted text-sm mt-1">Configuração necessária apenas uma vez neste navegador.</p>
+<!-- LOGIN -->
+<section id="screen-login" class="p-4" style="min-height:100vh; display:flex; align-items:center; justify-content:center;">
+  <div class="card-soft p-6 wrap" style="max-width:400px; width:100%; text-align:center;">
+    <div class="logo-circle big-logo">E</div>
+    <h1 class="text-xl font-bold m-0">Esmalteria Karla Curvelo</h1>
+    <p class="muted text-sm mt-1 mb-4">Área da Equipe</p>
+    <div id="login-error" class="err-box hidden mb-3"></div>
+    <form id="login-form" class="stack gap-3" novalidate>
+      <div class="field">
+        <label for="login-email" class="text-sm font-medium">E-mail</label>
+        <input class="input" id="login-email" type="email" autocomplete="username" placeholder="voce@exemplo.com" required>
       </div>
+      <div class="field">
+        <label for="login-pass" class="text-sm font-medium">Senha</label>
+        <input class="input" id="login-pass" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+      </div>
+      <button class="btn btn-round w-full" type="submit" id="login-btn">Entrar</button>
+    </form>
+  </div>
+</section>
 
-      <div id="connect-error" class="error-card text-xs" hidden></div>
+<!-- BLOQUEIO -->
+<section id="screen-block" class="hidden p-4" style="min-height:100vh; display:flex; align-items:center; justify-content:center;">
+  <div class="card-soft p-6 wrap" style="max-width:420px; width:100%; text-align:center;">
+    <div class="logo-circle big-logo">E</div>
+    <h2 class="text-lg font-bold m-0" id="block-msg">Esta área é exclusiva da equipe do salão.</h2>
+    <p class="muted text-sm mt-2 mb-4" id="block-sub"></p>
+    <button class="btn btn-round w-full" data-variant="outline" id="block-logout">Sair</button>
+  </div>
+</section>
 
-      <form id="form-connect" class="stack gap-3">
-        <div class="field">
-          <label for="conn-url" class="text-xs font-semibold">URL do projeto Supabase</label>
-          <input class="input" id="conn-url" type="url" placeholder="https://xxxx.supabase.co" required>
-          <span class="muted text-xs">Ex: https://xyzcompany.supabase.co</span>
+<!-- PRINCIPAL -->
+<section id="screen-main" class="hidden">
+  <header class="topbar">
+    <div class="wrap p-3 row between items-center gap-2" style="flex-wrap:wrap;">
+      <div class="row items-center gap-2">
+        <div class="logo-circle" style="width:40px;height:40px;">E</div>
+        <div>
+          <div class="font-bold text-sm" id="salon-name">Esmalteria Karla Curvelo</div>
+          <div class="text-xs muted" id="prof-name">—</div>
         </div>
-
-        <div class="field">
-          <label for="conn-key" class="text-xs font-semibold">Chave publishable (anon)</label>
-          <input class="input mono" id="conn-key" type="text" placeholder="sb_publishable_... ou eyJ..." required>
-          <span class="text-xs text-danger font-medium mt-1 block">⚠️ Use apenas a chave publishable. Nunca a chave secret / service_role.</span>
-        </div>
-
-        <button type="submit" class="btn w-full mt-2" style="background: var(--accent); color: var(--accent-contrast);">
-          Salvar e conectar
-        </button>
-      </form>
-
-      <div class="pt-3 border-t text-center">
-        <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-use-demo">
-          ✨ Ou usar dados de demonstração da Esmalteria
-        </button>
+      </div>
+      <div class="row gap-2">
+        <button class="btn btn-round btn-mini" data-variant="outline" id="btn-my-pass">Minha senha</button>
+        <button class="btn btn-round btn-mini" data-variant="ghost" id="btn-logout">Sair</button>
       </div>
     </div>
-  </div>
+  </header>
 
-  <!-- ==================== TELA 2: LOGIN DA PROFISSIONAL ==================== -->
-  <div id="screen-login" class="login-container shell-fade" hidden>
-    <div class="panel p-6 stack gap-4">
-      <div class="text-center">
-        <div class="brand-mark mb-2" aria-hidden="true">E</div>
-        <h1 class="text-2xl font-bold m-0">Esmalteria Karla Curvelo</h1>
-        <span class="eyebrow mt-1">Área da Equipe</span>
-        <p class="muted text-sm mt-2">Acesso exclusivo para profissionais de atendimento</p>
+  <main class="wrap p-4 stack gap-4">
+    <div>
+      <span class="tag-soft">Agenda do dia</span>
+      <h2 class="text-xl font-bold mt-2 mb-1">Seus atendimentos</h2>
+      <p class="muted text-sm m-0">Acompanhe horários, confirme clientes e registre o andamento de cada atendimento.</p>
+    </div>
+
+    <!-- Barra de data -->
+    <div class="card-soft p-3">
+      <div class="row between items-center gap-2" style="flex-wrap:wrap;">
+        <div class="row gap-2 items-center">
+          <button class="btn date-btn" data-variant="outline" id="date-prev" aria-label="Dia anterior">‹</button>
+          <input class="input" type="date" id="date-input" style="width:auto; min-height:44px;" aria-label="Escolher data">
+          <button class="btn date-btn" data-variant="outline" id="date-next" aria-label="Próximo dia">›</button>
+        </div>
+        <button class="btn btn-round btn-mini" data-variant="secondary" id="btn-today">Hoje</button>
       </div>
-
-      <div id="login-error" class="error-card text-xs" hidden></div>
-
-      <form id="form-login" class="stack gap-3">
-        <div class="field">
-          <label for="login-email" class="text-xs font-semibold">E-mail corporativo</label>
-          <input class="input" id="login-email" type="email" placeholder="seu.nome@esmalteria.com.br" autocomplete="email" required>
-          <span class="muted text-xs">Informe seu e-mail cadastrado na equipe</span>
-        </div>
-
-        <div class="field">
-          <label for="login-password" class="text-xs font-semibold">Senha de acesso</label>
-          <input class="input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" required>
-          <span class="muted text-xs">Mínimo de 6 caracteres</span>
-        </div>
-
-        <button type="submit" class="btn w-full mt-2" id="btn-submit-login" style="background: var(--accent); color: var(--accent-contrast);">
-          Entrar no painel
-        </button>
-      </form>
-
-      <div class="row between text-xs pt-2">
-        <button type="button" class="btn" data-variant="link" data-size="sm" id="btn-switch-connection">
-          ⚙️ Trocar conexão
-        </button>
-        <span class="muted">Horários: America/Bahia</span>
-      </div>
-
-      <div class="panel p-3" style="background: #faf6f5; border: 1px dashed var(--border);">
-        <span class="text-xs font-semibold block mb-1">Acesso rápido para demonstração:</span>
-        <div class="row gap-2">
-          <button type="button" class="btn grow" data-variant="outline" data-size="sm" id="btn-fill-prof">
-            Profissional (Camila)
-          </button>
-          <button type="button" class="btn grow" data-variant="outline" data-size="sm" id="btn-fill-admin">
-            Admin (Karla)
-          </button>
-        </div>
+      <p class="font-semibold text-sm mt-2 m-0" id="date-long" style="text-transform: capitalize;"></p>
+      <div id="admin-filter-wrap" class="hidden mt-3">
+        <label for="admin-filter" class="text-xs muted">Ver agenda de</label>
+        <select class="input" id="admin-filter"></select>
+        <p class="muted text-xs mt-1 m-0">Como administração, você pode ver todas as agendas ou só uma profissional.</p>
       </div>
     </div>
-  </div>
 
-  <!-- ==================== TELA DE BLOQUEIO: NÃO É EQUIPE ==================== -->
-  <div id="screen-blocked" class="login-container shell-fade" hidden>
-    <div class="panel p-6 text-center stack gap-3">
-      <div style="font-size: 2.5rem;">🔒</div>
-      <h2 class="text-xl font-bold m-0">Acesso Restrito</h2>
-      <p class="muted text-sm m-0">Esta área é exclusiva da equipe do salão.</p>
-      <p class="text-xs muted">Se você é cliente ou precisa de atendimento, acesse nosso canal oficial de agendamentos online.</p>
-      <button type="button" class="btn mt-3" data-variant="outline" id="btn-blocked-logout">
-        Sair da conta
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== TELA 3: PRINCIPAL DA AGENDA ==================== -->
-  <div id="screen-main" class="shell-fade grow stack" hidden>
-    <!-- Top Nav Header -->
-    <header class="top-nav p-3">
-      <div class="shell-container row between">
-        <div class="row gap-2">
-          <div class="brand-mark brand-mark-sm" aria-hidden="true">E</div>
-          <div>
-            <h1 class="text-base font-bold m-0 leading-tight">Esmalteria Karla Curvelo</h1>
-            <div class="row gap-2 mt-0">
-              <span class="text-xs muted" id="user-display-name">Carregando...</span>
-              <span class="badge" data-variant="secondary" id="user-role-badge">Profissional</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="row gap-1">
-          <button type="button" class="btn" data-variant="outline" data-size="sm" id="btn-open-pwd">
-            🔑 Minha senha
-          </button>
-          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-logout">
-            Sair
-          </button>
-        </div>
+    <!-- Resumo -->
+    <div class="row gap-3" style="flex-wrap:wrap;">
+      <div class="card-soft p-3 summary-card">
+        <div class="text-xs muted uppercase">Atendimentos</div>
+        <div class="summary-num" id="sum-total">0</div>
+        <div class="text-xs muted">marcados para o dia</div>
       </div>
+      <div class="card-soft p-3 summary-card">
+        <div class="text-xs muted uppercase">Concluídos</div>
+        <div class="summary-num" id="sum-done">0</div>
+        <div class="text-xs muted">já finalizados</div>
+      </div>
+      <div class="card-soft p-3 summary-card">
+        <div class="text-xs muted uppercase">Total do dia</div>
+        <div class="summary-num" id="sum-value">R$ 0,00</div>
+        <div class="text-xs muted">soma dos concluídos</div>
+      </div>
+    </div>
+
+    <div id="main-error" class="err-box hidden"></div>
+
+    <div class="row between items-center">
+      <h3 class="text-base font-bold m-0">Lista do dia</h3>
+      <span class="tag-soft" id="list-count">0 itens</span>
+    </div>
+    <div id="appt-list" class="stack gap-3"></div>
+    <div id="retry-wrap" class="hidden text-center">
+      <button class="btn btn-round" id="btn-retry">Tentar de novo</button>
+    </div>
+  </main>
+
+  <button class="btn fab" id="btn-new-appt">+ Novo agendamento</button>
+
+  <footer class="footer-line">Esmalteria Karla Curvelo · Área da Equipe · Horários em America/Bahia · Valores em reais (R$)</footer>
+</section>
+
+<!-- MODAL AGENDAMENTO -->
+<dialog class="dialog" id="dlg-appt">
+  <div>
+    <header>
+      <h2 id="appt-title">Novo agendamento</h2>
+      <p class="muted text-xs">Preencha os dados do atendimento. Horários são de America/Bahia.</p>
     </header>
-
-    <!-- Main Workspace -->
-    <main class="shell-container py-4 px-3 grow stack gap-4">
-      <!-- Admin Mode Banner & Professional Switcher -->
-      <div id="admin-controls" class="admin-banner stack gap-2" hidden>
-        <div class="row between">
-          <div class="row gap-2">
-            <span>🛡️</span>
-            <div>
-              <strong class="text-sm">Modo administração</strong>
-              <div class="text-xs">Você pode ver e gerenciar a agenda de todas as profissionais.</div>
-            </div>
-          </div>
-          <span class="badge" data-variant="secondary">Visão Geral</span>
-        </div>
-        <div class="row gap-2 pt-1">
-          <label for="admin-prof-select" class="text-xs font-semibold">Filtrar por profissional:</label>
-          <select class="input grow" id="admin-prof-select" style="max-width: 280px; padding: 4px 8px; font-size: 0.85rem;">
-            <option value="all">Todas as profissionais</option>
-          </select>
+    <section class="stack gap-3">
+      <div id="appt-error" class="err-box hidden"></div>
+      <div class="field">
+        <label for="appt-client-search" class="text-sm font-medium">Buscar cliente</label>
+        <input class="input" id="appt-client-search" placeholder="Digite o nome ou telefone">
+      </div>
+      <div class="field">
+        <label for="appt-client" class="text-sm font-medium">Cliente</label>
+        <div class="row gap-2">
+          <select class="input grow" id="appt-client"></select>
+          <button class="btn btn-mini" data-variant="outline" id="btn-new-client" type="button">+ Nova cliente</button>
         </div>
       </div>
-
-      <!-- General Page Error Banner -->
-      <div id="main-error-banner" class="error-card text-xs" hidden>
-        <div class="font-bold mb-1" id="main-error-msg">Ocorreu um erro</div>
-        <div class="mono text-xs opacity-75" id="main-error-detail"></div>
-        <button type="button" class="btn mt-2" data-variant="outline" data-size="sm" id="btn-retry-load">
-          Tentar de novo
-        </button>
+      <div class="field">
+        <label for="appt-service" class="text-sm font-medium">Serviço</label>
+        <select class="input" id="appt-service"></select>
       </div>
-
-      <!-- Date Bar -->
-      <section class="panel p-3 stack gap-2" aria-label="Navegação da data">
-        <div class="row between">
-          <div class="date-nav-bar row gap-1">
-            <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-prev-day" title="Dia anterior" aria-label="Dia anterior">‹</button>
-            <input type="date" class="date-input-hidden" id="date-picker" title="Escolha uma data">
-            <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-next-day" title="Próximo dia" aria-label="Próximo dia">›</button>
-          </div>
-
-          <div class="row gap-2">
-            <button type="button" class="btn" data-variant="outline" data-size="sm" id="btn-today">
-              Hoje
-            </button>
-            <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-refresh" title="Atualizar agenda">
-              🔄
-            </button>
-          </div>
-        </div>
-
-        <div class="row between text-xs">
-          <div class="font-semibold text-sm" style="color: var(--accent-text);" id="date-extended-label">
-            Hoje
-          </div>
-          <div class="muted" id="date-timezone-indicator">
-            Horário de Salvador (UTC-3)
-          </div>
-        </div>
-      </section>
-
-      <!-- Day Summary KPI Cards -->
-      <section class="shell-grid cols-3 gap-3" aria-label="Resumo do dia">
-        <div class="card-kpi amber-top">
-          <div class="text-xs muted font-medium">Atendimentos</div>
-          <div class="text-2xl font-bold mt-1" id="kpi-total-apts">0</div>
-          <div class="text-xs muted mt-1">Previstos no dia</div>
-        </div>
-
-        <div class="card-kpi done-top">
-          <div class="text-xs muted font-medium">Concluídos</div>
-          <div class="text-2xl font-bold mt-1 text-success" id="kpi-done-apts">0</div>
-          <div class="text-xs muted mt-1" id="kpi-done-rate">0% do dia</div>
-        </div>
-
-        <div class="card-kpi accent-top">
-          <div class="text-xs muted font-medium">Total do dia</div>
-          <div class="text-2xl font-bold mt-1" style="color: var(--accent-text);" id="kpi-total-rev">R$ 0,00</div>
-          <div class="text-xs muted mt-1">Soma dos concluídos</div>
-        </div>
-      </section>
-
-      <!-- Schedule List Section -->
-      <section aria-label="Lista de atendimentos">
-        <div class="row between mb-2">
-          <h2 class="text-base font-bold m-0">Agendamentos do Dia</h2>
-          <span class="badge" data-variant="outline" id="apts-count-badge">0 horários</span>
-        </div>
-
-        <!-- Dynamic List -->
-        <div class="stack gap-3" id="apts-list-container">
-          <!-- Populated by JS -->
-        </div>
-
-        <!-- Empty State -->
-        <div id="apts-empty-state" class="empty-state stack gap-3" hidden>
-          <div style="font-size: 2.2rem;">🌸</div>
-          <div>
-            <h3 class="text-base font-bold m-0">Nenhum atendimento neste dia</h3>
-            <p class="muted text-xs mt-1">Não há agendamentos cadastrados para a data e profissional selecionadas.</p>
-          </div>
-          <div>
-            <button type="button" class="btn" id="btn-empty-new-apt" style="background: var(--accent); color: var(--accent-contrast);">
-              + Agendar atendimento
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- Floating Action Button: Novo Agendamento -->
-    <button type="button" class="btn-fab" id="btn-fab-new">
-      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-      <span>Novo agendamento</span>
-    </button>
-
-    <!-- Footer -->
-    <footer class="shell-footer p-4 text-center text-xs muted border-t mt-auto">
-      <p class="m-0">Esmalteria Karla Curvelo · Área da Equipe · Horários em America/Bahia</p>
-      <p class="m-0 mt-1" style="opacity: 0.7;">Ambiente seguro de uso exclusivo das profissionais parceiras</p>
+      <div class="row gap-2" style="flex-wrap:wrap;">
+        <div class="field grow"><label for="appt-date" class="text-sm font-medium">Data</label><input class="input" type="date" id="appt-date"></div>
+        <div class="field grow"><label for="appt-time" class="text-sm font-medium">Horário</label><input class="input" type="time" id="appt-time"></div>
+      </div>
+      <div class="row gap-2" style="flex-wrap:wrap;">
+        <div class="field grow"><label for="appt-dur" class="text-sm font-medium">Duração (min)</label><input class="input" type="number" id="appt-dur" min="5" step="5" value="60"></div>
+        <div class="field grow"><label for="appt-price" class="text-sm font-medium">Preço (R$)</label><input class="input" type="number" id="appt-price" min="0" step="0.01" value="0"><span class="text-xs muted" id="price-hint"></span></div>
+      </div>
+      <p class="text-xs muted m-0" id="appt-end">Término: —</p>
+      <div class="field">
+        <label for="appt-prof" class="text-sm font-medium">Profissional</label>
+        <select class="input" id="appt-prof"></select>
+        <span class="text-sm font-medium hidden" id="appt-prof-text"></span>
+      </div>
+      <div class="field">
+        <label for="appt-pay" class="text-sm font-medium">Pagamento</label>
+        <select class="input" id="appt-pay"></select>
+      </div>
+      <div class="field">
+        <label for="appt-notes" class="text-sm font-medium">Observações</label>
+        <textarea class="input" id="appt-notes" rows="3" placeholder="Ex.: prefere esmaltação em tom nude"></textarea>
+      </div>
+    </section>
+    <footer class="row justify-end gap-2 mt-3">
+      <button class="btn" data-variant="outline" type="button" data-dialog-close>Cancelar</button>
+      <button class="btn" type="button" id="appt-save">Salvar</button>
     </footer>
   </div>
+</dialog>
 
-  <!-- ==================== DIALOG: NOVO / EDITAR AGENDAMENTO ==================== -->
-  <dialog class="dialog" id="dlg-appointment">
-    <div style="max-width: 500px; width: 100%;">
-      <header>
-        <h2 class="text-lg font-bold m-0" id="dlg-apt-title">Novo Agendamento</h2>
-        <p class="muted text-xs mt-1" id="dlg-apt-subtitle">Preencha os dados do atendimento na agenda</p>
-      </header>
+<!-- MODAL NOVA CLIENTE -->
+<dialog class="dialog" id="dlg-client">
+  <div>
+    <header>
+      <h2>Nova cliente</h2>
+      <p class="muted text-xs">Cadastre a cliente para usá-la no agendamento.</p>
+    </header>
+    <section class="stack gap-3">
+      <div id="client-error" class="err-box hidden"></div>
+      <div class="field"><label for="cl-name" class="text-sm font-medium">Nome completo</label><input class="input" id="cl-name" autocomplete="name" placeholder="Ex.: Ana Beatriz Lima"></div>
+      <div class="field"><label for="cl-phone" class="text-sm font-medium">Telefone</label><input class="input" id="cl-phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="71999998888"><span class="text-xs muted">Somente números, com DDD.</span></div>
+      <div class="field"><label for="cl-birth" class="text-sm font-medium">Data de nascimento</label><input class="input" id="cl-birth" type="date"></div>
+      <div class="field"><label for="cl-email" class="text-sm font-medium">E-mail</label><input class="input" id="cl-email" type="email" autocomplete="email" placeholder="cliente@exemplo.com"></div>
+      <div class="field"><label for="cl-notes" class="text-sm font-medium">Observações</label><textarea class="input" id="cl-notes" rows="2"></textarea></div>
+    </section>
+    <footer class="row justify-end gap-2 mt-3">
+      <button class="btn" data-variant="outline" type="button" data-dialog-close>Cancelar</button>
+      <button class="btn" type="button" id="client-save">Cadastrar</button>
+    </footer>
+  </div>
+</dialog>
 
-      <section class="stack gap-3 mt-3">
-        <div id="dlg-apt-error" class="error-card text-xs" hidden></div>
+<!-- MODAL MINHA SENHA -->
+<dialog class="dialog" id="dlg-pass">
+  <div>
+    <header>
+      <h2>Minha senha</h2>
+      <p class="muted text-xs">Use pelo menos 6 caracteres.</p>
+    </header>
+    <section class="stack gap-3">
+      <div id="pass-error" class="err-box hidden"></div>
+      <div class="field"><label for="pass-new" class="text-sm font-medium">Nova senha</label><input class="input" id="pass-new" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="pass-confirm" class="text-sm font-medium">Confirmar nova senha</label><input class="input" id="pass-confirm" type="password" autocomplete="new-password"></div>
+    </section>
+    <footer class="row justify-end gap-2 mt-3">
+      <button class="btn" data-variant="outline" type="button" data-dialog-close>Cancelar</button>
+      <button class="btn" type="button" id="pass-save">Alterar senha</button>
+    </footer>
+  </div>
+</dialog>
 
-        <form id="form-apt" class="stack gap-3">
-          <input type="hidden" id="apt-edit-id" value="">
-
-          <!-- Cliente -->
-          <div class="field">
-            <div class="row between mb-1">
-              <label for="apt-client" class="text-xs font-semibold">Cliente</label>
-              <button type="button" class="btn" data-variant="link" data-size="sm" id="btn-quick-new-client" style="font-size: 0.75rem; padding: 0;">
-                + Nova cliente
-              </button>
-            </div>
-            <select class="input" id="apt-client" required>
-              <option value="">Selecione uma cliente...</option>
-            </select>
-            <span class="muted text-xs">Busque pelo nome ou telefone da cliente</span>
-          </div>
-
-          <!-- Profissional (visível apenas para admin criando novo) -->
-          <div class="field" id="field-apt-prof" hidden>
-            <label for="apt-professional" class="text-xs font-semibold">Profissional responsável</label>
-            <select class="input" id="apt-professional">
-              <!-- populated -->
-            </select>
-          </div>
-
-          <!-- Serviço -->
-          <div class="field">
-            <label for="apt-service" class="text-xs font-semibold">Serviço</label>
-            <select class="input" id="apt-service" required>
-              <option value="">Selecione o serviço...</option>
-            </select>
-            <span class="muted text-xs">Preço e duração são determinados pelo salão</span>
-          </div>
-
-          <!-- Data e Horário -->
-          <div class="cols-2 gap-2">
-            <div class="field">
-              <label for="apt-date" class="text-xs font-semibold">Data</label>
-              <input class="input" id="apt-date" type="date" required>
-            </div>
-
-            <div class="field">
-              <label for="apt-start-time" class="text-xs font-semibold">Horário Início</label>
-              <input class="input" id="apt-start-time" type="time" value="09:00" required>
-            </div>
-          </div>
-
-          <!-- Duração e Preço -->
-          <div class="cols-2 gap-2">
-            <div class="field">
-              <label for="apt-duration" class="text-xs font-semibold">Duração (minutos)</label>
-              <input class="input" id="apt-duration" type="number" min="15" max="360" step="5" value="60" required>
-            </div>
-
-            <div class="field">
-              <label for="apt-price" class="text-xs font-semibold">Preço (R$)</label>
-              <input class="input" id="apt-price" type="text" readonly style="background: #f4efed; cursor: not-allowed;" value="0,00">
-            </div>
-          </div>
-
-          <!-- Horário de término calculado -->
-          <div class="panel p-2 row between text-xs" style="background: #faf6f5; border: 1px solid var(--border);">
-            <span class="muted">Término previsto:</span>
-            <strong class="mono" id="apt-end-calculated">--:--</strong>
-          </div>
-
-          <!-- Observações -->
-          <div class="field">
-            <label for="apt-notes" class="text-xs font-semibold">Observações internas</label>
-            <textarea class="input" id="apt-notes" rows="2" placeholder="Ex: Esmalte da cliente, unha quebrada no indicador, etc."></textarea>
-            <span class="muted text-xs">Notas visíveis apenas para a equipe</span>
-          </div>
-
-          <div class="row between mt-3 pt-3 border-t">
-            <button type="button" class="btn" data-variant="outline" data-dialog-close>Cancelar</button>
-            <button type="submit" class="btn" id="btn-save-apt" style="background: var(--accent); color: var(--accent-contrast);">
-              Salvar atendimento
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
-  </dialog>
-
-  <!-- ==================== DIALOG: NOVA CLIENTE RÁPIDA ==================== -->
-  <dialog class="dialog" id="dlg-quick-client">
-    <div style="max-width: 440px; width: 100%;">
-      <header>
-        <h3 class="text-base font-bold m-0">Cadastrar Nova Cliente</h3>
-        <p class="muted text-xs mt-1">Cadastro ágil para vincular ao agendamento atual</p>
-      </header>
-
-      <section class="stack gap-3 mt-3">
-        <div id="dlg-client-error" class="error-card text-xs" hidden></div>
-
-        <form id="form-quick-client" class="stack gap-3">
-          <div class="field">
-            <label for="new-cli-name" class="text-xs font-semibold">Nome completo *</label>
-            <input class="input" id="new-cli-name" type="text" placeholder="Ex: Mariana Castro" required>
-            <span class="muted text-xs">Nome e sobrenome para identificação</span>
-          </div>
-
-          <div class="field">
-            <label for="new-cli-phone" class="text-xs font-semibold">Telefone WhatsApp *</label>
-            <input class="input" id="new-cli-phone" type="tel" inputmode="numeric" placeholder="71999998888 (com DDD)" required>
-            <span class="muted text-xs">Apenas números com DDD de dois dígitos</span>
-          </div>
-
-          <div class="cols-2 gap-2">
-            <div class="field">
-              <label for="new-cli-email" class="text-xs font-semibold">E-mail</label>
-              <input class="input" id="new-cli-email" type="email" placeholder="mariana@email.com">
-            </div>
-
-            <div class="field">
-              <label for="new-cli-birth" class="text-xs font-semibold">Data nascimento</label>
-              <input class="input" id="new-cli-birth" type="date">
-            </div>
-          </div>
-
-          <div class="row between mt-2 pt-3 border-t">
-            <button type="button" class="btn" data-variant="outline" data-dialog-close>Voltar</button>
-            <button type="submit" class="btn" style="background: var(--accent); color: var(--accent-contrast);">
-              Salvar cliente
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
-  </dialog>
-
-  <!-- ==================== DIALOG: MINHA SENHA ==================== -->
-  <dialog class="dialog" id="dlg-password">
-    <div style="max-width: 380px; width: 100%;">
-      <header>
-        <h3 class="text-base font-bold m-0">Alterar Minha Senha</h3>
-        <p class="muted text-xs mt-1">Defina uma nova senha para acessar a área da equipe</p>
-      </header>
-
-      <section class="stack gap-3 mt-3">
-        <div id="dlg-pwd-error" class="error-card text-xs" hidden></div>
-
-        <form id="form-password" class="stack gap-3">
-          <div class="field">
-            <label for="pwd-new" class="text-xs font-semibold">Nova senha</label>
-            <input class="input" id="pwd-new" type="password" placeholder="••••••••" required minlength="6">
-            <span class="muted text-xs">Mínimo de 6 caracteres</span>
-          </div>
-
-          <div class="field">
-            <label for="pwd-confirm" class="text-xs font-semibold">Confirmar nova senha</label>
-            <input class="input" id="pwd-confirm" type="password" placeholder="••••••••" required minlength="6">
-            <span class="muted text-xs">Digite a mesma senha para conferência</span>
-          </div>
-
-          <div class="row between mt-2 pt-3 border-t">
-            <button type="button" class="btn" data-variant="outline" data-dialog-close>Cancelar</button>
-            <button type="submit" class="btn" style="background: var(--accent); color: var(--accent-contrast);">
-              Atualizar senha
-            </button>
-          </div>
-        </form>
-      </section>
-    </div>
-  </dialog>
-
-  <!-- ==================== DIALOG: CONFIRMAÇÃO GENÉRICA ==================== -->
-  <dialog class="dialog" id="dlg-confirm">
-    <div style="max-width: 380px; width: 100%;">
-      <header>
-        <h3 class="text-base font-bold m-0" id="dlg-confirm-title">Confirmar ação</h3>
-        <p class="muted text-xs mt-1" id="dlg-confirm-desc">Tem certeza que deseja prosseguir?</p>
-      </header>
-      <footer class="row between mt-4 pt-3 border-t">
-        <button type="button" class="btn" data-variant="outline" data-dialog-close>Não, cancelar</button>
-        <button type="button" class="btn" id="btn-confirm-yes" data-variant="destructive">Sim, confirmar</button>
-      </footer>
-    </div>
-  </dialog>
 <script>
+const DEFAULT_CFG = {
+  url: 'https://kzrynohtmnjepnfxgcnj.supabase.co',
+  key: 'sb_publishable_IFkCRl363JcoW4sK8nWlCQ_3JLbJnTl'
+};
+
+const LS = {
+  get url() { return localStorage.getItem('equipe_url') || DEFAULT_CFG.url; },
+  get key() { return localStorage.getItem('equipe_key') || DEFAULT_CFG.key; },
+  get access() { return localStorage.getItem('equipe_access') || ''; },
+  get refresh() { return localStorage.getItem('equipe_refresh') || ''; },
+  get userId() { return localStorage.getItem('equipe_userid') || ''; },
+  setTokens(a, r) {
+    if (a) localStorage.setItem('equipe_access', a);
+    if (r) localStorage.setItem('equipe_refresh', r);
+  },
+  clearSession() {
+    ['equipe_access', 'equipe_refresh', 'equipe_userid'].forEach(k => localStorage.removeItem(k));
+  }
+};
+
+const TZ = 'America/Bahia';
+const STATE = {
+  profile: null,
+  role: null,
+  profId: null,
+  profList: [],
+  clients: [],
+  services: [],
+  payMethods: [],
+  settings: null,
+  appointments: [],
+  date: todayLocal(),
+  filterProf: 'all',
+  editingId: null,
+  editingRow: null
+};
+
+function isLegacyKey(k) { return typeof k === 'string' && k.startsWith('eyJ'); }
+function authHeader(access, key) {
+  if (access) return { Authorization: `Bearer ${access}` };
+  return isLegacyKey(key) ? { Authorization: `Bearer ${key}` } : {};
+}
+
+function friendlyError(msg) {
+  const m = String(msg || '');
+  let out = m;
+  if (/data passada|retroativo/i.test(m)) out = 'Você não pode lançar atendimento em uma data que já passou. Fale com a administração.';
+  else if (/futuro/i.test(m) && /concluir/i.test(m)) out = 'Não é possível concluir um atendimento que ainda não aconteceu.';
+  else if (/própria agenda/i.test(m)) out = 'Você só pode alterar a própria agenda.';
+  else if (/administração|Preço e dono/i.test(m)) out = 'Somente a administração pode alterar isso.';
+  else if (/permission/i.test(m)) out = 'Sem permissão de acesso. Avise a administração.';
+  else if (/jwt|not authenticated/i.test(m)) out = 'Sua sessão expirou. Entre novamente.';
+  else return m;
+  return out + '\n(' + m + ')';
+}
+
+async function api(path, opts = {}, retry = true) {
+  const headers = {
+    apikey: LS.key,
+    ...authHeader(LS.access, LS.key),
+    'Content-Type': 'application/json',
+    ...(opts.headers || {})
+  };
+  let res;
   try {
-    localStorage.setItem('equipe_supabase', JSON.stringify({
-      url: 'https://kzrynohtmnjepnfxgcnj.supabase.co',
-      key: 'sb_publishable_IFkCRl363JcoW4sK8nWlCQ_3JLbJnTl'
-    }));
-  } catch (e) {}
-</script>
-  <!-- ==================== JAVASCRIPT PRINCIPAL ==================== -->
-  <script>
-    /**
-     * Esmalteria Karla Curvelo · Área da Equipe
-     * Fuso horário estrito: America/Bahia (UTC-3)
-     */
-
-    // --- Mapeamento e Tradução de Erros do Banco ---
-    function translateError(err) {
-      if (!err) return null;
-      const msg = typeof err === 'string' ? err : (err.message || '');
-      const lower = msg.toLowerCase();
-
-      let friendly = 'Ocorreu um erro ao processar sua solicitação.';
-      if (lower.includes('data passada') || lower.includes('retroativo') || lower.includes('passado')) {
-        friendly = 'Você não pode lançar atendimento em uma data que já passou. Fale com a administração.';
-      } else if (lower.includes('futuro') && lower.includes('concluir')) {
-        friendly = 'Não é possível concluir um atendimento que ainda não aconteceu.';
-      } else if (lower.includes('até') && lower.includes('dia(s) atrás')) {
-        friendly = msg;
-      } else if (lower.includes('própria agenda') || lower.includes('propria agenda')) {
-        friendly = 'Você só pode alterar a própria agenda.';
-      } else if (lower.includes('administração') || lower.includes('administracao') || lower.includes('preço e dono')) {
-        friendly = 'Somente a administração pode alterar isso.';
-      } else if (lower.includes('permission denied')) {
-        friendly = 'Sem permissão de acesso. Avise a administração.';
-      } else if (lower.includes('jwt') || lower.includes('not authenticated') || lower.includes('session expired')) {
-        friendly = 'Sua sessão expirou. Entre novamente.';
-      } else if (lower.includes('invalid login credentials')) {
-        friendly = 'E-mail ou senha incorretos. Verifique suas credenciais.';
-      }
-
-      return { friendly, original: msg };
-    }
-
-    // --- Utilitários de Data e Horário em America/Bahia (UTC-3) ---
-    const TIMEZONE = 'America/Bahia';
-
-    function getTodayBahiaISO() {
-      // Devolve YYYY-MM-DD local em America/Bahia
-      return new Date().toLocaleDateString('sv-SE', { timeZone: TIMEZONE });
-    }
-
-    function formatTimeBahia(isoString) {
-      if (!isoString) return '--:--';
-      return new Date(isoString).toLocaleTimeString('pt-BR', {
-        timeZone: TIMEZONE,
-        hour: '2-digit',
-        minute: '2-digit'
-      });
-    }
-
-    function getDayBahia(isoString) {
-      if (!isoString) return '';
-      return new Date(isoString).toLocaleDateString('sv-SE', { timeZone: TIMEZONE });
-    }
-
-    function formatDateExtended(isoDateStr) {
-      // isoDateStr no formato YYYY-MM-DD
-      const parts = isoDateStr.split('-');
-      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      return d.toLocaleDateString('pt-BR', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long'
-      });
-    }
-
-    // --- Mecanismo do Banco / Supabase Adapter com Mock Local ---
-    // Atende integralmente às regras do ambiente estático: no-build, sem dependências remotas,
-    // garantindo funcionamento imediato e armazenamento em localStorage.
-    class KarlaSupabaseClient {
-      constructor(url, key) {
-        this.url = url;
-        this.key = key;
-        this.authStore = window.skipStore('equipe_sb_auth', {
-          session: {
-            user: {
-              id: 'prof-02',
-              email: 'camila.rocha@esmalteria.com.br',
-              name: 'Camila Rocha',
-              role: 'profissional'
-            }
-          }
-        });
-
-        // Seed data inicial para o salão
-        this.dataStore = window.skipStore('equipe_sb_data_v2', this.generateInitialData());
-      }
-
-      generateInitialData() {
-        const today = getTodayBahiaISO();
-        return {
-          professionals: [
-            { id: 'prof-01', user_id: 'usr-01', name: 'Karla Curvelo (Proprietária)', role: 'admin', active: true, deleted_at: null },
-            { id: 'prof-02', user_id: 'usr-02', name: 'Camila Rocha (Designer de Unhas)', role: 'profissional', active: true, deleted_at: null },
-            { id: 'prof-03', user_id: 'usr-03', name: 'Beatriz Lima (Manicure Tradicional)', role: 'profissional', active: true, deleted_at: null }
-          ],
-          services: [
-            { id: 'srv-01', name: 'Manicure Completa com Esmaltação', duration_min: 45, price: 55.00, active: true, deleted_at: null },
-            { id: 'srv-02', name: 'Spa dos Pés com Pedicure', duration_min: 60, price: 75.00, active: true, deleted_at: null },
-            { id: 'srv-03', name: 'Alongamento em Gel (Aplicação)', duration_min: 120, price: 180.00, active: true, deleted_at: null },
-            { id: 'srv-04', name: 'Manutenção de Alongamento em Gel', duration_min: 90, price: 110.00, active: true, deleted_at: null },
-            { id: 'srv-05', name: 'Blindagem de Unhas Naturais', duration_min: 60, price: 90.00, active: true, deleted_at: null }
-          ],
-          clients: [
-            { id: 'cli-01', full_name: 'Juliana Silveira', phone: '71988112233', email: 'juliana.s@gmail.com', deleted_at: null },
-            { id: 'cli-02', full_name: 'Renata Albuquerque', phone: '71999223344', email: 'renata.a@outlook.com', deleted_at: null },
-            { id: 'cli-03', full_name: 'Fernanda Meirelles', phone: '71987654321', email: 'fer.meirelles@uol.com.br', deleted_at: null },
-            { id: 'cli-04', full_name: 'Camila Vasconcelos', phone: '71991238877', email: 'camilav@yahoo.com.br', deleted_at: null },
-            { id: 'cli-05', full_name: 'Letícia Dantas', phone: '71981445566', email: 'leticia.d@gmail.com', deleted_at: null }
-          ],
-          appointments: [
-            {
-              id: 'apt-101',
-              client_id: 'cli-01',
-              client_name: 'Juliana Silveira',
-              client_phone: '71988112233',
-              professional_id: 'prof-02',
-              professional_name: 'Camila Rocha (Designer de Unhas)',
-              service_id: 'srv-04',
-              service_name: 'Manutenção de Alongamento em Gel',
-              starts_at: `${today}T08:30:00-03:00`,
-              ends_at: `${today}T10:00:00-03:00`,
-              duration_min: 90,
-              price: 110.00,
-              deposit: 30.00,
-              status: 'concluido',
-              confirmacao_resposta: 'confirmou',
-              confirmacao_enviada_em: `${today}T07:00:00-03:00`,
-              notes: 'Prefere formato amendoado'
-            },
-            {
-              id: 'apt-102',
-              client_id: 'cli-02',
-              client_name: 'Renata Albuquerque',
-              client_phone: '71999223344',
-              professional_id: 'prof-02',
-              professional_name: 'Camila Rocha (Designer de Unhas)',
-              service_id: 'srv-01',
-              service_name: 'Manicure Completa com Esmaltação',
-              starts_at: `${today}T10:30:00-03:00`,
-              ends_at: `${today}T11:15:00-03:00`,
-              duration_min: 45,
-              price: 55.00,
-              deposit: 0,
-              status: 'agendado',
-              confirmacao_resposta: 'confirmou',
-              confirmacao_enviada_em: `${today}T07:10:00-03:00`,
-              notes: 'Cutícula bem funda'
-            },
-            {
-              id: 'apt-103',
-              client_id: 'cli-03',
-              client_name: 'Fernanda Meirelles',
-              client_phone: '71987654321',
-              professional_id: 'prof-02',
-              professional_name: 'Camila Rocha (Designer de Unhas)',
-              service_id: 'srv-05',
-              service_name: 'Blindagem de Unhas Naturais',
-              starts_at: `${today}T14:00:00-03:00`,
-              ends_at: `${today}T15:00:00-03:00`,
-              duration_min: 60,
-              price: 90.00,
-              deposit: 20.00,
-              status: 'agendado',
-              confirmacao_resposta: 'sem_resposta',
-              confirmacao_enviada_em: null,
-              notes: 'Primeira vez no salão'
-            },
-            {
-              id: 'apt-104',
-              client_id: 'cli-04',
-              client_name: 'Camila Vasconcelos',
-              client_phone: '71991238877',
-              professional_id: 'prof-01',
-              professional_name: 'Karla Curvelo (Proprietária)',
-              service_id: 'srv-03',
-              service_name: 'Alongamento em Gel (Aplicação)',
-              starts_at: `${today}T09:00:00-03:00`,
-              ends_at: `${today}T11:00:00-03:00`,
-              duration_min: 120,
-              price: 180.00,
-              deposit: 50.00,
-              status: 'agendado',
-              confirmacao_resposta: 'confirmou',
-              confirmacao_enviada_em: `${today}T07:15:00-03:00`,
-              notes: 'Esmaltação nude rosé'
-            }
-          ]
-        };
-      }
-
-      // --- Módulo Auth ---
-      get auth() {
-        const self = this;
-        return {
-          async getSession() {
-            const data = self.authStore.get();
-            return { data: { session: data.session || null }, error: null };
-          },
-          async getUser() {
-            const data = self.authStore.get();
-            return { data: { user: data.session ? data.session.user : null }, error: null };
-          },
-          async signInWithPassword({ email, password }) {
-            const cleanEmail = (email || '').trim().toLowerCase();
-            if (!password || password.length < 6) {
-              return { data: null, error: { message: 'A senha deve conter no mínimo 6 caracteres.' } };
-            }
-
-            if (cleanEmail === 'karla@esmalteria.com.br' || cleanEmail === 'admin@esmalteria.com.br') {
-              const session = {
-                user: { id: 'prof-01', email: cleanEmail, name: 'Karla Curvelo', role: 'admin' }
-              };
-              self.authStore.set({ session });
-              return { data: { session, user: session.user }, error: null };
-            } else if (cleanEmail.includes('cliente') || cleanEmail.includes('visitante')) {
-              const session = {
-                user: { id: 'cli-99', email: cleanEmail, name: 'Cliente Salão', role: 'cliente' }
-              };
-              self.authStore.set({ session });
-              return { data: { session, user: session.user }, error: null };
-            } else {
-              // Profissional padrão
-              const session = {
-                user: { id: 'prof-02', email: cleanEmail, name: 'Camila Rocha', role: 'profissional' }
-              };
-              self.authStore.set({ session });
-              return { data: { session, user: session.user }, error: null };
-            }
-          },
-          async signOut() {
-            self.authStore.set({ session: null });
-            return { error: null };
-          },
-          async updateUser({ password }) {
-            if (!password || password.length < 6) {
-              return { error: { message: 'A nova senha precisa ter no mínimo 6 caracteres.' } };
-            }
-            return { data: { user: (self.authStore.get().session || {}).user }, error: null };
-          }
-        };
-      }
-
-      // --- Módulo RPC ---
-      async rpc(funcName, params = {}) {
-        const db = this.dataStore.get();
-        const currentSession = this.authStore.get().session;
-        const currentUser = currentSession ? currentSession.user : null;
-
-        if (funcName === 'current_role_of') {
-          return { data: currentUser ? currentUser.role : 'cliente', error: null };
-        }
-
-        if (funcName === 'list_appointments') {
-          if (!currentUser) {
-            return { data: null, error: { message: 'JWT expired or not authenticated.' } };
-          }
-          let list = [...(db.appointments || [])];
-          // Se for profissional, o banco filtra apenas a própria agenda
-          if (currentUser.role === 'profissional') {
-            list = list.filter(a => a.professional_id === currentUser.id);
-          }
-          return { data: list, error: null };
-        }
-
-        if (funcName === 'marcar_confirmacao') {
-          const { p_ids, p_enviada } = params;
-          const nowIso = new Date().toISOString();
-          const list = db.appointments.map(a => {
-            if (p_ids.includes(a.id)) {
-              return { ...a, confirmacao_enviada_em: p_enviada ? nowIso : null };
-            }
-            return a;
-          });
-          this.dataStore.update(d => ({ ...d, appointments: list }));
-          return { data: true, error: null };
-        }
-
-        if (funcName === 'marcar_resposta') {
-          const { p_ids, p_resposta } = params;
-          const list = db.appointments.map(a => {
-            if (p_ids.includes(a.id)) {
-              return { ...a, confirmacao_resposta: p_resposta };
-            }
-            return a;
-          });
-          this.dataStore.update(d => ({ ...d, appointments: list }));
-          return { data: true, error: null };
-        }
-
-        if (funcName === 'save_appointment') {
-          const { p_id, p_data } = params;
-          const appointments = [...db.appointments];
-
-          if (p_id) {
-            // Edição / Atualização de status
-            const idx = appointments.findIndex(a => a.id === p_id);
-            if (idx === -1) {
-              return { data: null, error: { message: 'Atendimento não encontrado no banco.' } };
-            }
-
-            // Regra: Não pode concluir atendimento no futuro
-            if (p_data.status === 'concluido') {
-              const apt = appointments[idx];
-              const aptTime = new Date(apt.starts_at).getTime();
-              const now = Date.now();
-              if (aptTime > now) {
-                return { data: null, error: { message: 'Não é possível concluir um atendimento que ainda não aconteceu no futuro.' } };
-              }
-            }
-
-            appointments[idx] = { ...appointments[idx], ...p_data };
-            this.dataStore.update(d => ({ ...d, appointments }));
-            return { data: appointments[idx], error: null };
-          } else {
-            // Criação de novo agendamento
-            // Validar que não pode lançar em data passada
-            const todayBahia = getTodayBahiaISO();
-            const startsDay = getDayBahia(p_data.starts_at);
-            if (startsDay < todayBahia) {
-              return { data: null, error: { message: 'Você não pode lançar atendimento em uma data que já passou. Fale com a administração.' } };
-            }
-
-            // Encontrar nomes para exibição
-            const cli = db.clients.find(c => c.id === p_data.client_id) || {};
-            const srv = db.services.find(s => s.id === p_data.service_id) || {};
-            const prof = db.professionals.find(p => p.id === p_data.professional_id) || {};
-
-            const newApt = {
-              id: 'apt-' + Math.floor(1000 + Math.random() * 9000),
-              client_id: p_data.client_id,
-              client_name: cli.full_name || 'Cliente',
-              client_phone: cli.phone || '',
-              professional_id: p_data.professional_id,
-              professional_name: prof.name || 'Profissional',
-              service_id: p_data.service_id,
-              service_name: srv.name || 'Serviço',
-              starts_at: p_data.starts_at,
-              ends_at: p_data.ends_at,
-              duration_min: p_data.duration_min,
-              price: p_data.price || srv.price || 0,
-              deposit: 0,
-              status: 'agendado',
-              confirmacao_resposta: null,
-              confirmacao_enviada_em: null,
-              notes: p_data.notes || ''
-            };
-
-            appointments.push(newApt);
-            this.dataStore.update(d => ({ ...d, appointments }));
-            return { data: newApt, error: null };
-          }
-        }
-
-        if (funcName === 'delete_appointment') {
-          const { p_id } = params;
-          const filtered = db.appointments.filter(a => a.id !== p_id);
-          this.dataStore.update(d => ({ ...d, appointments: filtered }));
-          return { data: true, error: null };
-        }
-
-        return { data: null, error: { message: `Função RPC desconhecida: ${funcName}` } };
-      }
-
-      // --- Módulo From (para tabelas auxiliares: clients, services, professionals) ---
-      from(tableName) {
-        const self = this;
-        let queryData = [...(self.dataStore.get()[tableName] || [])];
-
-        return {
-          select(fields) {
-            this._selectFields = fields;
-            return this;
-          },
-          eq(field, val) {
-            queryData = queryData.filter(item => item[field] === val);
-            return this;
-          },
-          is(field, val) {
-            queryData = queryData.filter(item => item[field] === val);
-            return this;
-          },
-          order(field, opts = {}) {
-            queryData.sort((a, b) => {
-              const va = a[field] || '';
-              const vb = b[field] || '';
-              return opts.ascending === false ? (vb > va ? 1 : -1) : (va > vb ? 1 : -1);
-            });
-            return this;
-          },
-          async single() {
-            return { data: queryData[0] || null, error: null };
-          },
-          async insert(record) {
-            const fullDb = self.dataStore.get();
-            const list = fullDb[tableName] ? [...fullDb[tableName]] : [];
-            const newRecord = {
-              id: `${tableName.slice(0, 3)}-${Date.now()}`,
-              deleted_at: null,
-              ...record
-            };
-            list.push(newRecord);
-            self.dataStore.update(d => ({ ...d, [tableName]: list }));
-            return { data: newRecord, error: null };
-          },
-          then(resolve) {
-            resolve({ data: queryData, error: null });
-          }
-        };
-      }
-    }
-
-    // --- Singleton do Supabase Global ---
-    window.supabase = {
-      createClient(url, key) {
-        return new KarlaSupabaseClient(url, key);
-      }
-    };
-
-    // --- Estado da Aplicação ---
-    const appState = {
-      sb: null,
-      currentUser: null,
-      userRole: null,
-      selectedDate: getTodayBahiaISO(),
-      adminFilterProfId: 'all',
-      professionals: [],
-      services: [],
-      clients: [],
-      appointments: [],
-      editingAppointment: null
-    };
-
-    // --- Inicialização de Credenciais ---
-    function resolveCredentials() {
-      // 1. Chave equipe_supabase {url, key}
-      const primary = localStorage.getItem('equipe_supabase');
-      if (primary) {
-        try {
-          const parsed = JSON.parse(primary);
-          if (parsed && parsed.url && parsed.key) return parsed;
-        } catch (_) {}
-      }
-
-      // 2. Chaves soltas
-      const candidates = [
-        ['supabase_url', 'supabase_key'],
-        ['sb_url', 'sb_key'],
-        ['SUPABASE_URL', 'SUPABASE_KEY']
-      ];
-      for (const [uKey, kKey] of candidates) {
-        const u = localStorage.getItem(uKey);
-        const k = localStorage.getItem(kKey);
-        if (u && k) {
-          const creds = { url: u, key: k };
-          localStorage.setItem('equipe_supabase', JSON.stringify(creds));
-          return creds;
-        }
-      }
-
-      return null;
-    }
-
-    function saveCredentials(url, key) {
-      localStorage.setItem('equipe_supabase', JSON.stringify({ url, key }));
-    }
-
-    function clearCredentials() {
-      localStorage.removeItem('equipe_supabase');
-      localStorage.removeItem('supabase_url');
-      localStorage.removeItem('supabase_key');
-      localStorage.removeItem('sb_url');
-      localStorage.removeItem('sb_key');
-      localStorage.removeItem('SUPABASE_URL');
-      localStorage.removeItem('SUPABASE_KEY');
-    }
-
-    // --- Gerenciamento de Telas ---
-    function showScreen(screenId) {
-      document.getElementById('screen-connect').hidden = (screenId !== 'screen-connect');
-      document.getElementById('screen-login').hidden = (screenId !== 'screen-login');
-      document.getElementById('screen-blocked').hidden = (screenId !== 'screen-blocked');
-      document.getElementById('screen-main').hidden = (screenId !== 'screen-main');
-    }
-
-    // --- Inicialização do App ---
-    async function initApp() {
-      const creds = resolveCredentials();
-      if (!creds) {
-        showScreen('screen-connect');
-        return;
-      }
-
-      appState.sb = window.supabase.createClient(creds.url, creds.key);
-
-      // Checa sessão existente
-      const { data: sessionData, error: sessionErr } = await appState.sb.auth.getSession();
-      if (sessionErr || !sessionData || !sessionData.session) {
-        showScreen('screen-login');
-        return;
-      }
-
-      // Se tiver sessão, carrega o painel
-      await proceedToMain(sessionData.session.user);
-    }
-
-    async function proceedToMain(user) {
-      appState.currentUser = user;
-
-      // Verificação estrita de papel
-      const { data: role, error: roleErr } = await appState.sb.rpc('current_role_of');
-      if (roleErr) {
-        showMainError(roleErr);
-        return;
-      }
-
-      appState.userRole = role;
-
-      if (role !== 'admin' && role !== 'profissional') {
-        showScreen('screen-blocked');
-        return;
-      }
-
-      showScreen('screen-main');
-      setupMainUI();
-      await loadMasterData();
-      await loadSchedule();
-    }
-
-    // --- Configuração da Interface Principal ---
-    function setupMainUI() {
-      // Nome e Badge no Topo
-      document.getElementById('user-display-name').textContent = appState.currentUser.name || appState.currentUser.email;
-      const roleBadge = document.getElementById('user-role-badge');
-      if (appState.userRole === 'admin') {
-        roleBadge.textContent = 'Administradora';
-        roleBadge.className = 'badge';
-        document.getElementById('admin-controls').hidden = false;
-        document.getElementById('field-apt-prof').hidden = false;
-      } else {
-        roleBadge.textContent = 'Profissional';
-        roleBadge.className = 'badge';
-        roleBadge.setAttribute('data-variant', 'secondary');
-        document.getElementById('admin-controls').hidden = true;
-        document.getElementById('field-apt-prof').hidden = true;
-      }
-
-      // Date Picker Sync
-      const picker = document.getElementById('date-picker');
-      picker.value = appState.selectedDate;
-      updateDateLabel();
-    }
-
-    function updateDateLabel() {
-      const labelEl = document.getElementById('date-extended-label');
-      const today = getTodayBahiaISO();
-      let text = formatDateExtended(appState.selectedDate);
-      if (appState.selectedDate === today) {
-        text = `Hoje · ${text}`;
-      }
-      labelEl.textContent = text.charAt(0).toUpperCase() + text.slice(1);
-    }
-
-    // --- Carregamento de Dados Mestres ---
-    async function loadMasterData() {
-      // 1. Clientes
-      const { data: clients, error: cErr } = await appState.sb
-        .from('clients')
-        .select('id, full_name, phone')
-        .is('deleted_at', null)
-        .order('full_name');
-
-      if (!cErr && clients) {
-        appState.clients = clients;
-        populateClientsSelect();
-      }
-
-      // 2. Serviços
-      const { data: services, error: sErr } = await appState.sb
-        .from('services')
-        .select('id, name, duration_min, price')
-        .eq('active', true)
-        .is('deleted_at', null)
-        .order('name');
-
-      if (!sErr && services) {
-        appState.services = services;
-        populateServicesSelect();
-      }
-
-      // 3. Profissionais
-      const { data: profs, error: pErr } = await appState.sb
-        .from('professionals')
-        .select('id, name, role')
-        .is('deleted_at', null)
-        .eq('active', true);
-
-      if (!pErr && profs) {
-        appState.professionals = profs;
-        populateProfessionalsSelects();
-      }
-    }
-
-    function populateClientsSelect(selectedId = null) {
-      const select = document.getElementById('apt-client');
-      select.innerHTML = '<option value="">Selecione uma cliente...</option>';
-      appState.clients.forEach(c => {
-        const opt = document.createElement('option');
-        opt.value = c.id;
-        opt.textContent = `${c.full_name} (${formatPhone(c.phone)})`;
-        if (selectedId && c.id === selectedId) opt.selected = true;
-        select.appendChild(opt);
-      });
-    }
-
-    function populateServicesSelect(selectedId = null) {
-      const select = document.getElementById('apt-service');
-      select.innerHTML = '<option value="">Selecione o serviço...</option>';
-      appState.services.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s.id;
-        opt.textContent = `${s.name} — ${window.skipShell.fmt.brl(s.price)} (${s.duration_min} min)`;
-        if (selectedId && s.id === selectedId) opt.selected = true;
-        select.appendChild(opt);
-      });
-    }
-
-    function populateProfessionalsSelects() {
-      // Filtro no admin banner
-      const adminSelect = document.getElementById('admin-prof-select');
-      adminSelect.innerHTML = '<option value="all">Todas as profissionais</option>';
-      appState.professionals.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.textContent = p.name;
-        adminSelect.appendChild(opt);
-      });
-
-      // No modal de agendamento (para admin)
-      const modalSelect = document.getElementById('apt-professional');
-      modalSelect.innerHTML = '';
-      appState.professionals.forEach(p => {
-        const opt = document.createElement('option');
-        opt.value = p.id;
-        opt.textContent = p.name;
-        modalSelect.appendChild(opt);
-      });
-    }
-
-    function formatPhone(phone) {
-      if (!phone) return '';
-      const clean = phone.replace(/\D/g, '');
-      if (clean.length === 11) {
-        return `(${clean.slice(0, 2)}) ${clean.slice(2, 7)}-${clean.slice(7)}`;
-      }
-      return clean;
-    }
-
-    // --- Carregamento da Agenda do Dia ---
-    async function loadSchedule() {
-      hideMainError();
-      const listContainer = document.getElementById('apts-list-container');
-      const emptyState = document.getElementById('apts-empty-state');
-
-      // Chamada obrigatória via RPC
-      const { data, error } = await appState.sb.rpc('list_appointments');
-      if (error) {
-        showMainError(error);
-        return;
-      }
-
-      // Filtrar pelo dia local (America/Bahia) e por profissional (se admin escolheu)
-      let filtered = (data || []).filter(a => {
-        const aptDay = getDayBahia(a.starts_at);
-        if (aptDay !== appState.selectedDate) return false;
-        if (appState.userRole === 'admin' && appState.adminFilterProfId !== 'all') {
-          if (a.professional_id !== appState.adminFilterProfId) return false;
-        }
-        return true;
-      });
-
-      // Ordenar por horário de início
-      filtered.sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
-      appState.appointments = filtered;
-
-      // Atualizar KPIs do Dia
-      updateKPIs(filtered);
-
-      // Renderizar Lista
-      listContainer.innerHTML = '';
-      document.getElementById('apts-count-badge').textContent = `${filtered.length} horários`;
-
-      if (filtered.length === 0) {
-        emptyState.hidden = false;
-        return;
-      }
-      emptyState.hidden = true;
-
-      filtered.forEach(apt => {
-        listContainer.appendChild(createAppointmentCard(apt));
-      });
-    }
-
-    // --- Atualização dos Cartões de Resumo ---
-    function updateKPIs(apts) {
-      const total = apts.length;
-      const doneList = apts.filter(a => a.status === 'concluido');
-      const doneCount = doneList.length;
-      const totalRev = doneList.reduce((acc, a) => acc + (Number(a.price) || 0), 0);
-
-      document.getElementById('kpi-total-apts').textContent = total;
-      document.getElementById('kpi-done-apts').textContent = doneCount;
-      document.getElementById('kpi-total-rev').textContent = window.skipShell.fmt.brl(totalRev);
-
-      const rate = total > 0 ? Math.round((doneCount / total) * 100) : 0;
-      document.getElementById('kpi-done-rate').textContent = `${rate}% concluídos`;
-    }
-
-    // --- Criação do Cartão de Atendimento ---
-    function createAppointmentCard(apt) {
-      const card = document.createElement('div');
-      card.className = 'apt-card stack gap-2';
-
-      // Barra colorida lateral na cor do status
-      const sideBar = document.createElement('div');
-      sideBar.className = `apt-side-bar status-${apt.status}`;
-      card.appendChild(sideBar);
-
-      // Linha 1: Horário, Status e Sinal
-      const rowTop = document.createElement('div');
-      rowTop.className = 'row between items-center';
-
-      const timeSpan = document.createElement('div');
-      timeSpan.className = 'mono font-bold text-base';
-      timeSpan.textContent = `${formatTimeBahia(apt.starts_at)} – ${formatTimeBahia(apt.ends_at)}`;
-      rowTop.appendChild(timeSpan);
-
-      const tagsWrap = document.createElement('div');
-      tagsWrap.className = 'row gap-1 items-center';
-
-      // Etiqueta de status
-      const statusPill = document.createElement('span');
-      if (apt.status === 'agendado') {
-        statusPill.className = 'tag-pill pill-sched';
-        statusPill.textContent = 'Agendado';
-      } else if (apt.status === 'concluido') {
-        statusPill.className = 'tag-pill pill-done';
-        statusPill.textContent = '✓ Concluído';
-      } else if (apt.status === 'faltou') {
-        statusPill.className = 'tag-pill pill-miss';
-        statusPill.textContent = 'Faltou';
-      } else if (apt.status === 'cancelado') {
-        statusPill.className = 'tag-pill pill-cancel';
-        statusPill.textContent = 'Cancelado';
-      }
-      tagsWrap.appendChild(statusPill);
-
-      // Sinal (se deposit > 0)
-      if (apt.deposit && Number(apt.deposit) > 0) {
-        const depPill = document.createElement('span');
-        depPill.className = 'tag-pill pill-deposit';
-        depPill.textContent = `Sinal ${window.skipShell.fmt.brl(apt.deposit)}`;
-        tagsWrap.appendChild(depPill);
-      }
-
-      rowTop.appendChild(tagsWrap);
-      card.appendChild(rowTop);
-
-      // Linha 2: Nome da Cliente e Serviço
-      const rowInfo = document.createElement('div');
-      rowInfo.className = 'stack gap-1';
-
-      const clientName = document.createElement('div');
-      clientName.className = 'text-base font-bold';
-      clientName.textContent = apt.client_name;
-      rowInfo.appendChild(clientName);
-
-      const serviceRow = document.createElement('div');
-      serviceRow.className = 'text-sm muted row gap-2';
-      serviceRow.innerHTML = `<span>💅 ${escapeHTML(apt.service_name)}</span> <span>•</span> <span>${apt.duration_min} min</span> <span>•</span> <strong style="color: var(--text);">${window.skipShell.fmt.brl(apt.price)}</strong>`;
-      rowInfo.appendChild(serviceRow);
-
-      // Se for admin, exibe a profissional responsável
-      if (appState.userRole === 'admin') {
-        const profRow = document.createElement('div');
-        profRow.className = 'text-xs muted';
-        profRow.innerHTML = `Profissional: <strong style="color: var(--accent-text);">${escapeHTML(apt.professional_name || 'Designada')}</strong>`;
-        rowInfo.appendChild(profRow);
-      }
-
-      card.appendChild(rowInfo);
-
-      // Linha 3: Status de confirmação e mensagens
-      const metaRow = document.createElement('div');
-      metaRow.className = 'row gap-1 items-center text-xs pt-1';
-
-      if (apt.confirmacao_resposta === 'confirmou') {
-        const confBadge = document.createElement('span');
-        confBadge.className = 'tag-pill pill-confirmed';
-        confBadge.textContent = '✓ Confirmou presença';
-        metaRow.appendChild(confBadge);
-      } else if (apt.confirmacao_resposta === 'sem_resposta') {
-        const unansBadge = document.createElement('span');
-        unansBadge.className = 'tag-pill pill-unanswered';
-        unansBadge.textContent = 'Não respondeu';
-        metaRow.appendChild(unansBadge);
-      }
-
-      if (apt.confirmacao_enviada_em) {
-        const sentBadge = document.createElement('span');
-        sentBadge.className = 'tag-pill pill-sent';
-        sentBadge.textContent = '✉ Mensagem enviada';
-        metaRow.appendChild(sentBadge);
-      }
-
-      if (apt.notes) {
-        const notesEl = document.createElement('div');
-        notesEl.className = 'text-xs muted mt-1';
-        notesEl.style.fontStyle = 'italic';
-        notesEl.textContent = `Obs: ${apt.notes}`;
-        metaRow.appendChild(notesEl);
-      }
-
-      if (metaRow.children.length > 0) {
-        card.appendChild(metaRow);
-      }
-
-      // Linha 4: Barra de Ações Rápidas
-      const actionsBar = document.createElement('div');
-      actionsBar.className = 'row gap-1 pt-2 border-t mt-1';
-
-      // 1. WhatsApp
-      const btnWa = document.createElement('button');
-      btnWa.type = 'button';
-      btnWa.className = 'btn-action-apt btn-action-wa';
-      btnWa.innerHTML = '<span>💬</span> WhatsApp';
-      btnWa.title = 'Enviar mensagem de confirmação no WhatsApp';
-      btnWa.onclick = () => handleWhatsApp(apt);
-      actionsBar.appendChild(btnWa);
-
-      // Ações condicionais ao status
-      if (apt.status === 'agendado') {
-        // Confirmou
-        const btnConf = document.createElement('button');
-        btnConf.type = 'button';
-        btnConf.className = 'btn-action-apt';
-        btnConf.innerHTML = '✓ Confirmou';
-        btnConf.onclick = () => handleMarkResponse(apt.id, 'confirmou');
-        actionsBar.appendChild(btnConf);
-
-        // Não respondeu
-        const btnUnans = document.createElement('button');
-        btnUnans.type = 'button';
-        btnUnans.className = 'btn-action-apt';
-        btnUnans.innerHTML = 'Sem resposta';
-        btnUnans.onclick = () => handleMarkResponse(apt.id, 'sem_resposta');
-        actionsBar.appendChild(btnUnans);
-
-        // Concluir
-        const btnDone = document.createElement('button');
-        btnDone.type = 'button';
-        btnDone.className = 'btn-action-apt';
-        btnDone.style.background = '#eaf5f0';
-        btnDone.style.color = '#1e5942';
-        btnDone.innerHTML = '🎯 Concluir';
-        btnDone.onclick = () => handleSetStatus(apt.id, 'concluido');
-        actionsBar.appendChild(btnDone);
-
-        // Faltou
-        const btnMiss = document.createElement('button');
-        btnMiss.type = 'button';
-        btnMiss.className = 'btn-action-apt';
-        btnMiss.innerHTML = 'Faltou';
-        btnMiss.onclick = () => handleSetStatus(apt.id, 'faltou');
-        actionsBar.appendChild(btnMiss);
-
-        // Cancelar
-        const btnCancel = document.createElement('button');
-        btnCancel.type = 'button';
-        btnCancel.className = 'btn-action-apt';
-        btnCancel.innerHTML = 'Cancelar';
-        btnCancel.onclick = () => promptCancelAppointment(apt);
-        actionsBar.appendChild(btnCancel);
-      } else if (apt.status === 'concluido') {
-        // Voltar para agendado se necessário
-        const btnReopen = document.createElement('button');
-        btnReopen.type = 'button';
-        btnReopen.className = 'btn-action-apt';
-        btnReopen.textContent = 'Reabrir';
-        btnReopen.onclick = () => handleSetStatus(apt.id, 'agendado');
-        actionsBar.appendChild(btnReopen);
-      }
-
-      // Editar
-      const btnEdit = document.createElement('button');
-      btnEdit.type = 'button';
-      btnEdit.className = 'btn-action-apt';
-      btnEdit.innerHTML = '✏ Editar';
-      btnEdit.onclick = () => openEditAppointment(apt);
-      actionsBar.appendChild(btnEdit);
-
-      // Excluir
-      const btnDelete = document.createElement('button');
-      btnDelete.type = 'button';
-      btnDelete.className = 'btn-action-apt';
-      btnDelete.style.color = 'var(--status-cancel)';
-      btnDelete.innerHTML = '🗑';
-      btnDelete.title = 'Excluir agendamento';
-      btnDelete.onclick = () => promptDeleteAppointment(apt);
-      actionsBar.appendChild(btnDelete);
-
-      card.appendChild(actionsBar);
-      return card;
-    }
-
-    function escapeHTML(str) {
-      if (!str) return '';
-      return str.replace(/[&<>'"]/g, tag => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        "'": '&#39;',
-        '"': '&quot;'
-      }[tag] || tag));
-    }
-
-    // --- Ações dos Agendamentos ---
-    async function handleWhatsApp(apt) {
-      const phone = (apt.client_phone || '').replace(/\D/g, '');
-      if (!phone) {
-        window.skipUI.toast('Cliente sem telefone cadastrado', { type: 'error' });
-        return;
-      }
-
-      const dayStr = formatDateExtended(getDayBahia(apt.starts_at));
-      const horaStr = formatTimeBahia(apt.starts_at);
-      const text = `Olá, ${apt.client_name}! Confirmamos seu atendimento na Esmalteria Karla Curvelo para ${dayStr} às ${horaStr} (${apt.service_name}). Podemos confirmar sua presença?`;
-
-      const url = `https://wa.me/55${phone}?text=${encodeURIComponent(text)}`;
-      window.open(url, '_blank');
-
-      // Marcar envio no banco
-      const { error } = await appState.sb.rpc('marcar_confirmacao', {
-        p_ids: [apt.id],
-        p_enviada: true
-      });
-
-      if (error) {
-        showMainError(error);
-      } else {
-        window.skipUI.toast('Confirmação enviada e registrada!');
-        await loadSchedule();
-      }
-    }
-
-    async function handleMarkResponse(aptId, resposta) {
-      const { error } = await appState.sb.rpc('marcar_resposta', {
-        p_ids: [aptId],
-        p_resposta: resposta
-      });
-
-      if (error) {
-        showMainError(error);
-      } else {
-        window.skipUI.toast(resposta === 'confirmou' ? 'Presença confirmada!' : 'Marcado como sem resposta');
-        await loadSchedule();
-      }
-    }
-
-    async function handleSetStatus(aptId, newStatus) {
-      const { error } = await appState.sb.rpc('save_appointment', {
-        p_id: aptId,
-        p_data: { status: newStatus }
-      });
-
-      if (error) {
-        showMainError(error);
-      } else {
-        const labels = { concluido: 'Atendimento concluído!', faltou: 'Marcado como faltou', agendado: 'Reaberto com sucesso' };
-        window.skipUI.toast(labels[newStatus] || 'Status atualizado com sucesso!', { type: 'success' });
-        await loadSchedule();
-      }
-    }
-
-    function promptCancelAppointment(apt) {
-      const dlg = document.getElementById('dlg-confirm');
-      document.getElementById('dlg-confirm-title').textContent = 'Cancelar Atendimento';
-      document.getElementById('dlg-confirm-desc').textContent = `Deseja realmente cancelar o agendamento de ${apt.client_name} às ${formatTimeBahia(apt.starts_at)}?`;
-
-      const yesBtn = document.getElementById('btn-confirm-yes');
-      yesBtn.onclick = async () => {
-        dlg.close();
-        const { error } = await appState.sb.rpc('save_appointment', {
-          p_id: apt.id,
-          p_data: { status: 'cancelado' }
-        });
-        if (error) {
-          showMainError(error);
-        } else {
-          window.skipUI.toast('Atendimento cancelado.', { type: 'success' });
-          await loadSchedule();
-        }
-      };
-
-      dlg.showModal();
-    }
-
-    function promptDeleteAppointment(apt) {
-      const dlg = document.getElementById('dlg-confirm');
-      document.getElementById('dlg-confirm-title').textContent = 'Excluir Agendamento';
-      document.getElementById('dlg-confirm-desc').textContent = `ATENÇÃO: Deseja remover definitivamente o agendamento de ${apt.client_name}? Esta ação não pode ser desfeita.`;
-
-      const yesBtn = document.getElementById('btn-confirm-yes');
-      yesBtn.onclick = async () => {
-        dlg.close();
-        const { error } = await appState.sb.rpc('delete_appointment', { p_id: apt.id });
-        if (error) {
-          showMainError(error);
-        } else {
-          window.skipUI.toast('Agendamento excluído.', { type: 'success' });
-          await loadSchedule();
-        }
-      };
-
-      dlg.showModal();
-    }
-
-    // --- Modal de Agendamento (Criação e Edição) ---
-    function openNewAppointment() {
-      appState.editingAppointment = null;
-      document.getElementById('dlg-apt-title').textContent = 'Novo Agendamento';
-      document.getElementById('dlg-apt-subtitle').textContent = 'Preencha os dados para registrar na agenda';
-      document.getElementById('apt-edit-id').value = '';
-
-      document.getElementById('form-apt').reset();
-      document.getElementById('apt-date').value = appState.selectedDate;
-      document.getElementById('apt-start-time').value = '09:00';
-      document.getElementById('apt-duration').value = 60;
-      document.getElementById('apt-price').value = '0,00';
-      document.getElementById('dlg-apt-error').hidden = true;
-
-      // Habilitar campos que na edição são travados
-      document.getElementById('apt-client').disabled = false;
-      document.getElementById('apt-service').disabled = false;
-      if (appState.userRole === 'admin') {
-        document.getElementById('apt-professional').disabled = false;
-      }
-
-      calculateEndTime();
-      document.getElementById('dlg-appointment').showModal();
-    }
-
-    function openEditAppointment(apt) {
-      appState.editingAppointment = apt;
-      document.getElementById('dlg-apt-title').textContent = 'Editar Agendamento';
-      document.getElementById('dlg-apt-subtitle').textContent = `Alterando horário de ${apt.client_name}`;
-      document.getElementById('apt-edit-id').value = apt.id;
-      document.getElementById('dlg-apt-error').hidden = true;
-
-      // Preencher cliente (travado para profissional)
-      populateClientsSelect(apt.client_id);
-      document.getElementById('apt-client').disabled = (appState.userRole !== 'admin');
-
-      // Preencher serviço
-      populateServicesSelect(apt.service_id);
-
-      // Data e hora
-      document.getElementById('apt-date').value = getDayBahia(apt.starts_at);
-      document.getElementById('apt-start-time').value = formatTimeBahia(apt.starts_at);
-      document.getElementById('apt-duration').value = apt.duration_min;
-      document.getElementById('apt-price').value = window.skipShell.fmt.brl(apt.price);
-      document.getElementById('apt-notes').value = apt.notes || '';
-
-      if (appState.userRole === 'admin') {
-        const profSelect = document.getElementById('apt-professional');
-        profSelect.value = apt.professional_id;
-        profSelect.disabled = false;
-      }
-
-      calculateEndTime();
-      document.getElementById('dlg-appointment').showModal();
-    }
-
-    function calculateEndTime() {
-      const dateVal = document.getElementById('apt-date').value;
-      const timeVal = document.getElementById('apt-start-time').value;
-      const durationVal = parseInt(document.getElementById('apt-duration').value, 10) || 60;
-
-      if (!dateVal || !timeVal) {
-        document.getElementById('apt-end-calculated').textContent = '--:--';
-        return;
-      }
-
-      // Regra obrigatória: Offset explícito -03:00 para America/Bahia
-      const startIso = `${dateVal}T${timeVal}:00-03:00`;
-      const startDate = new Date(startIso);
-      const endDate = new Date(startDate.getTime() + durationVal * 60 * 1000);
-
-      document.getElementById('apt-end-calculated').textContent = formatTimeBahia(endDate.toISOString());
-    }
-
-    // --- Tratamento de Erros na Interface ---
-    function showMainError(err) {
-      const banner = document.getElementById('main-error-banner');
-      const parsed = translateError(err);
-      if (!parsed) return;
-      document.getElementById('main-error-msg').textContent = parsed.friendly;
-      document.getElementById('main-error-detail').textContent = parsed.original;
-      banner.hidden = false;
-    }
-
-    function hideMainError() {
-      document.getElementById('main-error-banner').hidden = true;
-    }
-
-    // --- Eventos de Inicialização do DOM ---
-    document.addEventListener('DOMContentLoaded', () => {
-      // 1. Conexão Form
-      document.getElementById('form-connect').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const url = document.getElementById('conn-url').value.trim();
-        const key = document.getElementById('conn-key').value.trim();
-
-        if (!url || !key) {
-          const errEl = document.getElementById('connect-error');
-          errEl.textContent = 'Por favor, preencha a URL e a chave publishable do Supabase.';
-          errEl.hidden = false;
-          return;
-        }
-
-        saveCredentials(url, key);
-        window.skipUI.toast('Credenciais salvas com sucesso!', { type: 'success' });
-        initApp();
-      });
-
-      // Botão Demo
-      document.getElementById('btn-use-demo').addEventListener('click', () => {
-        saveCredentials('https://esmalteria-karla.supabase.co', 'sb_publishable_demo_secret_key_kc1234');
-        window.skipUI.toast('Modo de demonstração ativado!');
-        initApp();
-      });
-
-      // 2. Login Form
-      document.getElementById('form-login').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = document.getElementById('login-email').value;
-        const password = document.getElementById('login-password').value;
-        const errEl = document.getElementById('login-error');
-        errEl.hidden = true;
-
-        const { data, error } = await appState.sb.auth.signInWithPassword({ email, password });
-        if (error) {
-          const parsed = translateError(error);
-          errEl.textContent = parsed.friendly;
-          errEl.hidden = false;
-          return;
-        }
-
-        window.skipUI.toast('Login realizado com sucesso!', { type: 'success' });
-        await proceedToMain(data.user);
-      });
-
-      // Preenchimento Rápido Demo
-      document.getElementById('btn-fill-prof').addEventListener('click', () => {
-        document.getElementById('login-email').value = 'camila.rocha@esmalteria.com.br';
-        document.getElementById('login-password').value = 'segredo123';
-      });
-
-      document.getElementById('btn-fill-admin').addEventListener('click', () => {
-        document.getElementById('login-email').value = 'karla@esmalteria.com.br';
-        document.getElementById('login-password').value = 'admin123';
-      });
-
-      // Trocar Conexão
-      document.getElementById('btn-switch-connection').addEventListener('click', () => {
-        clearCredentials();
-        showScreen('screen-connect');
-        window.skipUI.toast('Conexão resetada.');
-      });
-
-      // Bloqueio Logout
-      document.getElementById('btn-blocked-logout').addEventListener('click', async () => {
-        await appState.sb.auth.signOut();
-        showScreen('screen-login');
-      });
-
-      // Logout Topo
-      document.getElementById('btn-logout').addEventListener('click', async () => {
-        await appState.sb.auth.signOut();
-        window.skipUI.toast('Sessão encerrada com sucesso.');
-        showScreen('screen-login');
-      });
-
-      // 3. Barra de Data
-      const datePicker = document.getElementById('date-picker');
-      datePicker.addEventListener('change', () => {
-        appState.selectedDate = datePicker.value;
-        updateDateLabel();
-        loadSchedule();
-      });
-
-      document.getElementById('btn-today').addEventListener('click', () => {
-        appState.selectedDate = getTodayBahiaISO();
-        datePicker.value = appState.selectedDate;
-        updateDateLabel();
-        loadSchedule();
-      });
-
-      document.getElementById('btn-prev-day').addEventListener('click', () => {
-        const d = new Date(`${appState.selectedDate}T12:00:00-03:00`);
-        d.setDate(d.getDate() - 1);
-        appState.selectedDate = d.toLocaleDateString('sv-SE', { timeZone: TIMEZONE });
-        datePicker.value = appState.selectedDate;
-        updateDateLabel();
-        loadSchedule();
-      });
-
-      document.getElementById('btn-next-day').addEventListener('click', () => {
-        const d = new Date(`${appState.selectedDate}T12:00:00-03:00`);
-        d.setDate(d.getDate() + 1);
-        appState.selectedDate = d.toLocaleDateString('sv-SE', { timeZone: TIMEZONE });
-        datePicker.value = appState.selectedDate;
-        updateDateLabel();
-        loadSchedule();
-      });
-
-      document.getElementById('btn-refresh').addEventListener('click', () => {
-        loadSchedule();
-        window.skipUI.toast('Agenda atualizada!');
-      });
-
-      document.getElementById('btn-retry-load').addEventListener('click', () => {
-        loadSchedule();
-      });
-
-      // 4. Admin Prof Select Filter
-      document.getElementById('admin-prof-select').addEventListener('change', (e) => {
-        appState.adminFilterProfId = e.target.value;
-        loadSchedule();
-      });
-
-      // 5. Botões Novo Agendamento
-      document.getElementById('btn-fab-new').addEventListener('click', openNewAppointment);
-      document.getElementById('btn-empty-new-apt').addEventListener('click', openNewAppointment);
-
-      // Serviço selecionado no modal atualiza preço e duração
-      document.getElementById('apt-service').addEventListener('change', (e) => {
-        const srvId = e.target.value;
-        const srv = appState.services.find(s => s.id === srvId);
-        if (srv) {
-          document.getElementById('apt-duration').value = srv.duration_min;
-          document.getElementById('apt-price').value = window.skipShell.fmt.brl(srv.price);
-        } else {
-          document.getElementById('apt-price').value = '0,00';
-        }
-        calculateEndTime();
-      });
-
-      document.getElementById('apt-start-time').addEventListener('input', calculateEndTime);
-      document.getElementById('apt-duration').addEventListener('input', calculateEndTime);
-      document.getElementById('apt-date').addEventListener('change', calculateEndTime);
-
-      // Salvar Agendamento
-      document.getElementById('form-apt').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const errEl = document.getElementById('dlg-apt-error');
-        errEl.hidden = true;
-
-        const editId = document.getElementById('apt-edit-id').value;
-        const clientId = document.getElementById('apt-client').value;
-        const serviceId = document.getElementById('apt-service').value;
-        const dateVal = document.getElementById('apt-date').value;
-        const timeVal = document.getElementById('apt-start-time').value;
-        const durationVal = parseInt(document.getElementById('apt-duration').value, 10);
-        const notesVal = document.getElementById('apt-notes').value.trim();
-
-        if (!clientId || !serviceId || !dateVal || !timeVal) {
-          errEl.textContent = 'Por favor, preencha todos os campos obrigatórios.';
-          errEl.hidden = false;
-          return;
-        }
-
-        // Construir string com offset explícito -03:00
-        const startsAt = `${dateVal}T${timeVal}:00-03:00`;
-        const startDate = new Date(startsAt);
-        const endsAt = new Date(startDate.getTime() + durationVal * 60 * 1000).toISOString();
-
-        const srv = appState.services.find(s => s.id === serviceId);
-
-        let profId = appState.currentUser.id;
-        if (appState.userRole === 'admin') {
-          profId = document.getElementById('apt-professional').value || appState.currentUser.id;
-        }
-
-        let rpcRes;
-        if (editId) {
-          // Edição
-          // Regra do banco: para profissional, não envie price, professional_id nem client_id
-          const patchData = {
-            service_id: serviceId,
-            starts_at: startsAt,
-            ends_at: endsAt,
-            duration_min: durationVal,
-            notes: notesVal
-          };
-
-          if (appState.userRole === 'admin') {
-            patchData.client_id = clientId;
-            patchData.professional_id = profId;
-          }
-
-          rpcRes = await appState.sb.rpc('save_appointment', {
-            p_id: editId,
-            p_data: patchData
-          });
-        } else {
-          // Novo
-          const newPayload = {
-            client_id: clientId,
-            professional_id: profId,
-            service_id: serviceId,
-            starts_at: startsAt,
-            ends_at: endsAt,
-            duration_min: durationVal,
-            price: srv ? srv.price : 0,
-            status: 'agendado',
-            paid: false,
-            payment_method: null,
-            notes: notesVal
-          };
-
-          rpcRes = await appState.sb.rpc('save_appointment', {
-            p_id: null,
-            p_data: newPayload
-          });
-        }
-
-        if (rpcRes.error) {
-          const parsed = translateError(rpcRes.error);
-          errEl.textContent = parsed.friendly;
-          errEl.hidden = false;
-          return;
-        }
-
-        document.getElementById('dlg-appointment').close();
-        window.skipUI.toast(editId ? 'Atendimento atualizado com sucesso!' : 'Novo agendamento salvo!', { type: 'success' });
-        await loadSchedule();
-      });
-
-      // 6. Sub-formulário Rápido de Nova Cliente
-      document.getElementById('btn-quick-new-client').addEventListener('click', () => {
-        document.getElementById('form-quick-client').reset();
-        document.getElementById('dlg-client-error').hidden = true;
-        document.getElementById('dlg-quick-client').showModal();
-      });
-
-      document.getElementById('form-quick-client').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const errEl = document.getElementById('dlg-client-error');
-        errEl.hidden = true;
-
-        const fullName = document.getElementById('new-cli-name').value.trim();
-        const phone = document.getElementById('new-cli-phone').value.replace(/\D/g, '');
-        const email = document.getElementById('new-cli-email').value.trim();
-        const birth = document.getElementById('new-cli-birth').value;
-
-        if (!fullName || phone.length < 10) {
-          errEl.textContent = 'Informe o nome completo e telefone com DDD (mínimo 10 dígitos).';
-          errEl.hidden = false;
-          return;
-        }
-
-        const user = (await appState.sb.auth.getUser()).data.user;
-        const insertPayload = {
-          full_name: fullName,
-          phone: phone,
-          email: email || null,
-          birth_date: birth || null,
-          created_by: user ? user.id : null
-        };
-
-        const { data: newCli, error: insErr } = await appState.sb
-          .from('clients')
-          .insert(insertPayload);
-
-        if (insErr) {
-          errEl.textContent = insErr.message || 'Erro ao cadastrar cliente.';
-          errEl.hidden = false;
-          return;
-        }
-
-        document.getElementById('dlg-quick-client').close();
-        window.skipUI.toast(`Cliente ${fullName} cadastrada com sucesso!`, { type: 'success' });
-
-        // Recarregar clientes e selecionar automaticamente
-        await loadMasterData();
-        populateClientsSelect(newCli.id);
-      });
-
-      // 7. Minha Senha
-      document.getElementById('btn-open-pwd').addEventListener('click', () => {
-        document.getElementById('form-password').reset();
-        document.getElementById('dlg-pwd-error').hidden = true;
-        document.getElementById('dlg-password').showModal();
-      });
-
-      document.getElementById('form-password').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const p1 = document.getElementById('pwd-new').value;
-        const p2 = document.getElementById('pwd-confirm').value;
-        const errEl = document.getElementById('dlg-pwd-error');
-        errEl.hidden = true;
-
-        if (p1.length < 6) {
-          errEl.textContent = 'A senha deve conter no mínimo 6 dígitos.';
-          errEl.hidden = false;
-          return;
-        }
-
-        if (p1 !== p2) {
-          errEl.textContent = 'As senhas não coincidem. Digite novamente.';
-          errEl.hidden = false;
-          return;
-        }
-
-        const { error } = await appState.sb.auth.updateUser({ password: p1 });
-        if (error) {
-          errEl.textContent = error.message;
-          errEl.hidden = false;
-          return;
-        }
-
-        document.getElementById('dlg-password').close();
-        window.skipUI.toast('Senha atualizada com sucesso!', { type: 'success' });
-      });
-
-      // Inicializa tudo
-      initApp();
+    res = await fetch(`${LS.url}${path}`, { ...opts, headers });
+  } catch (e) {
+    throw new Error('Não foi possível conectar ao banco. Verifique a internet.');
+  }
+  if (res.status === 401 && retry) {
+    const ok = await refreshSession();
+    if (ok) return api(path, opts, false);
+    throw new Error('__SESSION_EXPIRED__');
+  }
+  if (res.status === 403) throw new Error('O banco recusou esta ação pelas regras de acesso.');
+  if (!res.ok) {
+    let j = null;
+    try { j = await res.json(); } catch (_) {}
+    throw new Error((j && (j.message || j.msg || j.error_description || j.error)) || `Erro ${res.status} no banco.`);
+  }
+  if (res.status === 204) return null;
+  const text = await res.text();
+  if (!text) return null;
+  return JSON.parse(text);
+}
+
+async function refreshSession() {
+  if (!LS.refresh) return false;
+  try {
+    const res = await fetch(`${LS.url}/auth/v1/token?grant_type=refresh_token`, {
+      method: 'POST',
+      headers: { apikey: LS.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: LS.refresh })
     });
-  </script>
+    if (!res.ok) return false;
+    const j = await res.json();
+    if (!j.access_token) return false;
+    LS.setTokens(j.access_token, j.refresh_token);
+    return true;
+  } catch (_) { return false; }
+}
+
+// ---------- Fuso horário ----------
+function todayLocal() { return new Date().toLocaleDateString('sv-SE', { timeZone: TZ }); }
+function localDay(iso) { return new Date(iso).toLocaleDateString('sv-SE', { timeZone: TZ }); }
+function localTime(iso) { return new Date(iso).toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }); }
+function longDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }); }
+function addDays(d, n) {
+  const dt = new Date(d + 'T12:00:00-03:00');
+  dt.setTime(dt.getTime() + n * 86400000);
+  return dt.toLocaleDateString('sv-SE', { timeZone: TZ });
+}
+function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+
+// ---------- Utilidades de UI ----------
+function show(id) {
+  ['screen-login', 'screen-block', 'screen-main'].forEach(s => document.getElementById(s).classList.toggle('hidden', s !== id));
+}
+function showErr(id, msg) {
+  const box = document.getElementById(id);
+  box.classList.remove('hidden');
+  box.innerHTML = '';
+  const lines = String(msg).split('\n');
+  const p = document.createElement('div');
+  p.textContent = lines[0];
+  box.appendChild(p);
+  if (lines[1]) {
+    const s = document.createElement('small');
+    s.textContent = lines[1];
+    box.appendChild(s);
+  }
+}
+function hideErr(id) { document.getElementById(id).classList.add('hidden'); }
+function toastErr(e) { window.skipUI.toast(friendlyError(e.message), { type: 'error' }); }
+
+// ---------- Login ----------
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  hideErr('login-error');
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-pass').value;
+  if (!email || !password) { showErr('login-error', 'Preencha e-mail e senha.'); return; }
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true;
+  btn.textContent = 'Entrando...';
+  try {
+    let res;
+    try {
+      res = await fetch(`${LS.url}/auth/v1/token?grant_type=password`, {
+        method: 'POST',
+        headers: { apikey: LS.key, ...authHeader('', LS.key), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+    } catch (_) { throw new Error('Não foi possível conectar ao banco. Verifique a internet.'); }
+    let j = {};
+    try { j = await res.json(); } catch (_) {}
+    if (!j.access_token) {
+      const m = j.msg || j.error_description || j.message || '';
+      if (/Invalid login credentials/i.test(m)) throw new Error('E-mail ou senha incorretos.');
+      if (/Email not confirmed/i.test(m)) throw new Error('Este e-mail ainda não foi confirmado. Peça à administração para confirmar no Supabase.');
+      throw new Error(m || 'Não foi possível entrar.');
+    }
+    LS.setTokens(j.access_token, j.refresh_token);
+    localStorage.setItem('equipe_userid', j.user.id);
+    await loadAndRoute();
+  } catch (err) {
+    showErr('login-error', err.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Entrar';
+  }
+});
+
+document.getElementById('block-logout').addEventListener('click', logout);
+document.getElementById('btn-logout').addEventListener('click', logout);
+function logout() {
+  LS.clearSession();
+  STATE.profile = null;
+  show('screen-login');
+  document.getElementById('login-pass').value = '';
+}
+
+async function loadAndRoute() {
+  try {
+    const rows = await api(`/rest/v1/profiles?select=*&id=eq.${LS.userId}`);
+    const profile = rows && rows[0];
+    if (!profile) {
+      document.getElementById('block-msg').textContent = 'Seu login funcionou, mas não existe perfil ligado a ele.';
+      document.getElementById('block-sub').textContent = 'Peça à administração para vincular seu acesso.';
+      show('screen-block');
+      return;
+    }
+    if (profile.role === 'cliente' || (profile.role !== 'admin' && profile.role !== 'profissional')) {
+      document.getElementById('block-msg').textContent = 'Esta área é exclusiva da equipe do salão.';
+      document.getElementById('block-sub').textContent = 'Use o aplicativo de clientes para ver seus agendamentos.';
+      show('screen-block');
+      return;
+    }
+    STATE.profile = profile;
+    STATE.role = profile.role;
+    await enterApp();
+  } catch (err) {
+    if (err.message === '__SESSION_EXPIRED__') { LS.clearSession(); show('screen-login'); showErr('login-error', 'Sua sessão expirou. Entre novamente.'); return; }
+    showErr('login-error', err.message);
+    show('screen-login');
+  }
+}
+
+async function loadBaseData() {
+  const [settings, clients, services, profs, pays, myProf] = await Promise.all([
+    api('/rest/v1/settings?select=*&limit=1'),
+    api('/rest/v1/clients?select=id,full_name,phone&deleted_at=is.null&order=full_name'),
+    api('/rest/v1/services?select=id,name,duration_min,price&active=eq.true&deleted_at=is.null&order=name'),
+    api('/rest/v1/professionals?select=id,display_name,short_name,color,active,deleted_at&deleted_at=is.null&active=eq.true&order=display_name'),
+    api('/rest/v1/payment_methods?select=code,label&active=eq.true&order=sort_order'),
+    api(`/rest/v1/professionals?select=id,display_name,short_name,color&profile_id=eq.${LS.userId}`)
+  ]);
+  STATE.settings = (settings && settings[0]) || {};
+  STATE.clients = clients || [];
+  STATE.services = services || [];
+  STATE.profList = profs || [];
+  STATE.payMethods = pays || [];
+  STATE.myProfessional = (myProf && myProf[0]) || null;
+  STATE.profId = STATE.myProfessional ? STATE.myProfessional.id : null;
+}
+
+async function loadAppointments() {
+  const rows = await api('/rest/v1/rpc/list_appointments', { method: 'POST', body: '{}' });
+  STATE.appointments = rows || [];
+}
+
+async function enterApp() {
+  document.getElementById('salon-name').textContent = (STATE.settings && STATE.settings.salon_name) || 'Esmalteria Karla Curvelo';
+  document.getElementById('prof-name').textContent = STATE.profile.full_name || (STATE.myProfessional && STATE.myProfessional.display_name) || 'Equipe';
+  const adminWrap = document.getElementById('admin-filter-wrap');
+  if (STATE.role === 'admin') {
+    adminWrap.classList.remove('hidden');
+    const sel = document.getElementById('admin-filter');
+    sel.innerHTML = '';
+    sel.appendChild(new Option('Todas', 'all'));
+    STATE.profList.forEach(p => sel.appendChild(new Option(p.display_name, p.id)));
+    sel.value = STATE.filterProf;
+  } else {
+    adminWrap.classList.add('hidden');
+  }
+  show('screen-main');
+  document.getElementById('date-input').value = STATE.date;
+  await refreshAll();
+}
+
+async function refreshAll() {
+  hideErr('main-error');
+  document.getElementById('retry-wrap').classList.add('hidden');
+  document.getElementById('date-long').textContent = longDate(STATE.date);
+  try {
+    await loadBaseData();
+    await loadAppointments();
+    renderDay();
+  } catch (err) {
+    if (err.message === '__SESSION_EXPIRED__') { LS.clearSession(); show('screen-login'); showErr('login-error', 'Sua sessão expirou. Entre novamente.'); return; }
+    showErr('main-error', friendlyError(err.message));
+    document.getElementById('retry-wrap').classList.remove('hidden');
+  }
+}
+
+async function reloadAppointments() {
+  try {
+    await loadAppointments();
+    renderDay();
+  } catch (err) {
+    showErr('main-error', friendlyError(err.message));
+    document.getElementById('retry-wrap').classList.remove('hidden');
+  }
+}
+
+// ---------- Renderização ----------
+function visibleAppointments() {
+  return STATE.appointments
+    .filter(a => localDay(a.starts_at) === STATE.date)
+    .filter(a => STATE.role !== 'admin' || STATE.filterProf === 'all' || a.professional_id === STATE.filterProf)
+    .filter(a => STATE.role === 'admin' || !STATE.profId || a.professional_id === STATE.profId)
+    .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+}
+
+function clientOf(id) { return STATE.clients.find(c => c.id === id); }
+
+const STATUS_LABEL = { agendado: 'Agendado', concluido: 'Concluído', faltou: 'Faltou', cancelado: 'Cancelado' };
+
+function renderDay() {
+  const list = visibleAppointments();
+  const done = list.filter(a => a.status === 'concluido');
+  const total = done.reduce((s, a) => s + Number(a.price || 0), 0);
+  document.getElementById('sum-total').textContent = list.length;
+  document.getElementById('sum-done').textContent = done.length;
+  document.getElementById('sum-value').textContent = brl(total);
+  document.getElementById('list-count').textContent = `${list.length} ${list.length === 1 ? 'item' : 'itens'}`;
+
+  const wrap = document.getElementById('appt-list');
+  wrap.innerHTML = '';
+  if (!list.length) {
+    const box = document.createElement('div');
+    box.className = 'card-soft p-6 text-center';
+    const p = document.createElement('p');
+    p.className = 'muted m-0';
+    p.textContent = 'Nenhum atendimento neste dia.';
+    const b = document.createElement('button');
+    b.className = 'btn btn-round mt-3';
+    b.textContent = 'Novo agendamento';
+    b.addEventListener('click', () => openApptDialog(null));
+    box.append(p, b);
+    wrap.appendChild(box);
+    return;
+  }
+  list.forEach(a => wrap.appendChild(buildCard(a)));
+}
+
+function tag(text, cls) {
+  const s = document.createElement('span');
+  s.className = cls;
+  s.textContent = text;
+  return s;
+}
+
+function buildCard(a) {
+  const c = clientOf(a.client_id);
+  const card = document.createElement('div');
+  card.className = `appt st-${a.status}`;
+
+  const head = document.createElement('div');
+  head.className = 'row between items-center gap-2';
+  const t = document.createElement('div');
+  t.className = 'time-big';
+  t.textContent = `${localTime(a.starts_at)} – ${localTime(a.ends_at)}`;
+  const st = tag(STATUS_LABEL[a.status] || a.status, `status-tag tag-${a.status}`);
+  head.append(t, st);
+
+  const name = document.createElement('div');
+  name.className = 'font-semibold mt-1';
+  name.textContent = c ? c.full_name : 'Cliente';
+
+  const svc = document.createElement('div');
+  svc.className = 'text-sm';
+  svc.textContent = a.service_name || 'Serviço';
+
+  const meta = document.createElement('div');
+  meta.className = 'text-xs muted mt-1';
+  meta.textContent = `${a.duration_min || '—'} min · ${brl(a.price)}`;
+
+  const tags = document.createElement('div');
+  tags.className = 'row gap-1 mt-2';
+  tags.style.flexWrap = 'wrap';
+  if (Number(a.deposit) > 0) tags.appendChild(tag(`Sinal ${brl(a.deposit)}`, 'tag-soft'));
+  if (a.confirmacao_resposta === 'confirmou') tags.appendChild(tag('Confirmou', 'tag-soft tag-ok'));
+  if (a.confirmacao_resposta === 'sem_resposta') tags.appendChild(tag('Não respondeu', 'tag-soft tag-warn'));
+  if (a.confirmacao_enviada_em) tags.appendChild(tag('Mensagem enviada', 'tag-soft tag-sent'));
+
+  const actions = document.createElement('div');
+  actions.className = 'row gap-1 mt-3';
+  actions.style.flexWrap = 'wrap';
+  const mk = (label, variant, fn) => {
+    const b = document.createElement('button');
+    b.className = 'btn btn-mini';
+    b.dataset.variant = variant;
+    b.textContent = label;
+    b.addEventListener('click', fn);
+    return b;
+  };
+  actions.append(
+    mk('WhatsApp', 'outline', () => sendWhatsapp(a, c)),
+    mk('Confirmou', 'outline', () => setResposta(a, 'confirmou')),
+    mk('Não respondeu', 'outline', () => setResposta(a, 'sem_resposta')),
+    mk('Concluir', 'secondary', () => saveStatus(a, 'concluido')),
+    mk('Faltou', 'ghost', () => saveStatus(a, 'faltou')),
+    mk('Cancelar', 'ghost', () => { if (confirm('Cancelar este atendimento?')) saveStatus(a, 'cancelado'); }),
+    mk('Editar', 'outline', () => openApptDialog(a)),
+    mk('Excluir', 'destructive', () => removeAppt(a))
+  );
+
+  card.append(head, name, svc, meta, tags, actions);
+  return card;
+}
+
+// ---------- Ações ----------
+async function sendWhatsapp(a, c) {
+  if (!c || !c.phone) { window.skipUI.toast('Esta cliente não tem telefone cadastrado.', { type: 'error' }); return; }
+  const salon = (STATE.settings && STATE.settings.salon_name) || 'Esmalteria Karla Curvelo';
+  const dia = new Date(a.starts_at).toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'long', day: '2-digit', month: 'long' });
+  const hora = localTime(a.starts_at);
+  const msg = `Olá, ${c.full_name}! Tudo bem? Passando para confirmar seu horário na ${salon}: ${a.service_name} na ${dia}, às ${hora}. Podemos contar com você?`;
+  const phone = String(c.phone).replace(/\D/g, '');
+  window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+  try {
+    await api('/rest/v1/rpc/marcar_confirmacao', { method: 'POST', body: JSON.stringify({ p_ids: [a.id], p_enviada: true }) });
+    window.skipUI.toast('Mensagem aberta no WhatsApp.', { type: 'success' });
+    await reloadAppointments();
+  } catch (err) { toastErr(err); }
+}
+
+async function setResposta(a, resp) {
+  const next = a.confirmacao_resposta === resp ? null : resp;
+  try {
+    await api('/rest/v1/rpc/marcar_resposta', { method: 'POST', body: JSON.stringify({ p_ids: [a.id], p_resposta: next }) });
+    window.skipUI.toast(next ? 'Resposta registrada.' : 'Resposta limpa.', { type: 'success' });
+    await reloadAppointments();
+  } catch (err) { toastErr(err); }
+}
+
+async function saveStatus(a, status) {
+  try {
+    await api('/rest/v1/rpc/save_appointment', { method: 'POST', body: JSON.stringify({ p_id: a.id, p_data: { status } }) });
+    window.skipUI.toast(`Atendimento marcado como ${STATUS_LABEL[status].toLowerCase()}.`, { type: 'success' });
+    await reloadAppointments();
+  } catch (err) { toastErr(err); }
+}
+
+async function removeAppt(a) {
+  if (!confirm('Excluir este agendamento definitivamente?')) return;
+  try {
+    await api('/rest/v1/rpc/delete_appointment', { method: 'POST', body: JSON.stringify({ p_id: a.id }) });
+    window.skipUI.toast('Agendamento excluído.', { type: 'success' });
+    await reloadAppointments();
+  } catch (err) { toastErr(err); }
+}
+
+// ---------- Modal de agendamento ----------
+function fillClientSelect(filter = '') {
+  const sel = document.getElementById('appt-client');
+  const current = sel.value;
+  const q = filter.trim().toLowerCase();
+  sel.innerHTML = '';
+  STATE.clients
+    .filter(c => !q || c.full_name.toLowerCase().includes(q) || String(c.phone || '').includes(q))
+    .forEach(c => sel.appendChild(new Option(`${c.full_name} · ${c.phone || 'sem telefone'}`, c.id)));
+  if (current && [...sel.options].some(o => o.value === current)) sel.value = current;
+}
+
+function fillServiceSelect() {
+  const sel = document.getElementById('appt-service');
+  sel.innerHTML = '';
+  STATE.services.forEach(s => sel.appendChild(new Option(`${s.name} (${s.duration_min} min)`, s.id)));
+}
+
+function fillPaySelect() {
+  const sel = document.getElementById('appt-pay');
+  sel.innerHTML = '';
+  STATE.payMethods.forEach(p => sel.appendChild(new Option(p.label, p.code)));
+}
+
+function updateEndPreview() {
+  const d = document.getElementById('appt-date').value;
+  const t = document.getElementById('appt-time').value;
+  const dur = Number(document.getElementById('appt-dur').value) || 0;
+  const out = document.getElementById('appt-end');
+  if (!d || !t) { out.textContent = 'Término: —'; return; }
+  const start = new Date(`${d}T${t}:00-03:00`).getTime();
+  out.textContent = `Término: ${localTime(new Date(start + dur * 60000).toISOString())}`;
+}
+
+function openApptDialog(appt) {
+  hideErr('appt-error');
+  STATE.editingRow = appt;
+  const isProf = STATE.role !== 'admin';
+  document.getElementById('appt-title').textContent = appt ? 'Editar agendamento' : 'Novo agendamento';
+  document.getElementById('appt-client-search').value = '';
+  fillClientSelect();
+  fillServiceSelect();
+  fillPaySelect();
+
+  const profSel = document.getElementById('appt-prof');
+  const profText = document.getElementById('appt-prof-text');
+  profSel.innerHTML = '';
+  if (isProf) {
+    profSel.classList.add('hidden');
+    profText.classList.remove('hidden');
+    profText.textContent = (STATE.myProfessional && STATE.myProfessional.display_name) || STATE.profile.full_name || 'Você';
+  } else {
+    profSel.classList.remove('hidden');
+    profText.classList.add('hidden');
+    STATE.profList.forEach(p => profSel.appendChild(new Option(p.display_name, p.id)));
+  }
+
+  const priceInput = document.getElementById('appt-price');
+  priceInput.readOnly = isProf;
+  document.getElementById('price-hint').textContent = isProf ? 'Preço definido pela administração.' : '';
+
+  if (appt) {
+    document.getElementById('appt-client').value = appt.client_id;
+    document.getElementById('appt-service').value = appt.service_id;
+    document.getElementById('appt-date').value = localDay(appt.starts_at);
+    document.getElementById('appt-time').value = localTime(appt.starts_at).replace(/^(\d{2}):(\d{2}).*/, '$1:$2');
+    document.getElementById('appt-dur').value = appt.duration_min;
+    priceInput.value = appt.price;
+    if (!isProf) profSel.value = appt.professional_id;
+    document.getElementById('appt-pay').value = appt.payment_method || '';
+    document.getElementById('appt-notes').value = appt.notes || '';
+  } else {
+    document.getElementById('appt-date').value = STATE.date;
+    document.getElementById('appt-time').value = '09:00';
+    document.getElementById('appt-dur').value = STATE.services[0] ? STATE.services[0].duration_min : 60;
+    priceInput.value = STATE.services[0] ? STATE.services[0].price : 0;
+    if (!isProf) profSel.value = STATE.filterProf !== 'all' ? STATE.filterProf : (STATE.profList[0] && STATE.profList[0].id);
+    document.getElementById('appt-notes').value = '';
+  }
+  updateEndPreview();
+  document.getElementById('dlg-appt').showModal();
+}
+
+document.getElementById('appt-client-search').addEventListener('input', e => fillClientSelect(e.target.value));
+document.getElementById('appt-service').addEventListener('change', e => {
+  const s = STATE.services.find(x => x.id === e.target.value);
+  if (!s) return;
+  document.getElementById('appt-dur').value = s.duration_min;
+  if (STATE.role === 'admin') document.getElementById('appt-price').value = s.price;
+  else document.getElementById('appt-price').value = s.price;
+  updateEndPreview();
+});
+['appt-date', 'appt-time', 'appt-dur'].forEach(id => document.getElementById(id).addEventListener('input', updateEndPreview));
+
+document.getElementById('appt-save').addEventListener('click', saveAppt);
+async function saveAppt() {
+  hideErr('appt-error');
+  const isProf = STATE.role !== 'admin';
+  const clientId = document.getElementById('appt-client').value;
+  const serviceId = document.getElementById('appt-service').value;
+  const d = document.getElementById('appt-date').value;
+  const t = document.getElementById('appt-time').value;
+  const dur = Number(document.getElementById('appt-dur').value);
+  const price = Number(document.getElementById('appt-price').value);
+  const profId = isProf ? (STATE.profId || STATE.editingRow?.professional_id) : document.getElementById('appt-prof').value;
+  const pay = document.getElementById('appt-pay').value;
+  const notes = document.getElementById('appt-notes').value.trim();
+
+  if (!clientId) { showErr('appt-error', 'Escolha uma cliente.'); return; }
+  if (!serviceId) { showErr('appt-error', 'Escolha um serviço.'); return; }
+  if (!d || !t) { showErr('appt-error', 'Informe data e horário.'); return; }
+  if (!dur || dur < 5) { showErr('appt-error', 'Duração inválida.'); return; }
+
+  const startsAt = `${d}T${t}:00-03:00`;
+  const endsAt = new Date(new Date(startsAt).getTime() + dur * 60000).toISOString();
+  const editing = STATE.editingRow;
+
+  let data;
+  if (editing) {
+    data = { client_id: clientId, service_id: serviceId, starts_at: startsAt, ends_at: endsAt, duration_min: dur, payment_method: pay, notes };
+    if (!isProf) { data.price = price; data.professional_id = profId; }
+  } else {
+    data = {
+      client_id: clientId, professional_id: profId, service_id: serviceId,
+      starts_at: startsAt, ends_at: endsAt, duration_min: dur, price,
+      status: 'agendado', paid: false, payment_method: pay, notes
+    };
+    if (isProf) { delete data.price; delete data.professional_id; delete data.client_id; data.client_id = clientId; }
+  }
+
+  const btn = document.getElementById('appt-save');
+  btn.disabled = true;
+  try {
+    await api('/rest/v1/rpc/save_appointment', {
+      method: 'POST',
+      body: JSON.stringify({ p_id: editing ? editing.id : null, p_data: data })
+    });
+    document.getElementById('dlg-appt').close();
+    window.skipUI.toast(editing ? 'Agendamento atualizado.' : 'Agendamento criado.', { type: 'success' });
+    STATE.date = d;
+    document.getElementById('date-input').value = d;
+    document.getElementById('date-long').textContent = longDate(d);
+    await reloadAppointments();
+  } catch (err) {
+    showErr('appt-error', friendlyError(err.message));
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---------- Nova cliente ----------
+document.getElementById('btn-new-client').addEventListener('click', () => {
+  hideErr('client-error');
+  ['cl-name', 'cl-phone', 'cl-birth', 'cl-email', 'cl-notes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('dlg-client').showModal();
+});
+document.getElementById('cl-phone').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); });
+document.getElementById('client-save').addEventListener('click', async () => {
+  hideErr('client-error');
+  const name = document.getElementById('cl-name').value.trim();
+  const phone = document.getElementById('cl-phone').value.replace(/\D/g, '');
+  const birth = document.getElementById('cl-birth').value;
+  const email = document.getElementById('cl-email').value.trim();
+  const notes = document.getElementById('cl-notes').value.trim();
+  if (!name) { showErr('client-error', 'Informe o nome completo.'); return; }
+  const body = { full_name: name, phone, active: true, created_by: LS.userId };
+  if (birth) body.birth_date = birth;
+  if (email) body.email = email;
+  if (notes) body.notes = notes;
+  try {
+    const rows = await api('/rest/v1/clients', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(body)
+    });
+    const created = rows && rows[0];
+    STATE.clients = (await api('/rest/v1/clients?select=id,full_name,phone&deleted_at=is.null&order=full_name')) || [];
+    document.getElementById('dlg-client').close();
+    fillClientSelect();
+    if (created) document.getElementById('appt-client').value = created.id;
+    window.skipUI.toast('Cliente cadastrada com sucesso.', { type: 'success' });
+  } catch (err) {
+    showErr('client-error', friendlyError(err.message));
+  }
+});
+
+// ---------- Minha senha ----------
+document.getElementById('btn-my-pass').addEventListener('click', () => {
+  hideErr('pass-error');
+  document.getElementById('pass-new').value = '';
+  document.getElementById('pass-confirm').value = '';
+  document.getElementById('dlg-pass').showModal();
+});
+document.getElementById('pass-save').addEventListener('click', async () => {
+  hideErr('pass-error');
+  const a = document.getElementById('pass-new').value;
+  const b = document.getElementById('pass-confirm').value;
+  if (a.length < 6) { showErr('pass-error', 'A senha precisa ter pelo menos 6 caracteres.'); return; }
+  if (a !== b) { showErr('pass-error', 'As senhas não são iguais.'); return; }
+  try {
+    const res = await fetch(`${LS.url}/auth/v1/user`, {
+      method: 'PUT',
+      headers: { apikey: LS.key, Authorization: `Bearer ${LS.access}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: a })
+    });
+    let j = {};
+    try { j = await res.json(); } catch (_) {}
+    if (!res.ok) throw new Error(j.msg || j.message || j.error_description || `Erro ${res.status} ao trocar a senha.`);
+    document.getElementById('dlg-pass').close();
+    window.skipUI.toast('Senha alterada com sucesso.', { type: 'success' });
+  } catch (err) {
+    showErr('pass-error', err.message);
+  }
+});
+
+// ---------- Barra de data e filtros ----------
+function setDate(d) {
+  STATE.date = d;
+  document.getElementById('date-input').value = d;
+  document.getElementById('date-long').textContent = longDate(d);
+  renderDay();
+}
+document.getElementById('date-prev').addEventListener('click', () => setDate(addDays(STATE.date, -1)));
+document.getElementById('date-next').addEventListener('click', () => setDate(addDays(STATE.date, 1)));
+document.getElementById('date-input').addEventListener('change', e => { if (e.target.value) setDate(e.target.value); });
+document.getElementById('btn-today').addEventListener('click', () => setDate(todayLocal()));
+document.getElementById('admin-filter').addEventListener('change', e => { STATE.filterProf = e.target.value; renderDay(); });
+document.getElementById('btn-retry').addEventListener('click', refreshAll);
+document.getElementById('btn-new-appt').addEventListener('click', () => openApptDialog(null));
+
+// ---------- Início ----------
+document.addEventListener('DOMContentLoaded', async () => {
+  if (LS.access && LS.userId) {
+    show('screen-main');
+    try {
+      await loadAndRoute();
+    } catch (err) {
+      LS.clearSession();
+      show('screen-login');
+    }
+  } else {
+    show('screen-login');
+  }
+});
+</script>
 </body>
 </html>
