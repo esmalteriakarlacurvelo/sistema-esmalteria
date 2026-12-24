@@ -1227,6 +1227,11 @@ input.input, select.input, textarea.input { font-size: 16px; }
         <select class="input" id="appt-prof"></select>
         <span class="text-sm font-medium hidden" id="appt-prof-text"></span>
       </div>
+      <div class="field" id="appt-status-wrap">
+        <label for="appt-status" class="text-sm font-medium">Status</label>
+        <select class="input" id="appt-status"></select>
+        <span class="text-sm font-medium hidden" id="appt-status-fixed"></span>
+      </div>
       <div class="field">
         <label for="appt-pay" class="text-sm font-medium">Pagamento</label>
         <select class="input" id="appt-pay"></select>
@@ -1653,10 +1658,6 @@ function buildCard(a) {
     return b;
   };
   actions.append(
-    mk('WhatsApp', 'outline', () => sendWhatsapp(a, c)),
-    mk('Confirmou', 'outline', () => setResposta(a, 'confirmou')),
-    mk('Não respondeu', 'outline', () => setResposta(a, 'sem_resposta')),
-    mk('Concluir', 'secondary', () => saveStatus(a, 'concluido')),
     mk('Faltou', 'ghost', () => saveStatus(a, 'faltou')),
     mk('Cancelar', 'ghost', () => { if (confirm('Cancelar este atendimento?')) saveStatus(a, 'cancelado'); }),
     mk('Editar', 'outline', () => openApptDialog(a)),
@@ -1668,30 +1669,6 @@ function buildCard(a) {
 }
 
 // ---------- Ações ----------
-async function sendWhatsapp(a, c) {
-  if (!c || !c.phone) { window.skipUI.toast('Esta cliente não tem telefone cadastrado.', { type: 'error' }); return; }
-  const salon = (STATE.settings && STATE.settings.salon_name) || 'Esmalteria Karla Curvelo';
-  const dia = new Date(a.starts_at).toLocaleDateString('pt-BR', { timeZone: TZ, weekday: 'long', day: '2-digit', month: 'long' });
-  const hora = localTime(a.starts_at);
-  const msg = `Olá, ${c.full_name}! Tudo bem? Passando para confirmar seu horário na ${salon}: ${a.service_name} na ${dia}, às ${hora}. Podemos contar com você?`;
-  const phone = String(c.phone).replace(/\D/g, '');
-  window.open(`https://wa.me/55${phone}?text=${encodeURIComponent(msg)}`, '_blank');
-  try {
-    await api('/rest/v1/rpc/marcar_confirmacao', { method: 'POST', body: JSON.stringify({ p_ids: [a.id], p_enviada: true }) });
-    window.skipUI.toast('Mensagem aberta no WhatsApp.', { type: 'success' });
-    await reloadAppointments();
-  } catch (err) { toastErr(err); }
-}
-
-async function setResposta(a, resp) {
-  const next = a.confirmacao_resposta === resp ? null : resp;
-  try {
-    await api('/rest/v1/rpc/marcar_resposta', { method: 'POST', body: JSON.stringify({ p_ids: [a.id], p_resposta: next }) });
-    window.skipUI.toast(next ? 'Resposta registrada.' : 'Resposta limpa.', { type: 'success' });
-    await reloadAppointments();
-  } catch (err) { toastErr(err); }
-}
-
 async function saveStatus(a, status) {
   try {
     await api('/rest/v1/rpc/save_appointment', { method: 'POST', body: JSON.stringify({ p_id: a.id, p_data: { status } }) });
@@ -1733,6 +1710,27 @@ function fillPaySelect() {
   STATE.payMethods.forEach(p => sel.appendChild(new Option(p.label, p.code)));
 }
 
+function applyStatusField(appt) {
+  const wrap = document.getElementById('appt-status-wrap');
+  const sel = document.getElementById('appt-status');
+  const fixed = document.getElementById('appt-status-fixed');
+  if (!wrap) return;
+  wrap.classList.remove('hidden');
+  if (appt && appt.status === 'concluido') {
+    sel.classList.add('hidden');
+    sel.disabled = true;
+    fixed.classList.remove('hidden');
+    fixed.textContent = 'Concluído';
+    return;
+  }
+  sel.classList.remove('hidden');
+  sel.disabled = false;
+  fixed.classList.add('hidden');
+  sel.innerHTML = '';
+  ['agendado', 'faltou', 'cancelado'].forEach(s => sel.appendChild(new Option(STATUS_LABEL[s], s)));
+  sel.value = appt && appt.status ? appt.status : 'agendado';
+}
+
 function updateEndPreview() {
   const d = document.getElementById('appt-date').value;
   const t = document.getElementById('appt-time').value;
@@ -1748,6 +1746,7 @@ function openApptDialog(appt) {
   STATE.editingRow = appt;
   const isProf = STATE.role !== 'admin';
   document.getElementById('appt-title').textContent = appt ? 'Editar agendamento' : 'Novo agendamento';
+  applyStatusField(appt);
   document.getElementById('appt-client-search').value = '';
   fillClientSelect();
   fillServiceSelect();
@@ -1829,6 +1828,8 @@ async function saveAppt() {
   let data;
   if (editing) {
     data = { client_id: clientId, service_id: serviceId, starts_at: startsAt, ends_at: endsAt, duration_min: dur, payment_method: pay, notes };
+    const statusSel = document.getElementById('appt-status');
+    if (!statusSel.disabled) data.status = statusSel.value;
     if (!isProf) { data.price = price; data.professional_id = profId; }
   } else {
     data = {
