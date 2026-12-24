@@ -1081,6 +1081,9 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 .cal-cell.blocked { cursor: not-allowed; background: rgba(0,0,0,.02); }
 .appt-block { position: absolute; left: 3px; right: 3px; border-radius: 6px; padding: 4px 6px; font-size: .72rem; overflow: hidden; cursor: pointer; z-index: 1; line-height: 1.25; }
 .appt-block strong { display: block; font-size: .76rem; }
+.appt-block .dep-info { font-size: .66rem; opacity: .85; font-weight: 600; }
+/* atendimento preso a uma profissional excluída por engano */
+.appt-block.pro-excluida { outline: 2px dashed #b3261e; outline-offset: -2px; }
 .st-agendado { background: #dbe8fb; color: #1e3a6e; border-left: 3px solid #2563eb; }
 .st-concluido { background: #d9f2e3; color: #14532d; border-left: 3px solid #16a34a; }
 .st-faltou { background: #e5e7eb; color: #374151; border-left: 3px solid #6b7280; }
@@ -1090,6 +1093,13 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 /* Alerta de backup no topo */
 .backup-alerta { border: 1px solid transparent; border-radius: 999px; padding: 4px 11px;
   font-size: .72rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.backup-cmd { border: 1px solid #e3e3e3; border-radius: 8px; padding: 10px 12px; }
+.backup-sql {
+  margin: 8px 0 0; padding: 10px; background: #f6f6f4; border-radius: 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .70rem;
+  line-height: 1.45; white-space: pre-wrap; word-break: break-word;
+  max-height: 190px; overflow: auto;
+}
 .backup-alerta.atrasado { background: #fdecea; color: #b3261e; border-color: #f5c2bd; }
 .backup-alerta.atrasado:hover { background: #fbdad6; }
 .backup-alerta.em-dia { background: #e9f6ec; color: #1e6b3a; border-color: #bfe0c8; }
@@ -1166,6 +1176,14 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
 .pay-semanas { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
 .pay-semana label { display: block; font-size: .66rem; color: var(--text-muted); margin-bottom: 2px; text-align: center; }
 .sem-input { width: 100%; padding: 6px 4px !important; text-align: center; font-size: .8rem; }
+/* Saldo que veio do mes anterior (mes que terminou no meio da semana). */
+.pay-saldo { background:#fff7e6; border:1px solid #f5d08a; border-radius:10px; padding:7px 10px; margin-top:8px;
+  display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:.78rem; color:#7a4d00; }
+.pay-saldo b { font-size:.9rem; }
+.pay-saldo.quitado { background:#f2f8f3; border-color:#cfe4d3; color:#2e6b3e; }
+/* sem saldo lancado: discreto, para nao poluir todo cartao todo mes */
+.pay-saldo.vazio { background:#fbfafc; border-color:var(--border); color:var(--text-muted); }
+.pay-saldo.vazio .btn { opacity:.75; }
 .pay-totais { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: .78rem; color: var(--text-muted); }
 .pay-resumo { display: flex; flex-wrap: wrap; gap: 12px; font-size: .82rem; color: var(--text-muted); margin-bottom: 10px; }
 @media (max-width: 420px) {
@@ -1342,7 +1360,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
       </div>
       <div id="section-root"></div>
       <footer class="shell-footer text-xs muted mt-6 pt-4" style="border-top:1px solid var(--border);">
-        Esmalteria · Área do Admin · Horários em America/Sao_Paulo · Valores em reais (R$)
+        Esmalteria · Área do Admin · Horários em America/Bahia · Valores em reais (R$)
         <span id="app-version" style="display:block;margin-top:4px;opacity:.75;"></span>
       </footer>
     </main>
@@ -1409,15 +1427,19 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
               <strong id="appt-total">R$ 0,00</strong>
             </div>
           </div>
+          <div class="field" style="grid-column:1/-1" id="appt-deposit-box">
+            <label for="appt-deposit">Sinal já pago pela cliente (R$)</label>
+            <div class="row gap-2" style="align-items:center;flex-wrap:wrap">
+              <input class="input" id="appt-deposit" type="number" min="0" step="0.01" value="0"
+                     style="max-width:140px" placeholder="0,00">
+              <select class="input" id="appt-deposit-method" style="max-width:150px"></select>
+              <input class="input" id="appt-deposit-date" type="date" style="max-width:160px">
+            </div>
+            <span class="helper" id="appt-balance">Deixe 0 se ela não adiantou nada. O restante a receber aparece aqui.</span>
+          </div>
           <div class="field">
             <label for="appt-pay">Forma de pagamento</label>
-            <select class="input" id="appt-pay">
-              <option value="dinheiro">Dinheiro</option>
-              <option value="pix">Pix</option>
-              <option value="debito">Débito</option>
-              <option value="credito">Crédito</option>
-              <option value="outro">Outro</option>
-            </select>
+            <select class="input" id="appt-pay"></select>
           </div>
           <div class="field">
             <label for="appt-status">Status</label>
@@ -1442,6 +1464,7 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
         </div>
         <div id="appt-error" class="banner-error" hidden></div>
         <footer class="row justify-end gap-2">
+          <button type="button" class="btn" data-variant="outline" id="btn-recibo-sinal" hidden>Recibo do sinal</button>
           <button type="button" class="btn" data-variant="ghost" data-dialog-close>Cancelar</button>
           <button type="submit" class="btn">Salvar</button>
         </footer>
@@ -1509,7 +1532,19 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; }
         <input type="hidden" id="pro-id">
         <div class="field"><label for="pro-name">Nome completo</label><input class="input" id="pro-name" required placeholder="Maria Clara Souza"><span class="helper">Sai no recibo de pagamento.</span></div>
         <div class="field"><label for="pro-short">Nome na agenda</label><input class="input" id="pro-short" placeholder="Clara"><span class="helper">Como aparece na agenda. Deixe vazio para usar o nome completo.</span></div>
-        <div class="field"><label for="pro-color">Cor na agenda</label><input class="input" id="pro-color" type="color" value="#b5654a"></div>
+        <div class="field"><label for="pro-color">Cor na agenda (a mesma que ela usa no Google Agenda)</label>
+          <div class="row gap-2" style="align-items:center">
+            <input class="input" id="pro-color" type="color" value="#f2c14e" style="width:56px;padding:2px">
+            <select class="input" id="pro-color-nome" style="flex:1">
+              <option value="">outra cor…</option>
+              <option value="#f2c14e">Banana (amarela)</option>
+              <option value="#f3a1b5">Flamingo (rosa claro)</option>
+              <option value="#4b5262">Grafite (cinza escuro)</option>
+              <option value="#2e6b3e">Manjericão (verde escuro)</option>
+              <option value="#8e5fb0">Uva (roxa)</option>
+            </select>
+          </div>
+        </div>
         <div class="field" style="grid-column:1/-1"><label for="pro-email">E-mail de login vinculado</label><input class="input" id="pro-email" type="email" placeholder="camila@esmalteria.com.br"><span class="helper">Mesmo e-mail usado para entrar no sistema, se houver acesso.</span></div>
         <div class="field"><label for="pro-cpf">CPF</label><input class="input" id="pro-cpf" inputmode="numeric" placeholder="000.000.000-00"><span class="helper">Sai no recibo de pagamento.</span></div>
         <div class="field"><label for="pro-doc">RG / outro documento</label><input class="input" id="pro-doc" placeholder="Opcional"></div>
@@ -1608,7 +1643,20 @@ function buildMockAppointments() {
 MOCK.appointments = buildMockAppointments();
 
 const MONTHS_PT = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-const PAY_LABEL = { dinheiro: 'Dinheiro', pix: 'Pix', debito: 'Débito', credito: 'Crédito', outro: 'Outro' };
+// Formas de pagamento agora vêm do banco (tabela payment_methods) e são
+// editáveis em Configurações. PAY_LABEL fica só como reserva para quando a
+// tabela ainda não existir no projeto.
+// Fuso do salão: America/Bahia. O Brasil não tem mais horário de verão, então
+// o deslocamento é fixo em UTC-3 — mas usar o nome do fuso evita erro futuro.
+const SALON_TZ = 'America/Bahia';
+const PAY_LABEL_PADRAO = { dinheiro: 'Dinheiro', pix: 'Pix', debito: 'Débito', credito: 'Crédito', outro: 'Outro' };
+let PAY_METHODS = Object.keys(PAY_LABEL_PADRAO).map((k, i) => ({ code: k, label: PAY_LABEL_PADRAO[k], sort_order: i, active: true }));
+function payLabel(code) {
+  const m = PAY_METHODS.find(x => x.code === code);
+  return m ? m.label : (PAY_LABEL_PADRAO[code] || code || '');
+}
+// mantém compatibilidade com o código antigo que usava PAY_LABEL[x]
+const PAY_LABEL = new Proxy({}, { get: (_, k) => payLabel(k) });
 const STATUS_LABEL = { agendado: 'Agendado', concluido: 'Concluído', faltou: 'Faltou', cancelado: 'Cancelado' };
 const SECTIONS = [
   { id: 'agenda', label: 'Agenda do dia', icon: '<path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 012 2v14a2 2 0 01-2 2H5a2 2 0 01-2-2V6a2 2 0 012-2z"/>' },
@@ -1641,21 +1689,38 @@ function h(tag, cls, ...kids) {
 function esc(s) { return String(s ?? ''); }
 // Versão da página. Muda a cada entrega — serve para conferir se o
 // arquivo novo realmente subiu (aparece no rodapé).
-const APP_VERSION = '10/12/2026 · 19:20';
+const APP_VERSION = '12/12/2026 · 21:55';
 
 // Texto padrao da mensagem de confirmacao (pode ser trocado em Configuracoes)
 const MSG_PADRAO = 'Oi {nome}! Passando pra confirmar seu horário amanhã, {dia} às {hora}, na {salao}. Posso confirmar? 💅';
 const DIAS_SEMANA = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 
 const BRL = v => 'R$ ' + Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Le "1.234,56" ou "1234.56" ou "1234,56" e devolve 1234.56.
+function parseDinheiro(txt) {
+  let t = String(txt == null ? '' : txt).replace(/[^\d.,-]/g, '');
+  if (!t) return 0;
+  if (t.includes(',')) {
+    t = t.replace(/\./g, '').replace(',', '.');        // 1.234,56 -> 1234.56
+  } else if (/^-?\d{1,3}(\.\d{3})+$/.test(t)) {
+    t = t.replace(/\./g, '');                         // 1.000 -> 1000
+  }
+  const n = Number(t);
+  return isFinite(n) ? n : 0;
+}
+// Mostra o valor como dinheiro dentro do campo: "R$ 1.234,56".
+function dinheiroCampo(v) {
+  const n = Number(v || 0);
+  return n ? BRL(n) : '';
+}
 const pad = n => String(n).padStart(2, '0');
 function localISO(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 function todayISO() { return localISO(new Date()); }
 function fmtDate(iso) { if (!iso) return '—'; const [y, m, d] = String(iso).slice(0, 10).split('-'); return `${d}/${m}/${y}`; }
 function fmtDateTime(ts) {
-  const d = new Date(a.starts_at).toLocaleTimeString('pt-BR', {
-  timeZone: 'America/Bahia', hour: '2-digit', minute: '2-digit'
-});
+  const d = new Date(ts);
+  return d.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
 function monthKey(iso) { return String(iso).slice(0, 7); }
 function daysBetween(isoA, isoB) {
   const a = new Date(isoA + 'T00:00:00'); const b = new Date(isoB + 'T00:00:00');
@@ -1664,8 +1729,26 @@ function daysBetween(isoA, isoB) {
 function addDays(iso, n) { const d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return localISO(d); }
 function timeToMin(t) { const [h_, m] = String(t).slice(0, 5).split(':').map(Number); return h_ * 60 + m; }
 function minToTime(m) { return `${pad(Math.floor(m / 60))}:${pad(m % 60)}`; }
-function apptDate(a) { return String(a.starts_at).slice(0, 10); }
-function apptTime(a) { return String(a.starts_at).slice(11, 16); }
+// O Supabase devolve o horário em UTC ("2026-12-10T11:00:00+00:00"), que no
+// horário da Bahia (-3) é 08:00. Ler o texto cru colocava todo atendimento 3
+// horas depois do lugar certo. Aqui convertemos para o fuso do salão.
+function _dt(iso) {
+  const s = String(iso || '');
+  // sem marca de fuso = já está no horário local, não converter
+  if (!s || /Z$|[+-]\d{2}:?\d{2}$/.test(s)) return new Date(s);
+  return new Date(s);
+}
+function _partes(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return { data: String(iso).slice(0, 10), hora: String(iso).slice(11, 16) };
+  const f = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: SALON_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hour12: false
+  }).format(d);           // sv-SE devolve "AAAA-MM-DD HH:MM"
+  return { data: f.slice(0, 10), hora: f.slice(11, 16) };
+}
+function apptDate(a) { return _partes(a.starts_at).data; }
+function apptTime(a) { return _partes(a.starts_at).hora; }
 function apptStartMin(a) { return timeToMin(apptTime(a)); }
 function digitsOnly(s) { return String(s || '').replace(/\D/g, ''); }
 function waLink(phone, msg) { return `https://wa.me/55${digitsOnly(phone)}?text=${encodeURIComponent(msg)}`; }
@@ -1681,7 +1764,7 @@ function maskUrl(u) { try { const x = new URL(u); return x.host.replace(/^([a-z0
 //  >>> PARA COLOCAR SUA LOGO EM TODOS OS APARELHOS, EDITE A LINHA "logo" ABAIXO.
 //      Opção A (mais simples): suba a imagem no Supabase (Storage, bucket
 //      público "logo"), copie o link e cole entre as aspas.
-//          logo: 'https://kzrynohtmnjepnfxgcnj.supabase.co/storage/v1/object/public/logo/logo.png'
+//          logo: 'https://SEU-PROJETO.supabase.co/storage/v1/object/public/logo/logo.png'
 //      Opção B: embuta a imagem no arquivo como data:image/png;base64,...
 //      Dica: uma imagem quadrada, 400x400, PNG ou JPG, com menos de 200 KB.
 //      Depois de editar, salve este arquivo e republique a página.
@@ -1760,8 +1843,41 @@ const state = {
 // Supabase REST client (fetch only)
 // ============================================================
 class DbError extends Error {}
+// Traduz os erros técnicos do banco que o Lucas pode encontrar. Mensagem em
+// inglês com nome de constraint não ajuda ninguém a resolver o problema.
+function traduzErro(msg) {
+  const m = String(msg || '');
+  if (/duplicate key value violates unique constraint/i.test(m)) {
+    if (/services_name/i.test(m)) {
+      return 'Já existe outro serviço com esse nome. Escolha um nome diferente.';
+    }
+    if (/payment_methods/i.test(m)) {
+      return 'Já existe uma forma de pagamento com esse nome.';
+    }
+    if (/advances_unique/i.test(m)) {
+      return 'Já existe um lançamento para essa semana e essa profissional.';
+    }
+    return 'Esse registro já existe — não é possível cadastrar duas vezes.';
+  }
+  if (/violates foreign key constraint/i.test(m)) {
+    return 'Esse registro está sendo usado em outro lugar e não pode ser apagado. Use Desativar ou Excluir, que preservam o histórico.';
+  }
+  if (/violates check constraint/i.test(m)) {
+    const c = (m.match(/constraint "([^"]+)"/) || [])[1] || '';
+    if (/deposit/i.test(c)) return 'O sinal não pode ser maior que o valor total do atendimento.';
+    if (/periodo_valido/i.test(c)) return 'O horário de término precisa ser depois do de início.';
+    return 'Algum valor está fora do permitido. Confira os campos e tente de novo.';
+  }
+  if (/permission denied|violates row-level security/i.test(m)) {
+    return 'Sua conta não tem permissão para essa ação. Entre como administradora.';
+  }
+  if (/JWT|token|not authenticated/i.test(m)) {
+    return 'Sua sessão expirou. Entre novamente.';
+  }
+  return m;
+}
 function showError(msg) {
-  $('#global-error-msg').textContent = msg;
+  $('#global-error-msg').textContent = traduzErro(msg);
   $('#global-error').hidden = false;
 }
 function hideError() { $('#global-error').hidden = true; }
@@ -1846,6 +1962,29 @@ async function loadProfessionals() {
 async function loadServices() {
   state.services = await loadTable('/rest/v1/services?select=*&order=name', MOCK.services);
 }
+async function loadPaymentMethods() {
+  try {
+    PAY_METHODS = await api('/rest/v1/payment_methods?select=*&order=sort_order');
+    if (!Array.isArray(PAY_METHODS) || !PAY_METHODS.length) throw new Error('vazio');
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') throw e;
+    // tabela ainda não existe: usa a lista padrão sem derrubar a página
+    PAY_METHODS = Object.keys(PAY_LABEL_PADRAO).map((k, i) => ({ code: k, label: PAY_LABEL_PADRAO[k], sort_order: i, active: true }));
+    state.paymentMethodsMissing = true;
+  }
+}
+// preenche um <select> com as formas ativas (mais a atual, se estiver desativada)
+function fillPayOptions(sel, selecionado) {
+  if (!sel) return;
+  sel.replaceChildren();
+  const ativas = PAY_METHODS.filter(m => m.active);
+  const atual = PAY_METHODS.find(m => m.code === selecionado);
+  if (atual && !atual.active) ativas.push(atual);
+  ativas.forEach(m => sel.append(new Option(m.label, m.code)));
+  if (selecionado) sel.value = selecionado;
+  else if (ativas[0]) sel.value = ativas[0].code;
+}
+
 async function loadClients() {
   state.clients = await loadTable('/rest/v1/clients?select=*&order=full_name', MOCK.clients);
 }
@@ -1874,6 +2013,17 @@ async function loadAdvances() {
     if (e.message === '__SESSION_EXPIRED__') throw e;
     state.advances = [];
     state.advancesMissing = true;
+  }
+}
+// Saldo de comissao do mes anterior (mes que terminou no meio da semana).
+// Tolerante: se a tabela ainda nao existir, o Painel funciona sem ela.
+async function loadCarry() {
+  try {
+    state.carry = await api('/rest/v1/commission_carry?select=*');
+  } catch (e) {
+    if (e.message === '__SESSION_EXPIRED__') throw e;
+    state.carry = [];
+    state.carryMissing = true;
   }
 }
 async function loadAudit() {
@@ -1947,7 +2097,8 @@ function serviceById(id) { return state.services.find(s => s.id === id); }
 // Nome curto da profissional para a agenda. Se ela não tiver, usa o completo.
 function nomeCurto(p) {
   if (!p) return 'Profissional';
-  return (p.short_name && String(p.short_name).trim()) || p.display_name || 'Profissional';
+  const n = (p.short_name && String(p.short_name).trim()) || p.display_name || 'Profissional';
+  return p.deleted_at ? `${n} (excluída)` : n;
 }
 function clientById(id) { return state.clients.find(c => c.id === id); }
 // Clientes que aparecem nas listas. As arquivadas (deleted_at) continuam no
@@ -2265,10 +2416,15 @@ function buildCalendarGrid(date, dayAppts) {
         const block = h('div', `appt-block st-${starts.status}`);
         block.style.height = `calc(${Math.max(1, Math.round(starts.duration_min / step))} * 42px - 6px)`;
         block.setAttribute('role', 'button'); block.tabIndex = 0;
+        const proDoBloco = proById(starts.professional_id);
+        if (proDoBloco && proDoBloco.deleted_at) block.classList.add('pro-excluida');
         block.append(
           h('strong', '', `${apptTime(starts)} · ${cli ? firstName(cli.full_name) : 'Cliente'}`),
           h('div', '', apptServiceLabel(starts)),
-          h('div', '', `${BRL(starts.price)}${starts.status !== 'agendado' ? ' · ' + STATUS_LABEL[starts.status] : ''}`)
+          h('div', '', `${BRL(starts.price)}${starts.status !== 'agendado' ? ' · ' + STATUS_LABEL[starts.status] : ''}`),
+          Number(starts.deposit) > 0
+            ? h('div', 'dep-info', `sinal ${BRL(starts.deposit)} · falta ${BRL(Math.max(0, Number(starts.price) - Number(starts.deposit)))}`)
+            : ''
         );
         block.addEventListener('click', e => { e.stopPropagation(); openApptDialog({ appt: starts }); });
         block.addEventListener('keydown', e => { if (e.key === 'Enter') openApptDialog({ appt: starts }); });
@@ -2370,10 +2526,11 @@ function abrirBloqueioDialog({ date = null, pro = null, inicio = null } = {}) {
 }
 
 // Appointment modal
-function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
+async function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   const dlg = $('#dlg-appt');
   $('#appt-error').hidden = true;
   const isEdit = !!appt;
+  await loadPaymentMethods();
   $('#dlg-appt-title').textContent = isEdit ? 'Editar agendamento' : 'Novo agendamento';
   // Fill client & service selects
   const cSel = $('#appt-client'); cSel.replaceChildren();
@@ -2403,11 +2560,29 @@ function openApptDialog({ appt = null, date = null, time = null, pro = null }) {
   const extrasHost = $('#appt-extras');
   if (extrasHost) extrasHost.replaceChildren();
   jaGravados.forEach(e => addExtraRow(e));
+  // sinal já pago pela cliente
+  const sinalGravado = appt ? Number(appt.deposit) || 0 : 0;
+  if ($('#appt-deposit')) {
+    $('#appt-deposit').value = sinalGravado ? String(sinalGravado) : '';
+    $('#appt-deposit-method').value = (appt && appt.deposit_method) || 'pix';
+    $('#appt-deposit-date').value = (appt && appt.deposit_paid_on) || '';
+  }
   updateApptTotal();
-  $('#appt-pay').value = appt ? appt.payment_method : 'pix';
+  fillPayOptions($('#appt-pay'), appt ? appt.payment_method : (PAY_METHODS.find(m=>m.active)||{}).code);
+  fillPayOptions($('#appt-deposit-method'), (appt && appt.deposit_method) || 'pix');
   $('#appt-status').value = appt ? appt.status : 'agendado';
   $('#appt-paid').value = appt && appt.paid ? 'sim' : 'nao';
   $('#appt-notes').value = appt ? appt.notes || '' : '';
+  const btnSinal = $('#btn-recibo-sinal');
+  if (btnSinal) {
+    btnSinal.hidden = !(appt && Number(appt.deposit) > 0);
+    btnSinal.onclick = () => {
+      // usa o que está na tela se a pessoa acabou de digitar
+      const naTela = { ...appt, deposit: Number($('#appt-deposit').value) || 0,
+                       price: updateApptTotal() };
+      abrirReciboCliente(naTela);
+    };
+  }
   $('#btn-del-appt')?.remove();
   updateApptPreview();
   // Action buttons for edit mode
@@ -2449,12 +2624,34 @@ function collectExtras() {
     };
   }).filter(e => e.service_id);
 }
+// Quanto a cliente ainda deve neste atendimento.
+// Levava em conta só o sinal, e não o "pago": um atendimento concluido e pago
+// aparecia com o valor inteiro em "falta receber". No fechamento, que so tem
+// atendimento concluido, o campo saia repetindo o valor da coluna valor.
+function faltaReceberDe(a) {
+  const total = Number(a.price || 0);
+  const sinal = Number(a.deposit || 0);
+  if (a.paid) return 0;
+  return Math.max(0, total - sinal);
+}
 function updateApptTotal() {
   const base = Number($('#appt-price').value) || 0;
   const extras = collectExtras().reduce((t, e) => t + (Number(e.price) || 0), 0);
   const total = base + extras;
   const box = $('#appt-total');
   if (box) box.textContent = BRL(total);
+  // sinal da cliente: o que falta receber
+  const sinal = Number($('#appt-deposit') ? $('#appt-deposit').value : 0) || 0;
+  const restante = Math.max(0, total - sinal);
+  const st = $('#appt-balance');
+  if ($('#appt-deposit') && sinal > 0) {
+    $('#appt-deposit').value = String(Math.min(sinal, total));
+    st.innerHTML = total > 0
+      ? `Falta receber <strong>${BRL(restante)}</strong> (total ${BRL(total)} menos sinal ${BRL(Math.min(sinal, total))}).`
+      : 'Informe o preço do serviço para calcular o restante.';
+  } else if (st) {
+    st.textContent = 'Deixe 0 se ela não adiantou nada. O restante a receber aparece aqui.';
+  }
   updateApptPreview();
   return total;
 }
@@ -2512,6 +2709,10 @@ $('#appt-service').addEventListener('change', () => {
   updateApptTotal();
 });
 $('#appt-price').addEventListener('input', updateApptTotal);
+['#appt-deposit'].forEach(sel => {
+  const el = $(sel);
+  if (el) el.addEventListener('input', updateApptTotal);
+});
 $('#appt-client-search').addEventListener('input', e => {
   const q = e.target.value.trim().toLowerCase();
   const digits = digitsOnly(q);
@@ -2555,7 +2756,10 @@ $('#form-appt').addEventListener('submit', async e => {
     duration_min: dur, price: total, commission_pct: 0,
     extra_services: extras,
     payment_method: $('#appt-pay').value, status: $('#appt-status').value, paid: $('#appt-paid').value === 'sim',
-    notes: $('#appt-notes').value.trim()
+    notes: $('#appt-notes').value.trim(),
+    deposit: Math.min(Number($('#appt-deposit').value) || 0, total),
+    deposit_method: $('#appt-deposit-method').value || null,
+    deposit_paid_on: $('#appt-deposit-date').value || null
   };
   await saveRecord('appointments', id, payload, 'appt', 'agendamento');
   $('#appt-extras').replaceChildren();
@@ -3000,6 +3204,56 @@ ${sal.cnpj ? 'CNPJ: ' + sal.cnpj : ''}
 `;
 }
 
+// Recibo do SINAL pago pela cliente para reservar o horário.
+// É diferente do recibo da profissional: aqui quem paga é a cliente.
+function abrirReciboCliente(appt) {
+  const sinal = Number(appt.deposit) || 0;
+  if (sinal <= 0) {
+    window.skipUI.toast('Este agendamento não tem sinal lançado.', { type: 'error' });
+    return;
+  }
+  const sal = state.settings;
+  const salao = sal.salon_name || 'Esmalteria';
+  const cli = clientById(appt.client_id);
+  const pro = proById(appt.professional_id);
+  const total = Number(appt.price) || 0;
+  const restante = Math.max(0, total - sinal);
+  const quando = fmtDate(apptDate(appt));
+  const local = sal.city || '';
+  const texto = `RECIBO DE SINAL
+
+Recebi de ${cli?.full_name || 'cliente'} a importância de ${BRL(sinal)} (${valorEmReaisPorExtenso(sinal)}), como sinal para o atendimento de ${apptServiceLabel(appt)}${pro ? ' com ' + nomeCurto(pro) : ''}, marcado para ${quando} às ${apptTime(appt)}, na ${salao}.
+
+Valor total do atendimento: ${BRL(total)}.
+${restante > 0 ? `Saldo a pagar na data do atendimento: ${BRL(restante)}.` : 'Atendimento quitado — não há saldo a pagar.'}
+
+${local ? local + ', ' : ''}${new Date().toLocaleDateString('pt-BR')}
+
+
+_______________________________________
+${salao}
+`;
+  const dlg = document.createElement('dialog');
+  dlg.className = 'dialog';
+  dlg.innerHTML = `
+    <div class="recibo-shell">
+      <header class="row between align-center no-print" style="gap:8px;flex-wrap:wrap">
+        <h2 style="margin:0;font-size:1rem">Recibo do sinal — ${cli?.full_name || ''}</h2>
+        <div class="row gap-2">
+          <button type="button" class="btn" data-size="sm" id="rs-imprimir">Imprimir</button>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="rs-fechar">Fechar</button>
+        </div>
+      </header>
+      <div class="recibo-papel" id="rs-papel"></div>
+    </div>`;
+  document.body.appendChild(dlg);
+  dlg.querySelector('#rs-papel').textContent = texto;
+  dlg.querySelector('#rs-imprimir').addEventListener('click', () => window.print());
+  dlg.querySelector('#rs-fechar').addEventListener('click', () => dlg.remove());
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.showModal();
+}
+
 async function abrirRecibo(pro, semana, valor, mesRef) {
   if (!valor || Number(valor) <= 0) {
     window.skipUI.toast('Lance um valor nessa semana antes de gerar o recibo.', { type: 'error' });
@@ -3433,6 +3687,19 @@ async function renderPros(root) {
   const tableHost = h('div', '');
   const addBtn = h('button', 'btn', 'Nova profissional');
   addBtn.addEventListener('click', () => openProDialog(null));
+  // Excluir por engano acontece (o histórico fica preservado, mas ela some da
+  // lista). Este botão mostra as arquivadas para poder restaurar.
+  const arquivadas = state.professionals.filter(p => p.deleted_at);
+  state.mostrarExcluidas = state.mostrarExcluidas || false;
+  const verExcluidas = h('button', 'btn',
+    state.mostrarExcluidas ? 'Ocultar excluídas' : `Ver excluídas${arquivadas.length ? ` (${arquivadas.length})` : ''}`);
+  verExcluidas.setAttribute('data-variant', 'outline');
+  if (!arquivadas.length) verExcluidas.disabled = true;
+  verExcluidas.addEventListener('click', () => {
+    state.mostrarExcluidas = !state.mostrarExcluidas;
+    renderSection();
+  });
+  const listaPro = state.mostrarExcluidas ? state.professionals : visibleProfessionals();
   const cols = [
     { key: 'display_name', label: 'Nome completo', sortable: true, render: (v, r) => h('div', 'row gap-2', h('span', 'cal-dot').also?.call ? null : null, h('strong', '', r.display_name)) },
     { key: 'color', label: 'Cor', render: v => { const d = h('span', 'row gap-2', h('span', 'cal-dot'), v || '—'); d.querySelector('.cal-dot').style.background = v || '#999'; return d; } },
@@ -3453,6 +3720,19 @@ async function renderPros(root) {
   // Ações: editar, desativar e excluir
   cols[cols.length - 1] = { key: 'actions', label: '', render: (v, r) => {
     const box = h('div', 'row gap-1');
+    if (r.deleted_at) {
+      const rest = h('button', 'btn', 'Restaurar'); rest.setAttribute('data-variant', 'outline'); rest.setAttribute('data-size', 'sm');
+      rest.addEventListener('click', async () => {
+        if (!confirm(`Restaurar ${r.display_name}? Ela volta para a lista e para a agenda, com os atendimentos que já eram dela.`)) return;
+        try {
+          await saveRecord('professionals', r.id, { deleted_at: null, active: true }, 'pro', 'profissional');
+          await loadProfessionals();
+          await renderSection();
+        } catch (e) { showError(e.message); }
+      });
+      box.append(rest);
+      return box;
+    }
     const ed = h('button', 'btn', 'Editar'); ed.setAttribute('data-variant', 'ghost'); ed.setAttribute('data-size', 'sm');
     ed.addEventListener('click', () => openProDialog(r));
     const on = h('button', 'btn', r.active ? 'Desativar' : 'Ativar');
@@ -3468,7 +3748,7 @@ async function renderPros(root) {
     box.append(ed, on, del);
     return box;
   }};
-  window.skipUI.table(tableHost, { columns: cols, rows: visibleProfessionals(), empty: 'Nenhuma profissional cadastrada. Cadastre a primeira para montar a agenda.' });
+  window.skipUI.table(tableHost, { columns: cols, rows: listaPro, empty: 'Nenhuma profissional cadastrada. Cadastre a primeira para montar a agenda.' });
   root.replaceChildren(
     pageHead('Profissionais', 'Equipe de atendimento', 'Cada profissional aparece como coluna na agenda, na cor cadastrada.', addBtn),
     h('div', 'card-soft', h('h3', '', 'Equipe'), h('p', 'sub', 'A comissão é definida por serviço, igual para todas as profissionais.'), tableHost),
@@ -3521,7 +3801,16 @@ function openProDialog(p) {
   $('#pro-id').value = p ? p.id : '';
   $('#pro-name').value = p ? p.display_name : '';
   $('#pro-short').value = p ? (p.short_name || '') : '';
-  $('#pro-color').value = p ? p.color || '#b5654a' : '#b5654a';
+  $('#pro-color').value = p ? p.color || '#f2c14e' : '#f2c14e';
+  const selCor = $('#pro-color-nome');
+  if (selCor) {
+    selCor.value = Array.from(selCor.options).some(o => o.value === $('#pro-color').value) ? $('#pro-color').value : '';
+    selCor.onchange = () => { if (selCor.value) $('#pro-color').value = selCor.value; };
+  }
+  $('#pro-color').oninput = () => {
+    if (!selCor) return;
+    selCor.value = Array.from(selCor.options).some(o => o.value === $('#pro-color').value) ? $('#pro-color').value : '';
+  };
   $('#pro-email').value = p ? p.login_email || '' : '';
   $('#pro-cpf').value = p ? p.cpf || '' : '';
   $('#pro-doc').value = p ? p.document || '' : '';
@@ -3559,9 +3848,17 @@ async function renderClosing(root) {
   const done = state.appointments.filter(a => apptDate(a) === date && a.status === 'concluido');
   const revenue = done.reduce((s, a) => s + Number(a.price || 0), 0);
   const ticket = done.length ? revenue / done.length : 0;
-  const payRows = ['dinheiro', 'pix', 'debito', 'credito', 'outro'].map(m => {
-    const list = done.filter(a => a.payment_method === m);
-    return { method: PAY_LABEL[m], qty: list.length, total: list.reduce((s, a) => s + Number(a.price || 0), 0) };
+  // Sinal pago antes (adiantamento da cliente) não é caixa do dia: entra
+  // descontado, e o total mostra quanto ainda falta receber.
+  const totalSinal = done.reduce((s, a) => s + Number(a.deposit || 0), 0);
+  const totalRestante = done.reduce((s, a) => s + faltaReceberDe(a), 0);
+  // Atendimento que ainda consta como nao pago: e o que sobra para receber.
+  const naoPagos = done.filter(a => !a.paid);
+  const payRows = PAY_METHODS.filter(m => m.active).map(m => {
+    const list = done.filter(a => a.payment_method === m.code);
+    // so conta como recebido o que foi baixado como pago (ou adiantado no sinal)
+    const liq = list.reduce((s, a) => s + (a.paid ? Math.max(0, Number(a.price || 0) - Number(a.deposit || 0)) : 0), 0);
+    return { method: m.label, qty: list.length, total: liq };
   });
   const payTotal = payRows.reduce((s, r) => s + r.total, 0);
   const proRows = state.professionals.filter(p => p.active && !p.deleted_at).map(p => {
@@ -3591,6 +3888,10 @@ async function renderClosing(root) {
     pageHead('Fechamento', `Fechamento de ${fmtDate(date)}`, 'Resumo do caixa do dia. Considera apenas atendimentos concluídos.', [input, exportBtn, printBtn]),
     h('div', 'grid-kpi',
       kpi('Atendimentos concluídos', done.length, 'no dia selecionado'),
+      totalSinal > 0 ? kpi('Já recebido como sinal', BRL(totalSinal), 'pago antes de vir') : '',
+      naoPagos.length
+        ? kpi('Falta receber', BRL(totalRestante), `${naoPagos.length} atendimento${naoPagos.length > 1 ? 's' : ''} sem baixa de pagamento`)
+        : kpi('Falta receber', BRL(0), 'tudo recebido'),
       kpi('Faturamento do dia', BRL(revenue), 'soma dos concluídos'),
       kpi('Ticket médio', BRL(ticket), 'faturamento ÷ atendimentos'),
       kpi('Faltas no dia', missed, 'agendamentos não comparecidos')
@@ -3611,6 +3912,9 @@ function exportClosing(date) {
     data: fmtDate(date), horario: apptTime(a), cliente: clientById(a.client_id)?.full_name || '',
     servico: apptServiceLabel(a), profissional: nomeCurto(proById(a.professional_id)),
     pagamento: PAY_LABEL[a.payment_method] || '', valor: Number(a.price).toFixed(2).replace('.', ','),
+    sinal: Number(a.deposit || 0).toFixed(2).replace('.', ','),
+    falta_receber: faltaReceberDe(a).toFixed(2).replace('.', ','),
+    pago: a.paid ? 'sim' : 'não',
     comissao: commissionOf(a).toFixed(2).replace('.', ',')
   }));
   exportCSV(`fechamento-${date}.csv`, rows);
@@ -3634,6 +3938,7 @@ function exportCSV(filename, rows) {
 async function renderPanel(root) {
   await Promise.all([loadAppointments(), loadClients(), loadProfessionals(), loadServices()]);
   await loadAdvances();
+  await loadCarry();
   const month = state.panelMonth;
   const mInput = h('input', 'input'); mInput.type = 'month'; mInput.value = month; mInput.style.maxWidth = '200px';
   mInput.addEventListener('change', () => { state.panelMonth = mInput.value; renderSection(); });
@@ -3676,6 +3981,39 @@ async function renderPanel(root) {
   // ---------- Adiantamentos semanais (5 semanas) ----------
   const proActive = state.professionals.filter(p => p.active && !p.deleted_at);
   const advMonth = (state.advances || []).filter(a => a.period_month === month);
+
+  // ---------- Saldo de comissao vindo do mes anterior ----------
+  // A semana de pagamento vai de domingo a sabado. Quando o mes termina no
+  // meio da semana, o sabado seguinte paga dias dos dois meses. Cada linha de
+  // commission_carry guarda a comissao que sobrou de um mes; aqui ela aparece
+  // para ser somada no "a receber" do mes seguinte (ou ja consta como quitada).
+  const mesAnterior = (() => {
+    const [y, m] = month.split('-').map(Number);
+    const d = new Date(y, m - 2, 1);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+  })();
+  {
+    const m = Number(mesAnterior.slice(5, 7));
+    const MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+    state.mesAnteriorLabel = MESES[m - 1];
+  }
+  const carryAll = state.carry || [];
+  // Saldos pendentes de QUALQUER mes anterior (nao so o imediatamente antes):
+  // se ele esquecer de lancar em janeiro, o saldo reaparece em fevereiro em vez
+  // de sumir. Cada mes aparece na sua propria linha.
+  const carriesOf = (pid) => carryAll
+    .filter(c => c.professional_id === pid && c.from_month < month)
+    .sort((a, b) => a.from_month.localeCompare(b.from_month));
+  const carryOf = (pid) => {
+    const pend = carriesOf(pid).filter(c => !c.settled_on && Number(c.amount) > 0);
+    return pend.length ? pend[pend.length - 1] : null;
+  };
+  const MESES_NOME = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+  const mesLabel = (ym) => {
+    const m = Number(ym.slice(5, 7));
+    const y = ym.slice(0, 4);
+    return MESES_NOME[m - 1] + (y !== month.slice(0, 4) ? ' de ' + y : '');
+  };
   const advOf = (pid, w) => {
     const row = advMonth.find(a => a.professional_id === pid && Number(a.week_no) === w);
     return row ? Number(row.amount) : 0;
@@ -3684,21 +4022,41 @@ async function renderPanel(root) {
     const gerado = done.filter(a => a.professional_id === p.id).reduce((sc, a) => sc + commissionOf(a), 0);
     const semanas = [1,2,3,4,5].map(w => advOf(p.id, w));
     const adiantado = semanas.reduce((a, b) => a + b, 0);
-    return { pro: p, gerado, semanas, adiantado, aReceber: gerado - adiantado };
+    // saldo antigo so entra enquanto nao foi quitado
+    const pendentes = carriesOf(p.id).filter(c => !c.settled_on && Number(c.amount) > 0);
+    const saldoAtivo = pendentes.reduce((a, c) => a + Number(c.amount), 0);
+    return { pro: p, gerado, semanas, adiantado, pendentes, saldoAtivo,
+             aReceber: gerado - adiantado + saldoAtivo };
   });
   const totalGerado = payRows.reduce((a, r) => a + r.gerado, 0);
   const totalAdiantado = payRows.reduce((a, r) => a + r.adiantado, 0);
+  const totalSaldo = payRows.reduce((a, r) => a + r.saldoAtivo, 0);
 
   // Cada profissional vira um cartão: no celular a tabela de 9 colunas
   // ficava ilegível, com os campos de semana espremidos.
   const campo = (r, semana, valor) => {
+    // Campo de dinheiro: mostra "R$ 1.234,56" e aceita digitar só os numeros.
     const inp = h('input', 'input sem-input');
-    inp.type = 'number'; inp.min = '0'; inp.step = '0.01'; inp.inputMode = 'decimal';
-    inp.value = valor ? String(valor) : '';
-    inp.placeholder = '0,00';
+    inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off';
+    inp.value = dinheiroCampo(valor);
+    inp.placeholder = 'R$ 0,00';
     inp.setAttribute('aria-label', `Semana ${semana} de ${nomeCurto(r.pro)}`);
+    // ao sair do campo, reformata; ao entrar, fica so o numero para digitar rapido
+    inp.addEventListener('focus', () => {
+      const atual = parseDinheiro(inp.dataset.valor);
+      inp.value = atual ? String(atual).replace('.', ',') : '';
+      inp.select();
+    });
+    inp.addEventListener('blur', () => {
+      const v = parseDinheiro(inp.value);
+      inp.dataset.valor = String(v);
+      inp.value = dinheiroCampo(v);
+    });
+    inp.dataset.valor = String(valor || 0);
     inp.addEventListener('change', async () => {
-      const v = Number(String(inp.value).replace(',', '.')) || 0;
+      const v = parseDinheiro(inp.value);
+      // so salva se mudou de verdade: entrar e sair do campo nao pode gravar
+      if (Math.abs(v - parseDinheiro(inp.dataset.valor)) < 0.005) { inp.value = dinheiroCampo(v); return; }
       try {
         const existente = advMonth.find(a => a.professional_id === r.pro.id && Number(a.week_no) === semana);
         if (existente) {
@@ -3715,6 +4073,105 @@ async function renderPanel(root) {
       }
     });
     return inp;
+  };
+
+  // Bloco do saldo do mes anterior, um por profissional. Nasce vazio: o Lucas
+  // digita o valor que sobrou do mes passado e ele entra no "a receber".
+  // "Zerar" marca como pago para nao somar de novo no mes seguinte.
+  const blocoSaldo = (r) => {
+    // uma linha por mes pendente + uma linha livre para lancar o mes anterior
+    const caixa = h('div', '');
+    const linhaSaldo = (valor, rotuloTexto, opts) => {
+      const { quitado, mes } = opts;
+      const inp = h('input', 'input');
+      inp.type = 'text'; inp.inputMode = 'decimal'; inp.autocomplete = 'off';
+      inp.style.maxWidth = '120px'; inp.style.padding = '5px 8px'; inp.style.fontSize = '.82rem';
+      inp.value = valor ? dinheiroCampo(valor) : '';
+      inp.placeholder = 'R$ 0,00';
+      inp.disabled = !!quitado;
+      inp.dataset.valor = String(valor || 0);
+      inp.setAttribute('aria-label', rotuloTexto);
+      inp.addEventListener('focus', () => {
+        const a = parseDinheiro(inp.dataset.valor || '0');
+        inp.value = a ? String(a).replace('.', ',') : '';
+        inp.select();
+      });
+      inp.addEventListener('blur', () => { inp.value = dinheiroCampo(parseDinheiro(inp.value)); });
+      inp.addEventListener('change', async () => {
+        const v = parseDinheiro(inp.value);
+        const anterior = parseDinheiro(inp.dataset.valor || '0');
+        inp.dataset.valor = String(v);
+        inp.value = dinheiroCampo(v);
+        if (Math.abs(v - anterior) < 0.005) return;
+        try {
+          const existente = (r.pendentes || []).find(c => c.from_month === mes);
+          if (existente) {
+            await api(`/rest/v1/commission_carry?id=eq.${existente.id}`, { method: 'PATCH', body: JSON.stringify({ amount: v }) });
+          } else {
+            await api('/rest/v1/commission_carry', { method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ professional_id: r.pro.id, from_month: mes, amount: v }) });
+          }
+          window.skipUI.toast(`Saldo de ${mesLabel(mes)} de ${nomeCurto(r.pro)}: ${BRL(v)}`, { type: 'success' });
+          await renderSection();
+        } catch (e) {
+          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+          showError(e.message);
+        }
+      });
+
+      const btnZerar = h('button', 'btn', quitado ? 'reabrir' : 'zerar');
+      btnZerar.type = 'button';
+      btnZerar.setAttribute('data-variant', 'ghost');
+      btnZerar.style.fontSize = '.72rem'; btnZerar.style.padding = '3px 8px';
+      btnZerar.title = quitado
+        ? 'Voltar a somar este saldo no "a receber"'
+        : 'Marcar como já pago: o saldo some daqui e nao entra mais na conta';
+      btnZerar.addEventListener('click', async () => {
+        try {
+          const existente = (r.pendentes || []).find(c => c.from_month === mes);
+          if (!existente) { window.skipUI.toast('Lance um valor no saldo primeiro', { type: 'error' }); return; }
+          await api(`/rest/v1/commission_carry?id=eq.${existente.id}`, { method: 'PATCH',
+            body: JSON.stringify({ settled_on: quitado ? null : todayISO() }) });
+          window.skipUI.toast(quitado ? 'Saldo voltou a ser somado' : 'Saldo marcado como pago', { type: 'success' });
+          await renderSection();
+        } catch (e) {
+          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+        showError(e.message);
+        }
+      });
+
+      const semValor = !quitado && !valor;
+      const linha = h('div', 'pay-saldo' + (quitado ? ' quitado' : '') + (semValor ? ' vazio' : ''));
+      const rot = h('span', '');
+      if (quitado) {
+        rot.append('Saldo de ', h('b', '', mesLabel(mes)), ' — ', h('b', '', BRL(valor)), ' ');
+        rot.append(h('span', '', '(já pago, não soma mais)'));
+        linha.append(rot, btnZerar);
+      } else {
+        rot.append(rotuloTexto, ': ');
+        linha.append(rot, h('span', 'row gap-2 align-center', inp, btnZerar));
+      }
+      return linha;
+    };
+
+    // 1) cada mes pendente, com valor
+    (r.pendentes || []).forEach(c => {
+      caixa.append(linhaSaldo(Number(c.amount), `Saldo de ${mesLabel(c.from_month)}`, { quitado: false, mes: c.from_month }));
+    });
+    // 2) meses ja quitados: so mostra se foi quitado neste mes de referencia
+    (state.carry || [])
+      .filter(c => c.professional_id === r.pro.id && c.settled_on && c.from_month < month)
+      .sort((a, b) => a.from_month.localeCompare(b.from_month))
+      .slice(-1)
+      .forEach(c => {
+        caixa.append(linhaSaldo(Number(c.amount), `Saldo de ${mesLabel(c.from_month)}`, { quitado: true, mes: c.from_month }));
+      });
+    // 3) linha para lancar o mes imediatamente anterior, se ainda nao existe
+    if (!(r.pendentes || []).some(c => c.from_month === mesAnterior)) {
+      caixa.append(linhaSaldo(0, `Saldo de ${state.mesAnteriorLabel}`, { quitado: false, mes: mesAnterior }));
+    }
+    return caixa;
   };
 
   const payList = h('div', 'pay-list');
@@ -3748,9 +4205,10 @@ async function renderPanel(root) {
 
     const rodape = h('div', 'pay-totais',
       h('span', '', 'Adiantado ', h('strong', '', BRL(r.adiantado))),
-      h('span', '', 'Ganho ', h('strong', '', BRL(r.gerado)))
+      h('span', '', 'Ganho ', h('strong', '', BRL(r.gerado))),
+      r.saldoAtivo > 0 ? h('span', '', 'Saldo anterior ', h('strong', '', BRL(r.saldoAtivo))) : ''
     );
-    card.append(topo, semanasBox, rodape);
+    card.append(topo, semanasBox, blocoSaldo(r), rodape);
     payList.append(card);
   });
 
@@ -3761,7 +4219,8 @@ async function renderPanel(root) {
     h('div', 'pay-resumo',
       h('span', '', 'Total adiantado ', h('strong', '', BRL(totalAdiantado))),
       h('span', '', 'Ganho no mês ', h('strong', '', BRL(totalGerado))),
-      h('span', '', 'Diferença ', h('strong', '', BRL(totalGerado - totalAdiantado)))
+      totalSaldo > 0 ? h('span', '', 'Saldo anterior ', h('strong', '', BRL(totalSaldo))) : '',
+      h('span', '', 'Diferença ', h('strong', '', BRL(totalGerado - totalAdiantado + totalSaldo)))
     ),
     payRows.length ? payList : emptyNode('Nenhuma profissional ativa', 'Cadastre ou ative uma profissional para lançar pagamentos.', null)
   );
@@ -3905,6 +4364,70 @@ function describeChange(row) {
 function actionLabel(a) {
   return { INSERT: 'Inclusão', UPDATE: 'Alteração', DELETE: 'Exclusão' }[a] || a;
 }
+// ============================================================
+// DESFAZER — o "Ctrl+Z" do sistema
+//   O banco guarda o antes e o depois de cada alteração. Desfazer volta a
+//   última alteração de uma tabela ao estado anterior: uma exclusão volta,
+//   uma inclusão some, uma edição retorna ao valor de antes.
+// ============================================================
+const TABELAS_DESFAZER = [
+  ['appointments',  'Agendamentos'],
+  ['clients',       'Clientes'],
+  ['professionals', 'Profissionais'],
+  ['services',      'Serviços'],
+  ['advances',      'Adiantamentos'],
+  ['payment_methods', 'Formas de pagamento'],
+  ['blocks',        'Bloqueios']
+];
+function desfazerBox() {
+  const box = h('div', 'card-soft');
+  box.style.borderLeft = '4px solid #b3261e';
+  const info = h('p', 'sub', '');
+  const lista = h('div', 'stack gap-2');
+
+  async function atualizar() {
+    lista.replaceChildren();
+    if (state.useMock) {
+      info.textContent = 'Desfazer não está disponível no modo demonstração.';
+      return;
+    }
+    info.textContent = 'Volta a última alteração de cada área. Use assim que perceber o engano — cada desfazer age sobre a alteração mais recente.';
+    for (const [tabela, nome] of TABELAS_DESFAZER) {
+      const btn = h('button', 'btn', `Desfazer — ${nome}`);
+      btn.setAttribute('data-variant', 'outline');
+      btn.setAttribute('data-size', 'sm');
+      btn.addEventListener('click', async () => {
+        if (!confirm(`Desfazer a última alteração em ${nome}?\n\nSe foi uma exclusão, o registro volta. Se foi uma edição, o valor anterior retorna.`)) return;
+        try {
+          const r = await api('/rest/v1/rpc/desfazer_ultimo', { method: 'POST', body: JSON.stringify({ p_tabela: tabela }) });
+          const qtd = Number(Array.isArray(r) ? r[0] : r) || 0;
+          if (!qtd) {
+            window.skipUI.toast(`Nada para desfazer em ${nome}.`, { type: 'error' });
+          } else {
+            window.skipUI.toast(`${nome}: ${qtd} registro(s) voltaram ao estado anterior.`, { type: 'success' });
+            await Promise.all([loadProfessionals(), loadServices(), loadClients(), loadAppointments(), loadBlocks()]);
+            await renderSection();
+          }
+        } catch (e) {
+          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+          showError(e.message);
+        }
+      });
+      const linha = h('div', 'row gap-2 align-center');
+      linha.append(btn, h('span', 'text-xs muted', 'a alteração mais recente'));
+      lista.append(linha);
+    }
+  }
+  atualizar();
+  box.append(
+    h('h3', '', 'Desfazer alteração'),
+    info,
+    h('p', 'helper', 'Isto não apaga o histórico: o próprio desfazer também fica registrado, e dá para desfazê-lo depois.'),
+    lista
+  );
+  return box;
+}
+
 async function renderAudit(root) {
   await loadAudit();
   if (!state.auditRows.length && state.useMock) {
@@ -3938,6 +4461,7 @@ async function renderAudit(root) {
   exportBtn.addEventListener('click', () => exportCSV('auditoria.csv', state.auditRows.map(r => ({ data: fmtDateTime(r.created_at), tabela: r.table_name, acao: actionLabel(r.action), quem: r.actor_name, papel: r.actor_role, resumo: describeChange(r) }))));
   root.replaceChildren(
     pageHead('Auditoria', 'Histórico de alterações', 'Últimas 100 alterações. Mostra o que mudou em cada registro e quem fez.', exportBtn),
+    desfazerBox(),
     h('div', 'toolbar', tSel, aSel),
     h('div', 'card-soft', h('h3', '', 'Registro de alterações'), h('p', 'sub', 'Valores antigos e novos são comparados automaticamente para gerar o resumo.'), tableHost)
   );
@@ -3949,6 +4473,7 @@ async function renderAudit(root) {
 // ============================================================
 async function renderConfig(root) {
   await loadSettings();
+  await loadPaymentMethods();
   const s = state.settings;
   const salon = h('input', 'input'); salon.value = s.salon_name || '';
   const open = h('input', 'input'); open.type = 'time'; open.value = s.open_time || '08:00';
@@ -4030,13 +4555,123 @@ async function renderConfig(root) {
     } catch (err) { if (err.message === '__SESSION_EXPIRED__') return backToLogin(); showError(err.message); window.skipUI.toast('Não foi possível salvar', { type: 'error' }); }
   });
 
-  const exportAll = h('button', 'btn', 'Exportar todos os dados (CSV)'); exportAll.setAttribute('data-variant', 'outline');
-  exportAll.addEventListener('click', () => {
-    exportCSV('clientes.csv', visibleClients());
-    exportCSV('agendamentos.csv', state.appointments);
-    exportCSV('servicos.csv', state.services);
-    exportCSV('profissionais.csv', state.professionals);
-    window.skipUI.toast('Quatro arquivos CSV gerados', { type: 'success' });
+  // ---------- Formas de pagamento (editáveis) ----------
+  const payHost = h('div', 'stack gap-2');
+  const novaForma = h('input', 'input'); novaForma.placeholder = 'Ex.: Vale-presente, Parceria, Voucher';
+  const addForma = h('button', 'btn', 'Incluir forma'); addForma.type = 'button';
+  addForma.setAttribute('data-variant', 'outline');
+
+  function desenharFormas() {
+    payHost.replaceChildren();
+    PAY_METHODS.slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).forEach(m => {
+      const nome = h('input', 'input'); nome.value = m.label; nome.style.flex = '1';
+      nome.setAttribute('aria-label', `Nome da forma ${m.label}`);
+      const ativa = h('input'); ativa.type = 'checkbox'; ativa.checked = m.active;
+      ativa.setAttribute('aria-label', `Ativa ${m.label}`);
+      const salvar = h('button', 'btn', 'Salvar'); salvar.type = 'button';
+      salvar.setAttribute('data-variant', 'ghost'); salvar.setAttribute('data-size', 'sm');
+      const usar = h('span', 'text-xs muted', m.code);
+      salvar.addEventListener('click', async () => {
+        try {
+          await api(`/rest/v1/payment_methods?code=eq.${encodeURIComponent(m.code)}`, {
+            method: 'PATCH', body: JSON.stringify({ label: nome.value.trim(), active: ativa.checked })
+          });
+          await loadPaymentMethods();
+          desenharFormas();
+          window.skipUI.toast(`Forma "${nome.value.trim()}" atualizada`, { type: 'success' });
+        } catch (e) {
+          if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+          showError(e.message);
+        }
+      });
+      const linha = h('div', 'row gap-2 align-center');
+      linha.style.flexWrap = 'wrap';
+      linha.append(ativa, nome, usar, salvar);
+      payHost.append(linha);
+    });
+  }
+  desenharFormas();
+
+  addForma.addEventListener('click', async () => {
+    const nome = novaForma.value.trim();
+    if (!nome) { window.skipUI.toast('Digite o nome da forma de pagamento.', { type: 'error' }); return; }
+    // code: sem acento, minúsculo, sem espaço (o nome de exibição pode ter acento)
+    const code = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || ('forma_' + Date.now());
+    if (PAY_METHODS.some(m => m.code === code)) {
+      window.skipUI.toast('Já existe uma forma com esse nome.', { type: 'error' });
+      return;
+    }
+    try {
+      await api('/rest/v1/payment_methods', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code, label: nome, sort_order: (PAY_METHODS.length + 1), active: true })
+      });
+      novaForma.value = '';
+      await loadPaymentMethods();
+      desenharFormas();
+      window.skipUI.toast(`Forma "${nome}" incluída`, { type: 'success' });
+    } catch (e) {
+      if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+      showError(e.message);
+    }
+  });
+
+  const payBox = h('div', 'card-soft',
+    h('h3', '', 'Formas de pagamento'),
+    h('p', 'sub', 'As que aparecem no agendamento e no fechamento. Desmarque "ativa" para tirar da lista sem perder o histórico.'),
+    state.paymentMethodsMissing ? h('div', 'warn-box mb-2', 'A tabela de formas de pagamento ainda não existe no banco. Rode o sistema-esmalteria.sql no Supabase.') : '',
+    payHost,
+    h('div', 'row gap-2 mt-2', novaForma, addForma)
+  );
+
+  // Exportação legível: serve para olhar e levar para o contador, NÃO para
+  // restaurar. Ela grava os nomes (e não os códigos internos), então os
+  // vínculos se perdem. O backup de verdade é o da janela "Backup do sistema".
+  const exportAll = h('button', 'btn', 'Exportar para planilha (CSV)');
+  exportAll.setAttribute('data-variant', 'outline');
+  exportAll.addEventListener('click', async () => {
+    // A tela de Configuracoes nao carrega as listas: sem isso, o export
+    // sairia vazio ou com dados velhos de outra tela.
+    exportAll.disabled = true; exportAll.textContent = 'Gerando…';
+    try {
+      await Promise.all([loadAppointments(), loadClients(), loadProfessionals(), loadServices()]);
+    } catch (e) {
+      exportAll.disabled = false; exportAll.textContent = 'Exportar para planilha (CSV)';
+      window.skipUI.toast('Não consegui buscar os dados agora. Tente de novo.', { type: 'error' });
+      return;
+    }
+    exportAll.disabled = false; exportAll.textContent = 'Exportar para planilha (CSV)';
+    exportCSV('clientes.csv', visibleClients().map(c => ({
+      nome: c.full_name, telefone: fmtPhone(c.phone), email: c.email || '',
+      nascimento: c.birth_date || '', primeira_visita: c.first_visit || '',
+      como_conheceu: c.source || '', observacoes: c.notes || '',
+      ativa: c.active ? 'sim' : 'não'
+    })));
+    exportCSV('agendamentos.csv', state.appointments.map(a => ({
+      data: fmtDate(apptDate(a)), horario: apptTime(a),
+      cliente: clientById(a.client_id)?.full_name || '',
+      profissional: nomeCurto(proById(a.professional_id)),
+      servico: apptServiceLabel(a), valor: Number(a.price).toFixed(2).replace('.', ','),
+      sinal: Number(a.deposit || 0).toFixed(2).replace('.', ','),
+      falta_receber: faltaReceberDe(a).toFixed(2).replace('.', ','),
+      comissao: commissionOf(a).toFixed(2).replace('.', ','),
+      status: STATUS_LABEL[a.status] || a.status,
+      pagamento: PAY_LABEL[a.payment_method] || '', pago: a.paid ? 'sim' : 'não',
+      observacoes: a.notes || ''
+    })));
+    exportCSV('servicos.csv', state.services.map(sv => ({
+      servico: sv.name, duracao_min: sv.duration_min,
+      preco: Number(sv.price).toFixed(2).replace('.', ','),
+      comissao_pct: sv.commission_pct + '%',
+      retorno_dias: sv.return_days || '', ativo: sv.active ? 'sim' : 'não'
+    })));
+    exportCSV('profissionais.csv', state.professionals.map(p => ({
+      nome: p.display_name, nome_na_agenda: p.short_name || p.display_name,
+      cor: p.color || '', email_login: p.login_email || '', cpf: p.cpf || '',
+      ativa: p.active ? 'sim' : 'não'
+    })));
+    window.skipUI.toast('Quatro planilhas geradas — para olhar, não para backup.', { type: 'success' });
   });
   const changeConn = h('button', 'btn', 'Trocar conexão'); changeConn.setAttribute('data-variant', 'secondary');
   changeConn.addEventListener('click', openConnDialog);
@@ -4052,7 +4687,14 @@ async function renderConfig(root) {
         h('div', 'card-soft', h('h3', '', 'Conexão atual'), h('p', 'sub', 'Projeto Supabase conectado a esta área.'),
           h('div', 'row between mb-2', h('span', 'text-sm', 'Projeto'), h('span', 'badge', masked)),
           h('div', 'row gap-2', changeConn, logoutBtn)),
-        h('div', 'card-soft', h('h3', '', 'Exportação'), h('p', 'sub', 'Gera quatro arquivos CSV no seu navegador: clientes, agendamentos, serviços e profissionais.'), exportAll)
+        payBox,
+        h('div', 'card-soft',
+          h('h3', '', 'Exportar para planilha'),
+          h('p', 'sub', 'Gera quatro planilhas para você abrir e conferir, com os nomes por extenso.'),
+          h('div', 'warn-box mb-2',
+            'Isto ', h('strong', '', 'não é backup'), ': serve para olhar e mandar para o contador. O backup de verdade é o do botão ',
+            h('strong', '', 'Backup do sistema'), ', no topo da página.'),
+          exportAll)
       )
     )
   );
@@ -4231,6 +4873,149 @@ function aplicarAlertaBackup() {
   }
 }
 
+// Comandos de backup, um por área. O plano grátis do Supabase não tem
+// exportação de banco: a cópia é feita no SQL Editor e baixada em CSV.
+// Armadilhas resolvidas aqui:
+//  - a data usa "at time zone 'America/Bahia'", senão sai em UTC (3h adiantada);
+//  - cada comando termina em "limit 5000", senão o Supabase corta em 100 linhas;
+//  - o arquivo baixado vem com o nome do snippet ("Untitled query"), então cada
+//    item traz o nome sugerido para renomear;
+//  - os itens 9 e 10 vieram depois: o 9 guarda o histórico (que faz o Desfazer
+//    funcionar) e o 10 guarda TUDO com os vínculos, para restaurar sem adivinhar.
+const BACKUP_COMANDOS = [
+  { nome: "1. Agendamentos", arquivo: "agendamentos", sql: `select to_char(a.starts_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as data_hora,
+       c.full_name as cliente, p.display_name as profissional,
+       a.service_name as servico, a.price as valor, a.deposit as sinal,
+       -- pago = nada a receber; senao, o que ficou depois do sinal
+       case when a.paid then 0 else greatest(0, a.price - a.deposit) end as falta_receber,
+       a.commission_pct as comissao_pct, a.commission_value as comissao,
+       a.status, a.payment_method as pagamento, a.paid as pago,
+       a.notes as observacoes, a.extra_services::text as servicos_extras
+  from public.appointments a
+  left join public.clients c on c.id = a.client_id
+  left join public.professionals p on p.id = a.professional_id
+ order by a.starts_at desc limit 5000;` },
+  { nome: "2. Clientes", arquivo: "clientes", sql: `select full_name as nome, phone as telefone, email,
+       birth_date as nascimento, first_visit as primeira_visita,
+       source as como_conheceu, notes as observacoes,
+       active as ativo, deleted_at as excluida_em
+  from public.clients order by full_name limit 5000;` },
+  { nome: "3. Profissionais", arquivo: "profissionais", sql: `select display_name as nome, short_name as nome_na_agenda, color as cor,
+       login_email, cpf, document as documento, active as ativa,
+       deleted_at as excluida_em
+  from public.professionals order by display_name limit 5000;` },
+  { nome: "4. Serviços", arquivo: "servicos", sql: `select name as servico, duration_min as duracao_min, price as preco,
+       commission_pct as comissao_pct, return_days as retorno_dias,
+       active as ativo, deleted_at as excluido_em
+  from public.services order by name limit 5000;` },
+  { nome: "5. Adiantamentos", arquivo: "adiantamentos", sql: `select p.display_name as profissional, a.period_month as mes,
+       a.week_no as semana, a.amount as valor, a.paid_on as pago_em,
+       a.notes as observacoes
+  from public.advances a
+  left join public.professionals p on p.id = a.professional_id
+ order by a.period_month desc, a.week_no limit 5000;` },
+  { nome: "6. Saldos de meses anteriores", arquivo: "saldos-anteriores", sql: `select p.display_name as profissional, c.from_month as mes_de_origem,
+       c.amount as valor, c.settled_on as zerado_em, c.notes as observacoes
+  from public.commission_carry c
+  left join public.professionals p on p.id = c.professional_id
+ order by c.from_month desc limit 5000;` },
+  { nome: "7. Formas de pagamento", arquivo: "formas-de-pagamento", sql: `select code as codigo, label as nome, active as ativa
+  from public.payment_methods order by sort_order limit 5000;` },
+  { nome: "8. Bloqueios", arquivo: "bloqueios", sql: `select to_char(b.starts_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as inicio,
+       to_char(b.ends_at at time zone 'America/Bahia','YYYY-MM-DD HH24:MI') as fim,
+       p.display_name as profissional, b.reason as motivo
+  from public.blocks b
+  left join public.professionals p on p.id = b.professional_id
+ order by b.starts_at desc limit 5000;` },
+  { nome: "9. Configurações do salão", arquivo: "configuracoes", sql: `select salon_name as nome_do_salao, slot_minutes as duracao_grade,
+       open_time as abre, close_time as fecha, weekdays::text as horarios_por_dia,
+       msg_confirmacao as mensagem_confirmacao, cnpj, address as endereco,
+       city as cidade, return_days_gel as retorno_gel,
+       return_days_basic as retorno_basico
+  from public.settings where id = 1 limit 5000;` },
+  { nome: "10. Histórico de alterações", arquivo: "historico", sql: `select a.created_at as quando, a.table_name as tabela,
+       a.action as acao, a.actor_name as quem,
+       a.record_id as registro,
+       a.before_data::text as antes, a.after_data::text as depois
+  from public.audit_log a
+ order by a.created_at desc limit 5000;` },
+  { nome: "11. Arquivo completo (restaura sozinho)", arquivo: "backup-completo", sql: `-- Backup "de verdade": guarda os dados COM os vínculos (o id de cada
+-- cliente, profissional e serviço), então quem for restaurar não precisa
+-- adivinhar nada.
+--
+-- Cada área sai em pedaços de até 20.000 caracteres, porque o Excel corta
+-- célula acima de 32.767 e o histórico sozinho passa de 300 mil. A coluna
+-- "parte" diz a ordem: junte os pedaços para remontar.
+with t as (
+  select 'CLIENTES' as tabela, 1 as ordem,
+         jsonb_agg(to_jsonb(c) order by c.created_at)::text as j from public.clients c
+  union all select 'PROFISSIONAIS', 2,
+         jsonb_agg(to_jsonb(p) order by p.created_at)::text from public.professionals p
+  union all select 'SERVICOS', 3,
+         jsonb_agg(to_jsonb(s) order by s.created_at)::text from public.services s
+  union all select 'AGENDAMENTOS', 4,
+         jsonb_agg(to_jsonb(a) order by a.starts_at)::text from public.appointments a
+  union all select 'ADIANTAMENTOS', 5,
+         coalesce(jsonb_agg(to_jsonb(v) order by v.period_month), '[]'::jsonb)::text from public.advances v
+  union all select 'SALDOS_ANTERIORES', 6,
+         coalesce(jsonb_agg(to_jsonb(k) order by k.from_month), '[]'::jsonb)::text from public.commission_carry k
+  union all select 'FORMAS_PAGAMENTO', 7,
+         jsonb_agg(to_jsonb(m) order by m.sort_order)::text from public.payment_methods m
+  union all select 'BLOQUEIOS', 8,
+         coalesce(jsonb_agg(to_jsonb(b) order by b.starts_at), '[]'::jsonb)::text from public.blocks b
+  union all select 'CONFIGURACOES', 9,
+         coalesce(jsonb_agg(to_jsonb(n)), '[]'::jsonb)::text from public.settings n
+  union all select 'HISTORICO', 10,
+         coalesce(jsonb_agg(to_jsonb(h) order by h.created_at), '[]'::jsonb)::text from public.audit_log h
+)
+select tabela, parte,
+       substr(j, (parte - 1) * 20000 + 1, 20000) as dados
+  from t,
+       lateral generate_series(1, greatest(1, ceil(coalesce(length(j), 0) / 20000.0)::int)) as parte
+ order by ordem, parte;` },
+];
+
+
+
+
+// Desenha cada área de backup com o comando e um botão copiar.
+function renderizarComandosBackup(host) {
+  if (!host) return;
+  host.replaceChildren();
+  BACKUP_COMANDOS.forEach((item, i) => {
+    const caixa = h('div', 'backup-cmd');
+    const topo = h('div', 'row between align-center');
+    const titulo = h('div', '');
+    titulo.append(h('strong', '', item.nome));
+    if (item.arquivo) {
+      titulo.append(h('div', 'text-xs muted', `salve o arquivo como: ${item.arquivo}.csv`));
+    }
+    topo.append(titulo);
+    const copiar = h('button', 'btn', 'Copiar');
+    copiar.type = 'button';
+    copiar.setAttribute('data-variant', 'outline');
+    copiar.setAttribute('data-size', 'sm');
+    copiar.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(item.sql);
+        copiar.textContent = 'Copiado!';
+        setTimeout(() => { copiar.textContent = 'Copiar'; }, 1800);
+      } catch (e) {
+        // navegador sem permissão de área de transferência: seleciona o texto
+        const pre = caixa.querySelector('pre');
+        const r = document.createRange(); r.selectNodeContents(pre);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        window.skipUI.toast('Selecione e copie o texto marcado (Ctrl+C).', { type: 'error' });
+      }
+    });
+    topo.append(copiar);
+    const pre = h('pre', 'backup-sql');
+    pre.textContent = item.sql;
+    caixa.append(topo, pre);
+    host.append(caixa);
+  });
+}
+
 async function abrirBackupDialog() {
   const dias = diasSemBackup();
   const ultimo = ultimoBackup();
@@ -4246,21 +5031,44 @@ async function abrirBackupDialog() {
         </p>
       </header>
       <div class="warn-box mt-3">
-        O plano grátis do Supabase <strong>não guarda backup automático</strong>. A cópia é feita por você, no painel, e o arquivo fica com você.
+        O plano grátis do Supabase <strong>não guarda backup automático</strong> — nem tem botão de exportar.
+        A cópia é feita por você aqui, no SQL Editor, e o arquivo fica com você.
       </div>
+
+      <h3 style="margin:14px 0 4px;font-size:.92rem">Passo a passo</h3>
       <ol class="backup-passos">
-        <li>Abra <strong>supabase.com/dashboard</strong> e entre no projeto da esmalteria.</li>
-        <li>No menu da esquerda, procure <strong>Database</strong> e depois <strong>Backups</strong>.</li>
-        <li>Se houver botão de baixar/exportar, use ele. Se não houver no plano grátis, use o <strong>SQL Editor</strong> e peça a mim o comando de exportação.</li>
-        <li>Salve o arquivo com a data no nome, ex.: <em>backup-esmalteria-${todayISO()}</em>.</li>
-        <li>Guarde uma cópia no Google Drive ou num pendrive.</li>
+        <li>Abra o projeto no <strong>supabase.com</strong> e entre em <strong>SQL Editor</strong>.</li>
+        <li>Copie o comando de <strong>uma área por vez</strong> (botão Copiar ao lado).</li>
+        <li>Cole no editor e clique em <strong>Run</strong> (ou Ctrl+Enter).</li>
+        <li>Onde baixar: logo <strong>acima da tabela de resultado</strong>, no canto direito, tem os dizeres
+            <strong>“N rows”</strong> e o botão <strong>Export</strong>. Clique nele e escolha
+            <strong>Download as CSV</strong>. O arquivo vai para a pasta Downloads do computador.</li>
+        <li>Se o botão não aparecer, é porque a consulta ainda está rodando ou não devolveu linhas.</li>
+        <li><strong>Renomeie cada arquivo</strong>: o Supabase salva com o nome do snippet
+            (“Untitled query”), e os downloads seguintes viram “(1)”, “(2)”… Use o nome indicado
+            embaixo de cada comando, ex.: <code>agendamentos.csv</code>.</li>
+        <li>Repita para as outras áreas e guarde tudo numa pasta com a data, no Google Drive ou num pendrive.</li>
       </ol>
+      <div class="warn-box mt-2" style="background:#eef6ff;border-color:#cfe3f7;color:#1a4f7a">
+        <strong>O limite de 100 linhas.</strong> O SQL Editor do Supabase corta o resultado em 100 linhas
+        por padrão e avisa “Limited to only 100 rows”. Os comandos abaixo já terminam em
+        <code>limit 5000</code>, então trazem tudo. Se ainda aparecer o aviso, suba o limite no
+        seletor de linhas da barra de ferramentas (canto superior direito do resultado).
+      </div>
+
+      <h3 style="margin:16px 0 4px;font-size:.92rem">Os comandos</h3>
+      <p class="text-xs muted" style="margin:0 0 8px">
+        Cada comando traz uma área do sistema em forma de tabela, pronta para virar planilha.
+        Rode um por vez: o SQL Editor do Supabase mostra o último resultado.
+      </p>
+      <div id="bk-lista" class="stack gap-2"></div>
       <div class="row justify-end gap-2 mt-3">
         <button type="button" class="btn" data-variant="ghost" id="bk-fechar">Fechar</button>
         <button type="button" class="btn" id="bk-feito">Já fiz o backup hoje</button>
       </div>
     </div>`;
   document.body.appendChild(dlg);
+  renderizarComandosBackup(dlg.querySelector('#bk-lista'));
   dlg.querySelector('#bk-fechar').addEventListener('click', () => { dlg.close(); dlg.remove(); });
   dlg.querySelector('#bk-feito').addEventListener('click', () => {
     localStorage.setItem(BACKUP_KEY, todayISO());
@@ -4339,204 +5147,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     showView('view-login');
   }
 });
-/* ============================================================
-   PAGAMENTOS DIVIDIDOS — complemento
-   Permite dividir um atendimento em várias formas de pagamento
-   (ex.: R$ 50 em dinheiro + R$ 100 no crédito).
-   Não altera nada do que já existe: só acrescenta.
-   ============================================================ */
-(function () {
-  'use strict';
-
-  var HOST_ID = 'appt-payments';
-
-  function linhas() {
-    var host = document.getElementById(HOST_ID);
-    return host ? Array.prototype.slice.call(host.querySelectorAll('[data-pag]')) : [];
-  }
-
-  function formasDisponiveis() {
-    var base = document.getElementById('appt-pay');
-    var out = [];
-    if (base) Array.prototype.forEach.call(base.options, function (o) { out.push({ code: o.value, label: o.textContent }); });
-    if (!out.length) out = [{ code: 'dinheiro', label: 'Dinheiro' }, { code: 'pix', label: 'Pix' },
-                            { code: 'debito', label: 'Débito' }, { code: 'credito', label: 'Crédito' },
-                            { code: 'outro', label: 'Outro' }];
-    return out;
-  }
-
-  function numero(txt) {
-    var s = String(txt == null ? '' : txt).replace(/[^\d,.-]/g, '');
-    if (s.indexOf(',') > -1) s = s.replace(/\./g, '').replace(',', '.');
-    var n = parseFloat(s);
-    return isNaN(n) ? 0 : n;
-  }
-
-  function somaPago() {
-    return linhas().reduce(function (t, l) {
-      return t + numero(l.querySelector('.pag-valor').value);
-    }, 0);
-  }
-
-  function totalAtendimento() {
-    var el = document.getElementById('appt-total');
-    return el ? numero(el.textContent) : 0;
-  }
-
-  function atualizarResumo() {
-    var res = document.getElementById('pag-resumo');
-    if (!res) return;
-    var pago = somaPago();
-    var total = totalAtendimento();
-    var txt = 'Pago: ' + BRL(pago);
-    if (total > 0) {
-      var falta = total - pago;
-      if (falta > 0.009) txt += ' · Falta: ' + BRL(falta);
-      else if (falta < -0.009) txt += ' · Passa do total em ' + BRL(Math.abs(falta));
-      else txt += ' · Fechado';
-    }
-    res.textContent = txt;
-  }
-
-  function addLinha(method, amount) {
-    var host = document.getElementById(HOST_ID);
-    if (!host) return;
-    var row = h('div', 'extra-row');
-    row.setAttribute('data-pag', '1');
-
-    var sel = h('select', 'input pag-forma');
-    formasDisponiveis().forEach(function (f) { sel.append(new Option(f.label, f.code)); });
-    if (method) sel.value = method;
-
-    var val = h('input', 'input pag-valor');
-    val.type = 'number'; val.min = '0'; val.step = '0.01'; val.placeholder = 'R$';
-    if (amount !== undefined && amount !== null && amount !== '') val.value = amount;
-
-    var del = h('button', 'btn', '×');
-    del.type = 'button';
-    del.setAttribute('data-variant', 'ghost');
-    del.setAttribute('data-size', 'sm');
-    del.setAttribute('aria-label', 'Remover forma de pagamento');
-    del.addEventListener('click', function () {
-      if (linhas().length > 1) row.remove();
-      else { sel.selectedIndex = 0; val.value = ''; }
-      atualizarResumo();
-    });
-
-    val.addEventListener('input', atualizarResumo);
-    sel.addEventListener('change', atualizarResumo);
-
-    row.append(sel, val, h('span', 'helper', ''), del);
-    host.append(row);
-    atualizarResumo();
-  }
-
-  function montarUI() {
-    if (document.getElementById(HOST_ID)) return;
-    var paySel = document.getElementById('appt-pay');
-    if (!paySel) return;
-    var campo = paySel.closest ? paySel.closest('.field') : null;
-    if (!campo || !campo.parentElement) return;
-
-    var box = h('div', 'field');
-    box.style.gridColumn = '1/-1';
-    box.append(h('label', '', 'Formas de pagamento (pode dividir)'));
-
-    var host = h('div', 'stack gap-2');
-    host.id = HOST_ID;
-    box.append(host);
-
-    var add = h('button', 'btn', '+ Adicionar forma');
-    add.type = 'button';
-    add.setAttribute('data-variant', 'outline');
-    add.setAttribute('data-size', 'sm');
-    add.addEventListener('click', function () { addLinha('', ''); });
-
-    var resto = h('button', 'btn', 'Completar o resto');
-    resto.type = 'button';
-    resto.setAttribute('data-variant', 'ghost');
-    resto.setAttribute('data-size', 'sm');
-    resto.addEventListener('click', function () {
-      var total = totalAtendimento();
-      var falta = Math.max(0, total - somaPago());
-      var ult = linhas().length ? linhas()[linhas().length - 1] : null;
-      if (!ult) { addLinha('', falta.toFixed(2)); return; }
-      ult.querySelector('.pag-valor').value = falta.toFixed(2);
-      atualizarResumo();
-    });
-
-    var resumo = h('div', 'helper');
-    resumo.id = 'pag-resumo';
-
-    box.append(h('div', 'row gap-2 mt-1', add, resto), resumo);
-    campo.parentElement.insertBefore(box, campo.nextSibling);
-
-    var totalEl = document.getElementById('appt-total');
-    if (totalEl && window.MutationObserver) {
-      new MutationObserver(atualizarResumo).observe(totalEl, { childList: true, characterData: true, subtree: true });
-    }
-  }
-
-  function limparLinhas() {
-    var host = document.getElementById(HOST_ID);
-    if (host) host.replaceChildren();
-  }
-
-  async function preparar() {
-    var host = document.getElementById(HOST_ID);
-    if (!host) return;
-    limparLinhas();
-    var idEl = document.getElementById('appt-id');
-    var id = idEl ? idEl.value : '';
-    if (id) {
-      try {
-        var rows = await api('/rest/v1/appointment_payments?appointment_id=eq.' + id + '&select=method,amount&order=created_at');
-        (rows || []).forEach(function (r) { addLinha(r.method, Number(r.amount)); });
-      } catch (e) { /* tabela ausente ou sem permissão: segue vazio */ }
-    }
-    if (!linhas().length) addLinha('', '');
-    atualizarResumo();
-  }
-
-  // Monta a caixa sempre que o modal de agendamento abrir
-  var openOriginal = window.openApptDialog;
-  if (typeof openOriginal === 'function') {
-    window.openApptDialog = function () {
-      var r = openOriginal.apply(this, arguments);
-      try { montarUI(); preparar(); } catch (e) {}
-      return r;
-    };
-  }
-
-  // Envia os pagamentos junto no save_appointment
-  var apiOriginal = window.api;
-  if (typeof apiOriginal === 'function') {
-    window.api = function (path, opts, retry) {
-      if (path === '/rest/v1/rpc/save_appointment' && opts && typeof opts.body === 'string') {
-        try {
-          var dlg = document.getElementById('dlg-appt');
-          if (dlg && dlg.open) {
-            var pag = linhas().map(function (l) {
-              return {
-                method: l.querySelector('.pag-forma').value,
-                amount: numero(l.querySelector('.pag-valor').value)
-              };
-            }).filter(function (p) { return p.method && p.amount > 0; });
-
-            if (pag.length) {
-              var corpo = JSON.parse(opts.body);
-              if (corpo && corpo.p_data) {
-                corpo.p_data.payments = pag;
-                opts = Object.assign({}, opts, { body: JSON.stringify(corpo) });
-              }
-            }
-          }
-        } catch (e) {}
-      }
-      return apiOriginal(path, opts, retry);
-    };
-  }
-})();
 </script>
 </body>
 </html>
