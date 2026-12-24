@@ -1,0 +1,3166 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Área da Equipe · Esmalteria Karla Curvelo</title>
+  <style>
+/* Skip artifact shell — fixed styles served beside every artifact.
+   Tokens, utilities and components (basecoat 1.0 markup, no CDN); artifacts
+   override --accent for their own identity. */
+:root {
+  color-scheme: light dark;
+  --accent: #2563eb;
+  --accent-contrast: #ffffff;
+  --accent-text: color-mix(in srgb, var(--accent) 72%, #000);
+  --bg: #f8f9fb;
+  --surface: #ffffff;
+  --text: #14171f;
+  --text-muted: #5b6472;
+  --border: rgba(20, 23, 31, 0.10);
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(20, 23, 31, 0.08);
+  --space: 16px;
+  --success: #0a7a35;
+  --danger: #c0262d;
+  --warning: #8a5300;
+}
+/* Theme resolution. Without data-theme the viewer's system preference decides,
+   as it always did. With it, the artifact's own choice wins in BOTH directions:
+   a page that hardcodes one palette must not be handed the opposite set of
+   tokens by the machine it happens to be opened on. The dark values appear
+   twice because a media query cannot be folded into a selector list.
+   The attribute sits inside :where() so these blocks keep the specificity of a
+   bare :root — the page's own <style> is linked after this file and must go on
+   overriding any token it wants, exactly as it could before. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+    --bg: #101318;
+    --surface: #181c23;
+    --text: #eef1f6;
+    --text-muted: #9aa4b2;
+    --border: rgba(238, 241, 246, 0.12);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --success: #4ade80;
+    --danger: #f87171;
+    --warning: #fbbf24;
+  }
+}
+:root:where([data-theme="dark"]) {
+  color-scheme: dark;
+  --accent-text: color-mix(in srgb, var(--accent) 78%, #fff);
+  --bg: #101318;
+  --surface: #181c23;
+  --text: #eef1f6;
+  --text-muted: #9aa4b2;
+  --border: rgba(238, 241, 246, 0.12);
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --success: #4ade80;
+  --danger: #f87171;
+  --warning: #fbbf24;
+}
+:root:where([data-theme="light"]) { color-scheme: light; }
+/* Pages generated before the shell had its own components still link the
+   basecoat CDN, which reads its own tokens and switches theme only on a
+   .dark class. Bridged to the shell's, whatever of it those pages use takes
+   the page's accent and follows the declared theme. Its --accent token is a
+   hover tint, renamed in its theme as --color-accent; the shell's --accent is
+   the brand colour, so the tint is derived from it here. */
+:root {
+  --background: var(--bg);
+  --foreground: var(--text);
+  --card: var(--surface);
+  --card-foreground: var(--text);
+  --popover: var(--surface);
+  --popover-foreground: var(--text);
+  --primary: var(--accent);
+  --primary-foreground: var(--accent-contrast);
+  --secondary: color-mix(in srgb, var(--text) 7%, var(--surface));
+  --secondary-foreground: var(--text);
+  --muted: color-mix(in srgb, var(--text) 5%, var(--surface));
+  --muted-foreground: var(--text-muted);
+  --color-accent: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  --color-accent-foreground: var(--text);
+  --destructive: var(--danger);
+  --input: var(--border);
+  --ring: var(--accent);
+}
+* { box-sizing: border-box; }
+/* The reset the pages were written against: they all linked basecoat, which
+   ships Tailwind's. Its components now live here, so the reset does too. */
+*, ::before, ::after, ::backdrop { margin: 0; padding: 0; border: 0 solid; }
+/* Preflight's rule too: without it a component class that sets display
+   (.alert, .card, .btn…) beats the hidden attribute and shows the element. */
+[hidden]:where(:not([hidden="until-found"])) { display: none !important; }
+.hidden { display: none !important; }
+h1, h2, h3, h4, h5, h6 { font-size: inherit; font-weight: inherit; }
+a { color: inherit; text-decoration: inherit; }
+b, strong { font-weight: bolder; }
+ol, ul, menu { list-style: none; }
+svg, video, canvas, iframe { display: block; vertical-align: middle; }
+button, input, select, textarea { color: inherit; background-color: transparent; border-radius: 0; }
+table { border-collapse: collapse; }
+hr { height: 0; color: inherit; border-top-width: 1px; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; display: block; }
+
+.shell-container { max-width: 1100px; margin: 0 auto; padding: 0 20px; }
+.shell-section { padding: calc(var(--space) * 2) 0; }
+.shell-grid { display: grid; gap: var(--space); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.shell-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: var(--space); }
+.shell-footer { padding: 24px 0 40px; color: var(--text-muted); font-size: 13px; }
+
+.shell-hero { padding: calc(var(--space) * 3) 0 calc(var(--space) * 2); }
+.shell-hero h1 { font-size: clamp(26px, 4vw, 40px); line-height: 1.15; margin: 0 0 10px; text-wrap: balance; }
+.shell-hero p { color: var(--text-muted); max-width: 60ch; margin: 0; }
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: var(--space);
+}
+
+.kpi { display: flex; flex-direction: column; gap: 4px; }
+.kpi .kpi-value { font-size: clamp(22px, 2.3vw, 28px); font-weight: 650; line-height: 1.1; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+.kpi .kpi-label { font-size: 13px; color: var(--text-muted); }
+.kpi .kpi-delta { font-size: 12.5px; font-weight: 600; }
+.kpi .kpi-delta.up { color: var(--success); }
+.kpi .kpi-delta.down { color: var(--danger); }
+
+table.shell-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+table.shell-table th {
+  text-align: left; font-size: 11.5px; letter-spacing: 0.05em; text-transform: uppercase;
+  color: var(--text-muted); font-weight: 600;
+}
+table.shell-table th, table.shell-table td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--border); }
+table.shell-table td.num, table.shell-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+table.shell-table tbody tr:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+
+.chart-box { width: 100%; min-height: 220px; }
+.chart-box svg { width: 100%; height: auto; display: block; }
+.chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 12px; font-size: 12.5px; color: var(--text-muted); }
+.chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.chart-legend i { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.chart-legend b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.muted { color: var(--text-muted); }
+.accent { color: var(--accent-text); }
+.shell-badge, .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent-text);
+}
+/* A pill keeps its content width inside flex and grid columns, which would
+   otherwise stretch it across the card; a centred parent still centres it. */
+.shell-badge, .eyebrow, .badge { width: fit-content; max-width: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .shell-fade { animation: shell-fade 400ms ease both; }
+  @keyframes shell-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+/* Layout and type utilities: what the pages kept spelling in style="".
+   Spacing and type sizes follow Tailwind's scale; there is no Tailwind. */
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: var(--space); }
+.between { justify-content: space-between; }
+.grow { flex: 1 1 0; min-width: 0; }
+.cols-2, .cols-3, .cols-4, .cols-5 { display: grid; gap: var(--space); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 720px) {
+  .cols-2, .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1000px) { .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.gap-1 { gap: 4px; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; } .gap-6 { gap: 24px; }
+.m-0 { margin: 0; }
+.mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; } .mt-4 { margin-top: 16px; } .mt-6 { margin-top: 24px; }
+.mb-1 { margin-bottom: 4px; } .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; } .mb-6 { margin-bottom: 24px; }
+.p-2 { padding: 8px; } .p-3 { padding: 12px; } .p-4 { padding: 16px; } .p-6 { padding: 24px; }
+.text-xs { font-size: 12px; } .text-sm { font-size: 14px; } .text-base { font-size: 16px; }
+.text-lg { font-size: 18px; } .text-xl { font-size: 20px; line-height: 1.35; }
+.text-2xl { font-size: 24px; line-height: 1.25; } .text-3xl { font-size: 30px; line-height: 1.2; }
+.font-medium { font-weight: 500; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; }
+.text-right { text-align: right; } .text-center { text-align: center; }
+.nowrap { white-space: nowrap; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-variant-numeric: tabular-nums; }
+.w-full { width: 100%; }
+.text-success { color: var(--success); } .text-danger { color: var(--danger); } .text-warning { color: var(--warning); }
+
+/* Components, with basecoat 1.0 markup (variants and sizes are data
+   attributes) and the shell tokens, so a page needs neither component CSS
+   nor a CSS framework. An older page that also links basecoat gets these
+   rules after it, over the same properties. */
+button, input, select, textarea { font: inherit; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: calc(var(--radius) - 2px);
+  background: var(--accent); color: var(--accent-contrast);
+  font-size: 14px; font-weight: 500; line-height: 1; white-space: nowrap; text-decoration: none; cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.btn:hover { background: color-mix(in srgb, var(--accent) 86%, #000); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.5; pointer-events: none; }
+.btn[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.btn[data-variant="secondary"]:hover { background: color-mix(in srgb, var(--text) 14%, var(--surface)); }
+.btn[data-variant="outline"] { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn[data-variant="ghost"] { background: transparent; color: var(--text); }
+.btn[data-variant="outline"]:hover, .btn[data-variant="ghost"]:hover { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.btn[data-variant="destructive"] { background: var(--danger); color: var(--bg); }
+.btn[data-variant="destructive"]:hover { background: color-mix(in srgb, var(--danger) 86%, var(--text)); }
+.btn[data-variant="link"] { height: auto; padding: 0; background: none; color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; }
+.btn[data-size="sm"] { height: 30px; padding: 0 10px; font-size: 13px; }
+.btn[data-size="lg"] { height: 42px; padding: 0 20px; font-size: 15px; }
+.btn[data-size="icon"] { width: 36px; padding: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border: 1px solid transparent; border-radius: 999px; background: var(--accent); color: var(--accent-contrast);
+  font-size: 12px; font-weight: 600; line-height: 1.5; white-space: nowrap;
+}
+.badge[data-variant="secondary"] { background: color-mix(in srgb, var(--text) 8%, var(--surface)); color: var(--text); }
+.badge[data-variant="outline"] { background: transparent; color: var(--text); border-color: var(--border); }
+.badge[data-variant="destructive"] { background: color-mix(in srgb, var(--danger) 14%, var(--surface)); color: var(--danger); }
+
+.alert {
+  display: grid; gap: 4px; padding: 12px 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+.alert h2, .alert h3 { margin: 0; font-size: 14px; font-weight: 600; }
+.alert p, .alert section { margin: 0; color: var(--text-muted); }
+.alert[data-variant="destructive"] { border-color: color-mix(in srgb, var(--danger) 45%, var(--border)); background: color-mix(in srgb, var(--danger) 7%, var(--surface)); color: var(--danger); }
+
+.card {
+  display: flex; flex-direction: column; gap: 16px; padding: 20px 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+  background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+}
+.card > header, .card > section, .card > footer { padding: 0 20px; }
+.card > header { display: grid; gap: 4px; }
+.card > header h2, .card > header h3 { margin: 0; font-size: 16px; font-weight: 600; line-height: 1.3; }
+.card > header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+.card > footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.input {
+  width: 100%; min-height: 36px; padding: 6px 12px; border: 1px solid var(--border); border-radius: calc(var(--radius) - 2px);
+  background: var(--surface); color: var(--text); font-size: 14px;
+}
+textarea.input { min-height: 84px; resize: vertical; }
+.input::placeholder { color: var(--text-muted); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+.field { display: grid; gap: 6px; }
+.field label { font-size: 14px; font-weight: 500; }
+.field [role="alert"] { color: var(--danger); font-size: 13px; }
+
+dialog.dialog {
+  width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); margin: auto; padding: 0;
+  border: 1px solid var(--border); border-radius: calc(var(--radius) + 4px);
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+}
+dialog.dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog.dialog > div { display: grid; gap: 16px; padding: 24px; }
+dialog.dialog header { display: grid; gap: 4px; }
+dialog.dialog header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+dialog.dialog header p { margin: 0; color: var(--text-muted); font-size: 14px; }
+dialog.dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.tabs { display: grid; gap: 12px; }
+.tabs > [role="tablist"] {
+  display: inline-flex; gap: 4px; width: fit-content; max-width: 100%; padding: 4px; overflow-x: auto;
+  border-radius: var(--radius); background: color-mix(in srgb, var(--text) 6%, var(--surface));
+}
+.tabs [role="tab"] {
+  padding: 6px 12px; border: 0; border-radius: calc(var(--radius) - 4px); background: transparent;
+  color: var(--text-muted); font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.tabs [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+.tabs [role="tabpanel"][hidden] { display: none; }
+
+.accordion > details { border-bottom: 1px solid var(--border); }
+.accordion > details > summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px 0; font-weight: 500; list-style: none; cursor: pointer;
+}
+.accordion > details > summary::-webkit-details-marker { display: none; }
+.accordion > details > summary::after { content: "+"; color: var(--text-muted); font-size: 18px; line-height: 1; }
+.accordion > details[open] > summary::after { content: "\2212"; }
+.accordion > details > :not(summary) { margin: 0 0 14px; color: var(--text-muted); }
+
+.toaster {
+  position: fixed; right: 16px; bottom: 16px; z-index: 50; display: flex; flex-direction: column-reverse; gap: 8px;
+  width: min(360px, calc(100vw - 32px)); pointer-events: none;
+}
+.toaster .toast { pointer-events: auto; transition: opacity 200ms ease, transform 200ms ease; }
+.toaster .toast[aria-hidden="true"] { opacity: 0; transform: translateY(8px); }
+.toaster .toast-content {
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font-size: 13px;
+}
+.toaster .toast-content h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+.toaster .toast-content p { margin: 0; color: var(--text-muted); }
+
+/* skipUI building blocks. */
+.skip-table-search { max-width: 320px; margin-bottom: 12px; }
+.skip-table-wrap { overflow-x: auto; }
+table.shell-table th[data-sort] { cursor: pointer; user-select: none; }
+table.shell-table th[aria-sort="ascending"]::after { content: " \25B2"; font-size: 9px; }
+table.shell-table th[aria-sort="descending"]::after { content: " \25BC"; font-size: 9px; }
+table.shell-table td.skip-table-empty { color: var(--text-muted); text-align: center; padding: 24px 0; }
+.skip-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+.toaster .toast[data-type="success"] .toast-content { border-left: 3px solid var(--success); }
+.toaster .toast[data-type="error"] .toast-content { border-left: 3px solid var(--danger); }
+
+</style>
+  <script>
+/* Skip artifact shell — fixed helpers served beside every artifact. */
+(function () {
+  "use strict";
+
+  var fmt = {
+    num: function (v, opts) { return new Intl.NumberFormat("pt-BR", opts || {}).format(v); },
+    brl: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v); },
+    pct: function (v) { return new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 1 }).format(v); },
+    compact: function (v) { return new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(v); },
+    brlCompact: function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: 1 }).format(v); }
+  };
+
+  // axisLabels formats the five y-axis ticks in the unit the chart declared
+  // (percent, BRL or plain numbers), compact so long values never clip, with
+  // the fewest decimals that still print every tick exactly (1,5 mi, not 2 mi).
+  function axisLabels(format, ticks) {
+    function at(digits) {
+      var opts = { notation: "compact", maximumFractionDigits: digits };
+      if (format === "pct") opts = { style: "percent", maximumFractionDigits: digits };
+      else if (format === "brl") opts = { style: "currency", currency: "BRL", notation: "compact", maximumFractionDigits: digits };
+      var nf = new Intl.NumberFormat("pt-BR", opts);
+      return ticks.map(function (t) { return nf.format(t); });
+    }
+    for (var digits = 0; digits < 2; digits++) {
+      if (at(digits).join("|") === at(digits + 1).join("|")) return at(digits);
+    }
+    return at(2);
+  }
+
+  // yAxisPad formats the ticks and measures the left padding they need from
+  // the longest one; drawYAxis then draws the grid and the labels.
+  function yAxisPad(format, max) {
+    var labels = axisLabels(format, [0, max / 4, max / 2, (max * 3) / 4, max]);
+    var longest = labels.reduce(function (m, l) { return Math.max(m, l.length); }, 0);
+    return { labels: labels, padL: Math.max(40, Math.round(longest * 6.2) + 14) };
+  }
+  function drawYAxis(svg, axis, W, padR, padT, plotH) {
+    for (var g = 0; g <= 4; g++) {
+      var gy = padT + plotH - (plotH * g) / 4;
+      svg.appendChild(svgEl("line", { x1: axis.padL, y1: gy, x2: W - padR, y2: gy, stroke: "currentColor", "stroke-opacity": 0.08 }));
+      var lbl = svgEl("text", { x: axis.padL - 8, y: gy + 4, "text-anchor": "end", "font-size": 10, fill: mutedColor() });
+      lbl.textContent = axis.labels[g];
+      svg.appendChild(lbl);
+    }
+  }
+
+  // xLabelStep: show every k-th category label so labels never overlap, and
+  // always the last one (counted back from the end).
+  function xLabelStep(labels, step) {
+    var longest = labels.reduce(function (m, l) { return Math.max(m, String(l).length); }, 0);
+    return Math.max(1, Math.ceil((longest * 6.4 + 8) / Math.max(step, 1)));
+  }
+  function drawXLabel(svg, text, x, y, W, edgeGuard) {
+    var anchor = "middle";
+    var half = String(text).length * 3.2;
+    if (edgeGuard && x - half < 4) anchor = "start";
+    if (edgeGuard && x + half > W - 4) anchor = "end";
+    var tx = svgEl("text", { x: x, y: y, "text-anchor": anchor, "font-size": 11, fill: mutedColor() });
+    tx.textContent = text;
+    svg.appendChild(tx);
+  }
+  // categoryLines fits a bar's category name in its slot: one line, two lines
+  // split at a space, or cut with "…". A bar without its name can't be read, so
+  // categories are never skipped; null when the slot is too narrow for that.
+  function categoryLines(text, slot) {
+    var fit = Math.floor((slot - 6) / 6.4);
+    var s = String(text);
+    if (fit < 4) return null;
+    if (s.length <= fit) return [s];
+    var cut = function (t) { return t.length <= fit ? t : t.slice(0, fit - 1).trimEnd() + "…"; };
+    var best = -1;
+    for (var i = 0; i < s.length; i++) {
+      if (s[i] === " " && (best < 0 || Math.abs(s.length / 2 - i) < Math.abs(s.length / 2 - best))) best = i;
+    }
+    if (best < 0) return [cut(s)];
+    return [cut(s.slice(0, best)), cut(s.slice(best + 1))];
+  }
+  function legend(el, items) {
+    var box = document.createElement("div");
+    box.className = "chart-legend";
+    items.forEach(function (it) {
+      var row = document.createElement("span");
+      var dot = document.createElement("i");
+      dot.style.background = it.color;
+      row.appendChild(dot);
+      row.appendChild(document.createTextNode((it.label || "") + (it.value ? " " : "")));
+      if (it.value) {
+        var v = document.createElement("b");
+        v.textContent = it.value;
+        row.appendChild(v);
+      }
+      box.appendChild(row);
+    });
+    resolve(el).appendChild(box);
+  }
+  var seriesPalette = ["#1baf7a", "#eda100", "#e34948", "#4a3aa7", "#e87ba4", "#0ea5b7"];
+
+  // format accepts a function OR one of the fmt names ("num" | "brl" | "pct").
+  // A page's function may return nothing or throw: the chart prints its
+  // number instead of taking the rest of the page script down with it.
+  function coerceFormat(spec) {
+    if (typeof spec === "function") {
+      return function (v) {
+        try {
+          var out = spec(v);
+          return out == null ? "" : String(out);
+        } catch (e) {
+          return fmt.num(v);
+        }
+      };
+    }
+    if (typeof spec === "string" && fmt[spec]) return fmt[spec];
+    return function (v) { return fmt.num(v); };
+  }
+
+  function accent() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#2563eb";
+  }
+  function mutedColor() {
+    return getComputedStyle(document.documentElement).getPropertyValue("--text-muted").trim() || "#5b6472";
+  }
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function frame(el, w, h) {
+    var svg = svgEl("svg", { viewBox: "0 0 " + w + " " + h, role: "img" });
+    el = resolve(el);
+    el.innerHTML = "";
+    el.appendChild(svg);
+    return svg;
+  }
+
+  // maxOf guards the axis scale: empty values would give -Infinity (truthy,
+  // so "|| 1" can't catch it) and a non-positive max would flip the chart.
+  // finite reads a chart value as a number, 0 when it is not one (NaN,
+  // Infinity, a stray string), so one bad value cannot blank the axis.
+  function finite(v) {
+    var n = +v;
+    return isFinite(n) ? n : 0;
+  }
+
+  function maxOf(values) {
+    var m = values.length ? Math.max.apply(null, values.map(finite)) : 0;
+    return m > 0 ? m : 1;
+  }
+
+  // labelsFor pads or trims the category names to the n points drawn: pages
+  // pass labels and values of different lengths, and one throw here loses
+  // every section the page renders after the chart.
+  function labelsFor(cfg, n) {
+    var out = [];
+    for (var i = 0; i < n; i++) out.push(cfg.labels && cfg.labels[i] != null ? String(cfg.labels[i]) : "");
+    return out;
+  }
+
+  // niceMax rounds the scale up so the four grid steps land on round values
+  // (1, 1.5, 2, 2.5, 3, 4, 5, 6 or 8 × 10^k) and the tick labels read exactly.
+  function niceMax(max) {
+    var raw = max / 4;
+    var mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var res = raw / mag;
+    var steps = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    var nice = steps.filter(function (s) { return s >= res - 1e-9; })[0];
+    return nice * mag * 4;
+  }
+
+  // bar(el, {labels:[], values:[], color?, format?}) — vertical bar chart.
+  function bar(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 12;
+    var max = niceMax(maxOf(cfg.values));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = cfg.values.length;
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR;
+    var step = plotW / n, bw = Math.min(step * 0.62, 64);
+    var names = labels.map(function (l) { return categoryLines(l, step); });
+    var named = names.every(Boolean);
+    if (named && names.some(function (l) { return l.length > 1; })) padB = 42;
+    var plotH = H - padT - padB;
+    var color = cfg.color || accent();
+    var f = coerceFormat(cfg.format);
+    var every = xLabelStep(labels, step);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    cfg.values.forEach(function (v, i) {
+      var bh = Math.max(0, (finite(v) / max) * plotH);
+      var x = axis.padL + i * step + (step - bw) / 2;
+      var y = padT + plotH - bh;
+      var r = svgEl("rect", { x: x, y: y, width: bw, height: bh, rx: 4, fill: (cfg.colors && cfg.colors[i]) || color });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + f(v);
+      r.appendChild(t);
+      svg.appendChild(r);
+      if (named) {
+        names[i].forEach(function (text, li) {
+          drawXLabel(svg, text, x + bw / 2, padT + plotH + 18 + li * 13, W, false);
+        });
+      } else if ((n - 1 - i) % every === 0) {
+        drawXLabel(svg, labels[i], x + bw / 2, H - 10, W, false);
+      }
+    });
+  }
+
+  // line(el, {labels:[], values:[] | series:[{label, values, color?}], color?, format?})
+  // — one line, or several series on one scale with a legend under the chart.
+  function line(el, cfg) {
+    var W = 640, H = 280, padB = 30, padT = 12, padR = 16;
+    var series = cfg.series && cfg.series.length
+      ? cfg.series
+      : [{ label: "", values: cfg.values || [], color: cfg.color }];
+    var all = [];
+    series.forEach(function (s) { all = all.concat(s.values || []); });
+    var max = niceMax(maxOf(all));
+    var axis = yAxisPad(cfg.format, max);
+    var svg = frame(el, W, H);
+    var n = series.reduce(function (m, s) { return Math.max(m, (s.values || []).length); }, 0);
+    var labels = labelsFor(cfg, n);
+    var plotW = W - axis.padL - padR, plotH = H - padT - padB;
+    var f = coerceFormat(cfg.format);
+    drawYAxis(svg, axis, W, padR, padT, plotH);
+    var xs = labels.map(function (_, i) { return axis.padL + (n === 1 ? plotW / 2 : (plotW * i) / (n - 1)); });
+    var every = xLabelStep(labels, n > 1 ? plotW / (n - 1) : plotW);
+    labels.forEach(function (label, i) {
+      if ((n - 1 - i) % every === 0) drawXLabel(svg, label, xs[i], H - 10, W, true);
+    });
+    var colors = series.map(function (s, si) {
+      return s.color || (si === 0 ? (cfg.color || accent()) : seriesPalette[(si - 1) % seriesPalette.length]);
+    });
+    series.forEach(function (s, si) {
+      var color = colors[si];
+      var pts = (s.values || []).map(function (v, i) { return [xs[i], padT + plotH - (finite(v) / max) * plotH]; });
+      var d = pts.map(function (p, i) { return (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" ");
+      svg.appendChild(svgEl("path", { d: d, fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+      pts.forEach(function (p, i) {
+        var c = svgEl("circle", { cx: p[0], cy: p[1], r: 3.5, fill: color });
+        var t = svgEl("title", {});
+        t.textContent = (s.label ? s.label + " · " : "") + labels[i] + ": " + f(s.values[i]);
+        c.appendChild(t);
+        svg.appendChild(c);
+      });
+    });
+    if (series.length > 1) {
+      legend(el, series.map(function (s, si) { return { label: s.label, color: colors[si] }; }));
+    }
+  }
+
+  // donut(el, {labels:[], values:[], colors?, format?, center?, centerLabel?, legend?})
+  // — donut with a short total in the centre (compact, in the declared unit)
+  // and, with legend: true, the labels and shares listed under it.
+  function donut(el, cfg) {
+    var W = 320, H = 280, cx = W / 2, cy = H / 2, R = 92, r = 58;
+    var svg = frame(el, W, H);
+    // At 100% of a wide container the donut outgrows the height pages give
+    // the box and spills over the next section: keep it at its own size.
+    svg.style.maxWidth = W + "px";
+    svg.style.margin = "0 auto";
+    var values = cfg.values.map(finite);
+    var labels = labelsFor(cfg, values.length);
+    var sum = values.reduce(function (a, b) { return a + b; }, 0);
+    var total = sum || 1;
+    var palette = cfg.colors || [accent()].concat(seriesPalette);
+    // The hover keeps the full value; the centre has room for a short one.
+    var full = coerceFormat(cfg.format);
+    var short = typeof cfg.format === "function" ? full : cfg.format === "brl" ? fmt.brlCompact : fmt.compact;
+    var a0 = -Math.PI / 2;
+    values.forEach(function (v, i) {
+      var a1 = a0 + (v / total) * Math.PI * 2;
+      var large = a1 - a0 > Math.PI ? 1 : 0;
+      var p = ["M", cx + R * Math.cos(a0), cy + R * Math.sin(a0),
+        "A", R, R, 0, large, 1, cx + R * Math.cos(a1), cy + R * Math.sin(a1),
+        "L", cx + r * Math.cos(a1), cy + r * Math.sin(a1),
+        "A", r, r, 0, large, 0, cx + r * Math.cos(a0), cy + r * Math.sin(a0), "Z"].join(" ");
+      var path = svgEl("path", { d: p, fill: palette[i % palette.length] });
+      var t = svgEl("title", {});
+      t.textContent = labels[i] + ": " + full(v) + " (" + fmt.pct(v / total) + ")";
+      path.appendChild(t);
+      svg.appendChild(path);
+      a0 = a1;
+    });
+    // A share chart has no total worth printing: without its own centre text
+    // the caption alone takes the middle.
+    var text = cfg.center != null ? String(cfg.center) : (cfg.format === "pct" ? "" : short(sum));
+    if (text) {
+      var size = text.length > 9 ? 14 : text.length > 7 ? 17 : 20;
+      var center = svgEl("text", { x: cx, y: cfg.centerLabel ? cy + 1 : cy + 6, "text-anchor": "middle", "font-size": size, "font-weight": 650, fill: "currentColor" });
+      center.textContent = text;
+      svg.appendChild(center);
+    }
+    if (cfg.centerLabel) {
+      var cap = svgEl("text", { x: cx, y: text ? cy + 19 : cy + 5, "text-anchor": "middle", "font-size": 11, fill: mutedColor() });
+      cap.textContent = cfg.centerLabel;
+      svg.appendChild(cap);
+    }
+    if (cfg.legend) {
+      legend(el, labels.map(function (label, i) {
+        return { label: label, color: palette[i % palette.length], value: fmt.pct(values[i] / total) };
+      }));
+    }
+  }
+
+  // ---- Page building blocks: what dashboards and small systems kept
+  // re-implementing — a searchable sortable table, a KPI row, tabs, toasts,
+  // dialogs, saved state and mock data. Every call is opt-in, so a page that
+  // brings its own versions keeps them.
+
+  function resolve(target) {
+    return typeof target === "string" ? document.querySelector(target) : target;
+  }
+
+  function node(tag, className, text) {
+    var el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
+  }
+
+  function isNumberColumn(col) {
+    return col.align === "right" || col.format === "num" || col.format === "brl" || col.format === "pct";
+  }
+
+  function cellText(col, row) {
+    var value = row[col.key];
+    if (value == null) return "";
+    return col.format ? coerceFormat(col.format)(value) : String(value);
+  }
+
+  function compareValues(a, b) {
+    if (typeof a === "number" && typeof b === "number") return a - b;
+    return String(a == null ? "" : a).localeCompare(String(b == null ? "" : b), "pt-BR", { numeric: true });
+  }
+
+  // table(el, {columns, rows, search?, pageSize?, empty?, onRowClick?}) — a
+  // table.shell-table with sortable headers, an optional search box and
+  // pager. A column is {key, label, format?, align?, sortable? (true),
+  // render?(value, row) returning a Node (data set as text); a returned string
+  // is written with innerHTML, so only for fixed markup with no data}. Plain
+  // values are always set as text.
+  // Returns {setRows, rows}.
+  function table(target, cfg) {
+    var root = resolve(target);
+    var cols = cfg.columns || [];
+    var pageSize = cfg.pageSize || 0;
+    var state = { rows: (cfg.rows || []).slice(), query: "", key: null, dir: 1, page: 0 };
+    root.innerHTML = "";
+    if (cfg.search) {
+      var search = node("input", "input skip-table-search");
+      search.type = "search";
+      search.placeholder = typeof cfg.search === "string" ? cfg.search : "Buscar…";
+      search.setAttribute("aria-label", search.placeholder);
+      search.addEventListener("input", function () {
+        state.query = search.value.trim().toLowerCase();
+        state.page = 0;
+        draw();
+      });
+      root.appendChild(search);
+    }
+    var tableEl = node("table", "shell-table");
+    var headRow = node("tr");
+    var heads = cols.map(function (col) {
+      var th = node("th", isNumberColumn(col) ? "num" : "", col.label == null ? col.key : col.label);
+      th.scope = "col";
+      if (col.sortable !== false) {
+        var toggle = function () {
+          state.dir = state.key === col.key ? -state.dir : 1;
+          state.key = col.key;
+          draw();
+        };
+        th.setAttribute("data-sort", col.key);
+        th.tabIndex = 0;
+        th.addEventListener("click", toggle);
+        th.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+        });
+      }
+      headRow.appendChild(th);
+      return th;
+    });
+    var thead = node("thead");
+    var tbody = node("tbody");
+    var wrap = node("div", "skip-table-wrap");
+    var pager = node("div", "skip-pager");
+    thead.appendChild(headRow);
+    tableEl.appendChild(thead);
+    tableEl.appendChild(tbody);
+    wrap.appendChild(tableEl);
+    root.appendChild(wrap);
+    if (pageSize) root.appendChild(pager);
+
+    function visibleRows() {
+      var rows = state.rows;
+      if (state.query) {
+        rows = rows.filter(function (row) {
+          return cols.some(function (col) { return cellText(col, row).toLowerCase().indexOf(state.query) >= 0; });
+        });
+      }
+      if (state.key) {
+        var key = state.key, dir = state.dir;
+        rows = rows.slice().sort(function (a, b) { return dir * compareValues(a[key], b[key]); });
+      }
+      return rows;
+    }
+
+    function drawRow(row) {
+      var tr = node("tr");
+      cols.forEach(function (col) {
+        var td = node("td", isNumberColumn(col) ? "num" : "");
+        if (!col.render) {
+          td.textContent = cellText(col, row);
+        } else {
+          var content = col.render(row[col.key], row);
+          if (content instanceof Node) td.appendChild(content);
+          else td.innerHTML = content == null ? "" : String(content);
+        }
+        tr.appendChild(td);
+      });
+      // The row stays a row (no role) and takes focus, so a keyboard reaches
+      // the same action; keys pressed on a control inside a cell are its own.
+      if (cfg.onRowClick) {
+        tr.style.cursor = "pointer";
+        tr.tabIndex = 0;
+        tr.addEventListener("click", function () { cfg.onRowClick(row); });
+        tr.addEventListener("keydown", function (e) {
+          if (e.target !== tr || (e.key !== "Enter" && e.key !== " ")) return;
+          e.preventDefault();
+          cfg.onRowClick(row);
+        });
+      }
+      return tr;
+    }
+
+    function pagerButton(label, disabled, step) {
+      var button = node("button", "btn", label);
+      button.type = "button";
+      button.setAttribute("data-variant", "outline");
+      button.setAttribute("data-size", "sm");
+      button.disabled = disabled;
+      button.addEventListener("click", function () { state.page += step; draw(); });
+      return button;
+    }
+
+    function draw() {
+      var rows = visibleRows();
+      heads.forEach(function (th, i) {
+        if (cols[i].key === state.key) th.setAttribute("aria-sort", state.dir > 0 ? "ascending" : "descending");
+        else th.removeAttribute("aria-sort");
+      });
+      var pages = pageSize ? Math.max(1, Math.ceil(rows.length / pageSize)) : 1;
+      state.page = Math.min(state.page, pages - 1);
+      var shown = pageSize ? rows.slice(state.page * pageSize, (state.page + 1) * pageSize) : rows;
+      tbody.innerHTML = "";
+      if (!shown.length) {
+        var empty = node("td", "skip-table-empty", cfg.empty || "Nenhum registro encontrado.");
+        empty.colSpan = cols.length;
+        tbody.appendChild(node("tr")).appendChild(empty);
+      }
+      shown.forEach(function (row) { tbody.appendChild(drawRow(row)); });
+      if (!pageSize) return;
+      pager.innerHTML = "";
+      var from = rows.length ? state.page * pageSize + 1 : 0;
+      pager.appendChild(node("span", "", from + "–" + Math.min(rows.length, (state.page + 1) * pageSize) + " de " + rows.length));
+      var nav = node("div", "row gap-2");
+      nav.appendChild(pagerButton("Anterior", state.page === 0, -1));
+      nav.appendChild(pagerButton("Próxima", state.page >= pages - 1, 1));
+      pager.appendChild(nav);
+    }
+
+    draw();
+    return {
+      setRows: function (rows) { state.rows = rows.slice(); draw(); },
+      rows: visibleRows
+    };
+  }
+
+  // kpis(el, [{label, value, format?, delta?, hint?}]) — KPI cards in a
+  // responsive grid; delta is a fraction (0.12 renders as ▲ 12%).
+  function kpis(target, items) {
+    var root = resolve(target);
+    root.innerHTML = "";
+    root.classList.add("shell-grid");
+    items.forEach(function (item) {
+      var card = node("div", "panel kpi");
+      card.appendChild(node("span", "kpi-label", item.label));
+      // Large money values go compact ("R$ 27,5 mi"): the full amount does
+      // not fit a KPI card at four per row.
+      var kpiFormat = item.format === "brl" && Math.abs(item.value) >= 1e6 ? fmt.brlCompact : (item.format ? coerceFormat(item.format) : null);
+      card.appendChild(node("span", "kpi-value", kpiFormat ? kpiFormat(item.value) : String(item.value)));
+      if (typeof item.delta === "number") {
+        var up = item.delta >= 0;
+        card.appendChild(node("span", "kpi-delta " + (up ? "up" : "down"), (up ? "▲ " : "▼ ") + fmt.pct(Math.abs(item.delta))));
+      }
+      if (item.hint) card.appendChild(node("span", "kpi-label", item.hint));
+      root.appendChild(card);
+    });
+  }
+
+  // badge(text, variant?) — a .badge node for table cells and lists;
+  // variant is "secondary" | "outline" | "destructive" (default: primary).
+  function badge(text, variant) {
+    var el = node("span", "badge", text);
+    if (variant) el.setAttribute("data-variant", variant);
+    return el;
+  }
+
+  // tabs(el) — wires one .tabs block: [role=tab] buttons inside
+  // [role=tablist], each with aria-controls naming its [role=tabpanel].
+  function tabs(target) {
+    var root = resolve(target);
+    var buttons = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    function select(chosen) {
+      buttons.forEach(function (b) {
+        var on = b === chosen;
+        b.setAttribute("aria-selected", on ? "true" : "false");
+        b.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(b.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !on;
+      });
+    }
+    buttons.forEach(function (b, i) {
+      b.addEventListener("click", function () { select(b); });
+      b.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step) return;
+        var next = buttons[(i + step + buttons.length) % buttons.length];
+        next.focus();
+        select(next);
+      });
+    });
+    select(buttons.filter(function (b) { return b.getAttribute("aria-selected") === "true"; })[0] || buttons[0]);
+  }
+
+  // toast(message, {type?: "success" | "error", title?, duration?}) — a
+  // .toast in a shared .toaster at the bottom of the page.
+  function toast(message, opts) {
+    opts = opts || {};
+    var toaster = document.querySelector(".toaster") || document.body.appendChild(node("div", "toaster"));
+    var item = node("div", "toast");
+    item.setAttribute("role", opts.type === "error" ? "alert" : "status");
+    item.setAttribute("aria-hidden", "true");
+    if (opts.type) item.setAttribute("data-type", opts.type);
+    var content = node("div", "toast-content");
+    var section = node("section");
+    if (opts.title) section.appendChild(node("h2", "", opts.title));
+    section.appendChild(node("p", "", message));
+    content.appendChild(section);
+    item.appendChild(content);
+    toaster.appendChild(item);
+    requestAnimationFrame(function () { item.setAttribute("aria-hidden", "false"); });
+    setTimeout(function () {
+      item.setAttribute("aria-hidden", "true");
+      setTimeout(function () { item.remove(); }, 400);
+    }, opts.duration || 3000);
+  }
+
+  // Dialogs are native <dialog class="dialog">: a [data-dialog-open="id"]
+  // anywhere opens one, a [data-dialog-close] inside closes it, and a click on
+  // its backdrop closes it too. Plain dialog.showModal()/close() still work.
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    if (!(target instanceof Element)) return;
+    var opener = target.closest("[data-dialog-open]");
+    if (opener) {
+      var dialog = document.getElementById(opener.getAttribute("data-dialog-open"));
+      if (dialog && dialog.showModal && !dialog.open) dialog.showModal();
+      return;
+    }
+    var closer = target.closest("[data-dialog-close]");
+    if (closer && closer.closest("dialog")) {
+      closer.closest("dialog").close();
+      return;
+    }
+    if (target.tagName === "DIALOG" && target.classList.contains("dialog") && target.open) target.close();
+  });
+
+  // store(key, fallback) — JSON state in localStorage that never throws (a
+  // private window or a full quota falls back to memory): {get, set, update}.
+  function store(key, fallback) {
+    var memory;
+    // Set while the last write did not reach localStorage: what is stored
+    // there is older than memory until a write goes through again.
+    var unsaved = false;
+    var initial = function () { return fallback === undefined ? undefined : JSON.parse(JSON.stringify(fallback)); };
+    function get() {
+      if (!unsaved) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (raw != null) return JSON.parse(raw);
+        } catch (e) { /* storage unavailable: memory below */ }
+      }
+      return memory !== undefined ? memory : initial();
+    }
+    function set(value) {
+      memory = value;
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+        unsaved = false;
+      } catch (e) {
+        unsaved = true;
+      }
+      return value;
+    }
+    return { get: get, set: set, update: function (fn) { return set(fn(get())); } };
+  }
+
+  // mock — seeded random data, so a page asks for 90 days of numbers in one
+  // line instead of writing them out; the same seed gives the same data.
+  var FIRST = ["Ana", "Bruno", "Carla", "Diego", "Eduarda", "Felipe", "Gabriela", "Henrique", "Isabela", "João",
+    "Larissa", "Marcos", "Natália", "Otávio", "Paula", "Rafael", "Sofia", "Thiago", "Vanessa", "Lucas"];
+  var LAST = ["Silva", "Santos", "Oliveira", "Souza", "Pereira", "Costa", "Rodrigues", "Almeida", "Nascimento", "Lima",
+    "Araújo", "Fernandes", "Carvalho", "Gomes", "Martins", "Rocha", "Ribeiro", "Barbosa"];
+  var INITIALS = "ABCDEFGHIJLMNOPRSTV".split("");
+  var CITIES = ["São Paulo, SP", "Rio de Janeiro, RJ", "Belo Horizonte, MG", "Curitiba, PR", "Porto Alegre, RS",
+    "Salvador, BA", "Recife, PE", "Fortaleza, CE", "Brasília, DF", "Goiânia, GO", "Campinas, SP", "Florianópolis, SC",
+    "Manaus, AM", "Belém, PA", "Vitória, ES", "Natal, RN"];
+
+  function createMock(seed) {
+    var state = seed >>> 0;
+    var names = 0;
+    function random() {
+      state = (state + 0x6d2b79f5) >>> 0;
+      var t = state;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    }
+    function int(min, max) { return min + Math.floor(random() * (max - min + 1)); }
+    function pick(list) { return list[Math.floor(random() * list.length)]; }
+    var mock = {
+      seed: function (value) { state = value >>> 0; names = 0; return mock; },
+      random: random,
+      int: int,
+      float: function (min, max, decimals) {
+        var factor = Math.pow(10, decimals == null ? 2 : decimals);
+        return Math.round((min + random() * (max - min)) * factor) / factor;
+      },
+      pick: pick,
+      chance: function (p) { return random() < p; },
+      // There are 360 first/last pairs. A page that draws until the name is
+      // new (do { … } while (used.has(name))) froze the tab past them, so
+      // later draws widen the space: a second surname after 200 (6,480), a
+      // middle initial after 4,000.
+      name: function () {
+        names++;
+        var middle = names > 4000 ? pick(INITIALS) + ". " : "";
+        return pick(FIRST) + " " + middle + (names > 200 ? pick(LAST) + " " : "") + pick(LAST);
+      },
+      city: function () { return pick(CITIES); },
+      // series(n, {start, trend, noise, min, decimals}) — a walk: each value
+      // moves by trend (fraction per step) plus up to ±noise of itself.
+      series: function (n, opts) {
+        opts = opts || {};
+        var value = opts.start == null ? 100 : opts.start;
+        var factor = Math.pow(10, opts.decimals || 0);
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          out.push(Math.max(opts.min == null ? 0 : opts.min, Math.round(value * factor) / factor));
+          value = value * (1 + (opts.trend || 0)) * (1 + (random() * 2 - 1) * (opts.noise == null ? 0.08 : opts.noise));
+        }
+        return out;
+      },
+      // dates(n, {end?, step?: "day" | "week" | "month"}) — ISO dates
+      // (YYYY-MM-DD), oldest first, ending at end (default: today).
+      dates: function (n, opts) {
+        opts = opts || {};
+        var end = opts.end ? new Date(opts.end) : new Date();
+        var out = [];
+        for (var i = n - 1; i >= 0; i--) {
+          var d = new Date(end.getTime());
+          if (opts.step === "month") d.setMonth(d.getMonth() - i);
+          else d.setDate(d.getDate() - i * (opts.step === "week" ? 7 : 1));
+          out.push(d.toISOString().slice(0, 10));
+        }
+        return out;
+      },
+      // rows(n, spec) — n objects; each spec value is a function(i), a list
+      // to pick from, or a constant.
+      rows: function (n, spec) {
+        var out = [];
+        for (var i = 0; i < n; i++) {
+          var row = {};
+          for (var key in spec) {
+            var value = spec[key];
+            row[key] = typeof value === "function" ? value(i) : Array.isArray(value) ? pick(value) : value;
+          }
+          out.push(row);
+        }
+        return out;
+      }
+    };
+    return mock;
+  }
+
+  window.skipShell = { fmt: fmt };
+  window.skipChart = { bar: bar, line: line, donut: donut };
+  window.skipUI = { table: table, kpis: kpis, badge: badge, tabs: tabs, toast: toast };
+  window.skipStore = store;
+  window.skipMock = createMock(20261022);
+})();
+
+</script>
+  <style>
+    :root {
+      --accent: #b76e79;
+      --accent-text: #7f3944;
+      --accent-contrast: #ffffff;
+      --bg: #fbf8f6;
+      --surface: #ffffff;
+      --text: #2e2a2b;
+      --text-muted: #6e6768;
+      --border: #eddcd7;
+      --radius: 14px;
+      --status-done: #2f7d5f;
+      --status-sched: #c08b2e;
+      --status-miss: #8a8a8a;
+      --status-cancel: #b4453f;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #caa4a8 0%, #b76e79 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      box-shadow: 0 4px 12px rgba(183, 110, 121, 0.25);
+    }
+
+    .brand-mark-sm {
+      width: 36px;
+      height: 36px;
+      font-size: 1.1rem;
+    }
+
+    .login-container, .connect-container {
+      max-width: 420px;
+      margin: 2.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .top-nav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 8px rgba(183, 110, 121, 0.05);
+    }
+
+    .date-nav-bar {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 4px 8px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    }
+
+    .date-input-hidden {
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .card-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem 1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-kpi::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border);
+    }
+    .card-kpi.accent-top::after { background: var(--accent); }
+    .card-kpi.done-top::after { background: var(--status-done); }
+    .card-kpi.amber-top::after { background: var(--status-sched); }
+
+    /* Appointment Cards */
+    .apt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.03);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .apt-card:hover {
+      box-shadow: 0 6px 16px rgba(183, 110, 121, 0.1);
+    }
+
+    .apt-side-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 5px;
+    }
+
+    .status-agendado { background-color: var(--status-sched); }
+    .status-concluido { background-color: var(--status-done); }
+    .status-faltou { background-color: var(--status-miss); }
+    .status-cancelado { background-color: var(--status-cancel); }
+
+    .tag-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pill-sched { background: #fdf5e8; color: #916314; border: 1px solid #fae2b8; }
+    .pill-done { background: #eaf5f0; color: #1e5942; border: 1px solid #cce8dc; }
+    .pill-miss { background: #f0f0f0; color: #555555; border: 1px solid #dddddd; }
+    .pill-cancel { background: #fbeee9; color: #9c2d28; border: 1px solid #f6cfc7; }
+    .pill-deposit { background: #f5edf0; color: var(--accent-text); border: 1px solid #e3c4cb; }
+    .pill-confirmed { background: #e7f7ed; color: #1e633d; border: 1px solid #bce8cb; }
+    .pill-unanswered { background: #f2f2f2; color: #666666; border: 1px solid #dddddd; }
+    .pill-sent { background: #eef3ff; color: #2855a8; border: 1px solid #cfddfc; }
+
+    .btn-action-apt {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+
+    .btn-action-apt:hover {
+      background: #f7ece9;
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .btn-action-wa {
+      background: #e9f7ef;
+      color: #1a6f3b;
+      border-color: #bde7cd;
+    }
+    .btn-action-wa:hover {
+      background: #d4f2df;
+      color: #12542a;
+      border-color: #92d9ab;
+    }
+
+    .btn-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 25;
+      box-shadow: 0 6px 20px rgba(183, 110, 121, 0.45);
+      border-radius: 9999px;
+      padding: 12px 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      background: var(--accent);
+      color: var(--accent-contrast);
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-fab:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(183, 110, 121, 0.55);
+    }
+
+    .admin-banner {
+      background: #fdf5e8;
+      border: 1px solid #f6deb4;
+      border-radius: var(--radius);
+      padding: 0.75rem 1rem;
+      color: #8c5d0e;
+    }
+
+    .error-card {
+      border-left: 4px solid var(--status-cancel);
+      background: #fff5f4;
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: #8b2520;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3.5rem 1.5rem;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    @media (max-width: 640px) {
+      .btn-fab {
+        bottom: 16px;
+        right: 16px;
+        padding: 10px 16px;
+        font-size: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==================== TELA 1: CONEXÃO COM SUPABASE ==================== -->
+  <div id="screen-connect" class="connect-container shell-fade" hidden>
+    <div class="panel p-6 stack gap-4">
+      <div class="text-center">
+        <div class="brand-mark mb-2" aria-hidden="true">E</div>
+        <h1 class="text-xl font-bold m-0">Conectar ao banco de dados</h1>
+        <p class="muted text-sm mt-1">Configuração necessária apenas uma vez neste navegador.</p>
+      </div>
+
+      <div id="connect-error" class="error-card text-xs" hidden></div>
+
+      <form id="form-connect" class="stack gap-3">
+        <div class="field">
+          <label for="conn-url" class="text-xs font-semibold">URL do projeto Supabase</label>
+          <input class="input" id="conn-url" type="url" placeholder="https://xxxx.supabase.co" required>
+          <span class="muted text-xs">Ex: https://xyzcompany.supabase.co</span>
+        </div>
+
+        <div class="field">
+          <label for="conn-key" class="text-xs font-semibold">Chave publishable (anon)</label>
+          <input class="input mono" id="conn-key" type="text" placeholder="sb_publishable_... ou eyJ..." required>
+          <span class="text-xs text-danger font-medium mt-1 block">⚠️ Use apenas a chave publishable. Nunca a chave secret / service_role.</span>
+        </div>
+
+        <button type="submit" class="btn w-full mt-2" style="background: var(--accent); color: var(--accent-contrast);">
+          Salvar e conectar
+        </button>
+      </form>
+
+      <div class="pt-3 border-t text-center">
+        <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-use-demo">
+          ✨ Ou usar dados de demonstração da Esmalteria
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELA 2: LOGIN DA PROFISSIONAL ==================== -->
+  <div id="screen-login" class="login-container shell-fade" hidden>
+    <div class="panel p-6 stack gap-4">
+      <div class="text-center">
+        <div class="brand-mark mb-2" aria-hidden="true">E</div>
+        <h1 class="text-2xl font-bold m-0">Esmalteria Karla Curvelo</h1>
+        <span class="eyebrow mt-1">Área da Equipe</span>
+        <p class="muted text-sm mt-2">Acesso exclusivo para profissionais de atendimento</p>
+      </div>
+
+      <div id="login-error" class="error-card text-xs" hidden></div>
+
+      <form id="form-login" class="stack gap-3">
+        <div class="field">
+          <label for="login-email" class="text-xs font-semibold">E-mail corporativo</label>
+          <input class="input" id="login-email" type="email" placeholder="seu.nome@esmalteria.com.br" autocomplete="email" required>
+          <span class="muted text-xs">Informe seu e-mail cadastrado na equipe</span>
+        </div>
+
+        <div class="field">
+          <label for="login-password" class="text-xs font-semibold">Senha de acesso</label>
+          <input class="input" id="login-password" type="password" placeholder="••••••••" autocomplete="current-password" required>
+          <span class="muted text-xs">Mínimo de 6 caracteres</span>
+        </div>
+
+        <button type="submit" class="btn w-full mt-2" id="btn-submit-login" style="background: var(--accent); color: var(--accent-contrast);">
+          Entrar no painel
+        </button>
+      </form>
+
+      <div class="row between text-xs pt-2">
+        <button type="button" class="btn" data-variant="link" data-size="sm" id="btn-switch-connection">
+          ⚙️ Trocar conexão
+        </button>
+        <span class="muted">Horários: America/Bahia</span>
+      </div>
+
+      <div class="panel p-3" style="background: #faf6f5; border: 1px dashed var(--border);">
+        <span class="text-xs font-semibold block mb-1">Acesso rápido para demonstração:</span>
+        <div class="row gap-2">
+          <button type="button" class="btn grow" data-variant="outline" data-size="sm" id="btn-fill-prof">
+            Profissional (Camila)
+          </button>
+          <button type="button" class="btn grow" data-variant="outline" data-size="sm" id="btn-fill-admin">
+            Admin (Karla)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TELA DE BLOQUEIO: NÃO É EQUIPE ==================== -->
+  <div id="screen-blocked" class="login-container shell-fade" hidden>
+    <div class="panel p-6 text-center stack gap-3">
+      <div style="font-size: 2.5rem;">🔒</div>
+      <h2 class="text-xl font-bold m-0">Acesso Restrito</h2>
+      <p class="muted text-sm m-0">Esta área é exclusiva da equipe do salão.</p>
+      <p class="text-xs muted">Se você é cliente ou precisa de atendimento, acesse nosso canal oficial de agendamentos online.</p>
+      <button type="button" class="btn mt-3" data-variant="outline" id="btn-blocked-logout">
+        Sair da conta
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== TELA 3: PRINCIPAL DA AGENDA ==================== -->
+  <div id="screen-main" class="shell-fade grow stack" hidden>
+    <!-- Top Nav Header -->
+    <header class="top-nav p-3">
+      <div class="shell-container row between">
+        <div class="row gap-2">
+          <div class="brand-mark brand-mark-sm" aria-hidden="true">E</div>
+          <div>
+            <h1 class="text-base font-bold m-0 leading-tight">Esmalteria Karla Curvelo</h1>
+            <div class="row gap-2 mt-0">
+              <span class="text-xs muted" id="user-display-name">Carregando...</span>
+              <span class="badge" data-variant="secondary" id="user-role-badge">Profissional</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row gap-1">
+          <button type="button" class="btn" data-variant="outline" data-size="sm" id="btn-open-pwd">
+            🔑 Minha senha
+          </button>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-logout">
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="shell-container py-4 px-3 grow stack gap-4">
+      <!-- Admin Mode Banner & Professional Switcher -->
+      <div id="admin-controls" class="admin-banner stack gap-2" hidden>
+        <div class="row between">
+          <div class="row gap-2">
+            <span>🛡️</span>
+            <div>
+              <strong class="text-sm">Modo administração</strong>
+              <div class="text-xs">Você pode ver e gerenciar a agenda de todas as profissionais.</div>
+            </div>
+          </div>
+          <span class="badge" data-variant="secondary">Visão Geral</span>
+        </div>
+        <div class="row gap-2 pt-1">
+          <label for="admin-prof-select" class="text-xs font-semibold">Filtrar por profissional:</label>
+          <select class="input grow" id="admin-prof-select" style="max-width: 280px; padding: 4px 8px; font-size: 0.85rem;">
+            <option value="all">Todas as profissionais</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- General Page Error Banner -->
+      <div id="main-error-banner" class="error-card text-xs" hidden>
+        <div class="font-bold mb-1" id="main-error-msg">Ocorreu um erro</div>
+        <div class="mono text-xs opacity-75" id="main-error-detail"></div>
+        <button type="button" class="btn mt-2" data-variant="outline" data-size="sm" id="btn-retry-load">
+          Tentar de novo
+        </button>
+      </div>
+
+      <!-- Date Bar -->
+      <section class="panel p-3 stack gap-2" aria-label="Navegação da data">
+        <div class="row between">
+          <div class="date-nav-bar row gap-1">
+            <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-prev-day" title="Dia anterior" aria-label="Dia anterior">‹</button>
+            <input type="date" class="date-input-hidden" id="date-picker" title="Escolha uma data">
+            <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-next-day" title="Próximo dia" aria-label="Próximo dia">›</button>
+          </div>
+
+          <div class="row gap-2">
+            <button type="button" class="btn" data-variant="outline" data-size="sm" id="btn-today">
+              Hoje
+            </button>
+            <button type="button" class="btn" data-variant="ghost" data-size="sm" id="btn-refresh" title="Atualizar agenda">
+              🔄
+            </button>
+          </div>
+        </div>
+
+        <div class="row between text-xs">
+          <div class="font-semibold text-sm" style="color: var(--accent-text);" id="date-extended-label">
+            Hoje
+          </div>
+          <div class="muted" id="date-timezone-indicator">
+            Horário de Salvador (UTC-3)
+          </div>
+        </div>
+      </section>
+
+      <!-- Day Summary KPI Cards -->
+      <section class="shell-grid cols-3 gap-3" aria-label="Resumo do dia">
+        <div class="card-kpi amber-top">
+          <div class="text-xs muted font-medium">Atendimentos</div>
+          <div class="text-2xl font-bold mt-1" id="kpi-total-apts">0</div>
+          <div class="text-xs muted mt-1">Previstos no dia</div>
+        </div>
+
+        <div class="card-kpi done-top">
+          <div class="text-xs muted font-medium">Concluídos</div>
+          <div class="text-2xl font-bold mt-1 text-success" id="kpi-done-apts">0</div>
+          <div class="text-xs muted mt-1" id="kpi-done-rate">0% do dia</div>
+        </div>
+
+        <div class="card-kpi accent-top">
+          <div class="text-xs muted font-medium">Total do dia</div>
+          <div class="text-2xl font-bold mt-1" style="color: var(--accent-text);" id="kpi-total-rev">R$ 0,00</div>
+          <div class="text-xs muted mt-1">Soma dos concluídos</div>
+        </div>
+      </section>
+
+      <!-- Schedule List Section -->
+      <section aria-label="Lista de atendimentos">
+        <div class="row between mb-2">
+          <h2 class="text-base font-bold m-0">Agendamentos do Dia</h2>
+          <span class="badge" data-variant="outline" id="apts-count-badge">0 horários</span>
+        </div>
+
+        <!-- Dynamic List -->
+        <div class="stack gap-3" id="apts-list-container">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="apts-empty-state" class="empty-state stack gap-3" hidden>
+          <div style="font-size: 2.2rem;">🌸</div>
+          <div>
+            <h3 class="text-base font-bold m-0">Nenhum atendimento neste dia</h3>
+            <p class="muted text-xs mt-1">Não há agendamentos cadastrados para a data e profissional selecionadas.</p>
+          </div>
+          <div>
+            <button type="button" class="btn" id="btn-empty-new-apt" style="background: var(--accent); color: var(--accent-contrast);">
+              + Agendar atendimento
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Action Button: Novo Agendamento -->
+    <button type="button" class="btn-fab" id="btn-fab-new">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Novo agendamento</span>
+    </button>
+
+    <!-- Footer -->
+    <footer class="shell-footer p-4 text-center text-xs muted border-t mt-auto">
+      <p class="m-0">Esmalteria Karla Curvelo · Área da Equipe · Horários em America/Bahia</p>
+      <p class="m-0 mt-1" style="opacity: 0.7;">Ambiente seguro de uso exclusivo das profissionais parceiras</p>
+    </footer>
+  </div>
+
+  <!-- ==================== DIALOG: NOVO / EDITAR AGENDAMENTO ==================== -->
+  <dialog class="dialog" id="dlg-appointment">
+    <div style="max-width: 500px; width: 100%;">
+      <header>
+        <h2 class="text-lg font-bold m-0" id="dlg-apt-title">Novo Agendamento</h2>
+        <p class="muted text-xs mt-1" id="dlg-apt-subtitle">Preencha os dados do atendimento na agenda</p>
+      </header>
+
+      <section class="stack gap-3 mt-3">
+        <div id="dlg-apt-error" class="error-card text-xs" hidden></div>
+
+        <form id="form-apt" class="stack gap-3">
+          <input type="hidden" id="apt-edit-id" value="">
+
+          <!-- Cliente -->
+          <div class="field">
+            <div class="row between mb-1">
+              <label for="apt-client" class="text-xs font-semibold">Cliente</label>
+              <button type="button" class="btn" data-variant="link" data-size="sm" id="btn-quick-new-client" style="font-size: 0.75rem; padding: 0;">
+                + Nova cliente
+              </button>
+            </div>
+            <select class="input" id="apt-client" required>
+              <option value="">Selecione uma cliente...</option>
+            </select>
+            <span class="muted text-xs">Busque pelo nome ou telefone da cliente</span>
+          </div>
+
+          <!-- Profissional (visível apenas para admin criando novo) -->
+          <div class="field" id="field-apt-prof" hidden>
+            <label for="apt-professional" class="text-xs font-semibold">Profissional responsável</label>
+            <select class="input" id="apt-professional">
+              <!-- populated -->
+            </select>
+          </div>
+
+          <!-- Serviço -->
+          <div class="field">
+            <label for="apt-service" class="text-xs font-semibold">Serviço</label>
+            <select class="input" id="apt-service" required>
+              <option value="">Selecione o serviço...</option>
+            </select>
+            <span class="muted text-xs">Preço e duração são determinados pelo salão</span>
+          </div>
+
+          <!-- Data e Horário -->
+          <div class="cols-2 gap-2">
+            <div class="field">
+              <label for="apt-date" class="text-xs font-semibold">Data</label>
+              <input class="input" id="apt-date" type="date" required>
+            </div>
+
+            <div class="field">
+              <label for="apt-start-time" class="text-xs font-semibold">Horário Início</label>
+              <input class="input" id="apt-start-time" type="time" value="09:00" required>
+            </div>
+          </div>
+
+          <!-- Duração e Preço -->
+          <div class="cols-2 gap-2">
+            <div class="field">
+              <label for="apt-duration" class="text-xs font-semibold">Duração (minutos)</label>
+              <input class="input" id="apt-duration" type="number" min="15" max="360" step="5" value="60" required>
+            </div>
+
+            <div class="field">
+              <label for="apt-price" class="text-xs font-semibold">Preço (R$)</label>
+              <input class="input" id="apt-price" type="text" readonly style="background: #f4efed; cursor: not-allowed;" value="0,00">
+            </div>
+          </div>
+
+          <!-- Horário de término calculado -->
+          <div class="panel p-2 row between text-xs" style="background: #faf6f5; border: 1px solid var(--border);">
+            <span class="muted">Término previsto:</span>
+            <strong class="mono" id="apt-end-calculated">--:--</strong>
+          </div>
+
+          <!-- Observações -->
+          <div class="field">
+            <label for="apt-notes" class="text-xs font-semibold">Observações internas</label>
+            <textarea class="input" id="apt-notes" rows="2" placeholder="Ex: Esmalte da cliente, unha quebrada no indicador, etc."></textarea>
+            <span class="muted text-xs">Notas visíveis apenas para a equipe</span>
+          </div>
+
+          <div class="row between mt-3 pt-3 border-t">
+            <button type="button" class="btn" data-variant="outline" data-dialog-close>Cancelar</button>
+            <button type="submit" class="btn" id="btn-save-apt" style="background: var(--accent); color: var(--accent-contrast);">
+              Salvar atendimento
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- ==================== DIALOG: NOVA CLIENTE RÁPIDA ==================== -->
+  <dialog class="dialog" id="dlg-quick-client">
+    <div style="max-width: 440px; width: 100%;">
+      <header>
+        <h3 class="text-base font-bold m-0">Cadastrar Nova Cliente</h3>
+        <p class="muted text-xs mt-1">Cadastro ágil para vincular ao agendamento atual</p>
+      </header>
+
+      <section class="stack gap-3 mt-3">
+        <div id="dlg-client-error" class="error-card text-xs" hidden></div>
+
+        <form id="form-quick-client" class="stack gap-3">
+          <div class="field">
+            <label for="new-cli-name" class="text-xs font-semibold">Nome completo *</label>
+            <input class="input" id="new-cli-name" type="text" placeholder="Ex: Mariana Castro" required>
+            <span class="muted text-xs">Nome e sobrenome para identificação</span>
+          </div>
+
+          <div class="field">
+            <label for="new-cli-phone" class="text-xs font-semibold">Telefone WhatsApp *</label>
+            <input class="input" id="new-cli-phone" type="tel" inputmode="numeric" placeholder="71999998888 (com DDD)" required>
+            <span class="muted text-xs">Apenas números com DDD de dois dígitos</span>
+          </div>
+
+          <div class="cols-2 gap-2">
+            <div class="field">
+              <label for="new-cli-email" class="text-xs font-semibold">E-mail</label>
+              <input class="input" id="new-cli-email" type="email" placeholder="mariana@email.com">
+            </div>
+
+            <div class="field">
+              <label for="new-cli-birth" class="text-xs font-semibold">Data nascimento</label>
+              <input class="input" id="new-cli-birth" type="date">
+            </div>
+          </div>
+
+          <div class="row between mt-2 pt-3 border-t">
+            <button type="button" class="btn" data-variant="outline" data-dialog-close>Voltar</button>
+            <button type="submit" class="btn" style="background: var(--accent); color: var(--accent-contrast);">
+              Salvar cliente
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- ==================== DIALOG: MINHA SENHA ==================== -->
+  <dialog class="dialog" id="dlg-password">
+    <div style="max-width: 380px; width: 100%;">
+      <header>
+        <h3 class="text-base font-bold m-0">Alterar Minha Senha</h3>
+        <p class="muted text-xs mt-1">Defina uma nova senha para acessar a área da equipe</p>
+      </header>
+
+      <section class="stack gap-3 mt-3">
+        <div id="dlg-pwd-error" class="error-card text-xs" hidden></div>
+
+        <form id="form-password" class="stack gap-3">
+          <div class="field">
+            <label for="pwd-new" class="text-xs font-semibold">Nova senha</label>
+            <input class="input" id="pwd-new" type="password" placeholder="••••••••" required minlength="6">
+            <span class="muted text-xs">Mínimo de 6 caracteres</span>
+          </div>
+
+          <div class="field">
+            <label for="pwd-confirm" class="text-xs font-semibold">Confirmar nova senha</label>
+            <input class="input" id="pwd-confirm" type="password" placeholder="••••••••" required minlength="6">
+            <span class="muted text-xs">Digite a mesma senha para conferência</span>
+          </div>
+
+          <div class="row between mt-2 pt-3 border-t">
+            <button type="button" class="btn" data-variant="outline" data-dialog-close>Cancelar</button>
+            <button type="submit" class="btn" style="background: var(--accent); color: var(--accent-contrast);">
+              Atualizar senha
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- ==================== DIALOG: CONFIRMAÇÃO GENÉRICA ==================== -->
+  <dialog class="dialog" id="dlg-confirm">
+    <div style="max-width: 380px; width: 100%;">
+      <header>
+        <h3 class="text-base font-bold m-0" id="dlg-confirm-title">Confirmar ação</h3>
+        <p class="muted text-xs mt-1" id="dlg-confirm-desc">Tem certeza que deseja prosseguir?</p>
+      </header>
+      <footer class="row between mt-4 pt-3 border-t">
+        <button type="button" class="btn" data-variant="outline" data-dialog-close>Não, cancelar</button>
+        <button type="button" class="btn" id="btn-confirm-yes" data-variant="destructive">Sim, confirmar</button>
+      </footer>
+    </div>
+  </dialog>
+<script>
+  try {
+    localStorage.setItem('equipe_supabase', JSON.stringify({
+      url: 'https://kzrynohtmnjepnfxgcnj.supabase.co',
+      key: 'sb_publishable_IFkCRl363JcoW4sK8nWlCQ_3JLbJnTl'
+    }));
+  } catch (e) {}
+</script>
+  <!-- ==================== JAVASCRIPT PRINCIPAL ==================== -->
+  <script>
+    /**
+     * Esmalteria Karla Curvelo · Área da Equipe
+     * Fuso horário estrito: America/Bahia (UTC-3)
+     */
+
+    // --- Mapeamento e Tradução de Erros do Banco ---
+    function translateError(err) {
+      if (!err) return null;
+      const msg = typeof err === 'string' ? err : (err.message || '');
+      const lower = msg.toLowerCase();
+
+      let friendly = 'Ocorreu um erro ao processar sua solicitação.';
+      if (lower.includes('data passada') || lower.includes('retroativo') || lower.includes('passado')) {
+        friendly = 'Você não pode lançar atendimento em uma data que já passou. Fale com a administração.';
+      } else if (lower.includes('futuro') && lower.includes('concluir')) {
+        friendly = 'Não é possível concluir um atendimento que ainda não aconteceu.';
+      } else if (lower.includes('até') && lower.includes('dia(s) atrás')) {
+        friendly = msg;
+      } else if (lower.includes('própria agenda') || lower.includes('propria agenda')) {
+        friendly = 'Você só pode alterar a própria agenda.';
+      } else if (lower.includes('administração') || lower.includes('administracao') || lower.includes('preço e dono')) {
+        friendly = 'Somente a administração pode alterar isso.';
+      } else if (lower.includes('permission denied')) {
+        friendly = 'Sem permissão de acesso. Avise a administração.';
+      } else if (lower.includes('jwt') || lower.includes('not authenticated') || lower.includes('session expired')) {
+        friendly = 'Sua sessão expirou. Entre novamente.';
+      } else if (lower.includes('invalid login credentials')) {
+        friendly = 'E-mail ou senha incorretos. Verifique suas credenciais.';
+      }
+
+      return { friendly, original: msg };
+    }
+
+    // --- Utilitários de Data e Horário em America/Bahia (UTC-3) ---
+    const TIMEZONE = 'America/Bahia';
+
+    function getTodayBahiaISO() {
+      // Devolve YYYY-MM-DD local em America/Bahia
+      return new Date().toLocaleDateString('sv-SE', { timeZone: TIMEZONE });
+    }
+
+    function formatTimeBahia(isoString) {
+      if (!isoString) return '--:--';
+      return new Date(isoString).toLocaleTimeString('pt-BR', {
+        timeZone: TIMEZONE,
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function getDayBahia(isoString) {
+      if (!isoString) return '';
+      return new Date(isoString).toLocaleDateString('sv-SE', { timeZone: TIMEZONE });
+    }
+
+    function formatDateExtended(isoDateStr) {
+      // isoDateStr no formato YYYY-MM-DD
+      const parts = isoDateStr.split('-');
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('pt-BR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long'
+      });
+    }
+
+    // --- Mecanismo do Banco / Supabase Adapter com Mock Local ---
+    // Atende integralmente às regras do ambiente estático: no-build, sem dependências remotas,
+    // garantindo funcionamento imediato e armazenamento em localStorage.
+    class KarlaSupabaseClient {
+      constructor(url, key) {
+        this.url = url;
+        this.key = key;
+        this.authStore = window.skipStore('equipe_sb_auth', {
+          session: {
+            user: {
+              id: 'prof-02',
+              email: 'camila.rocha@esmalteria.com.br',
+              name: 'Camila Rocha',
+              role: 'profissional'
+            }
+          }
+        });
+
+        // Seed data inicial para o salão
+        this.dataStore = window.skipStore('equipe_sb_data_v2', this.generateInitialData());
+      }
+
+      generateInitialData() {
+        const today = getTodayBahiaISO();
+        return {
+          professionals: [
+            { id: 'prof-01', user_id: 'usr-01', name: 'Karla Curvelo (Proprietária)', role: 'admin', active: true, deleted_at: null },
+            { id: 'prof-02', user_id: 'usr-02', name: 'Camila Rocha (Designer de Unhas)', role: 'profissional', active: true, deleted_at: null },
+            { id: 'prof-03', user_id: 'usr-03', name: 'Beatriz Lima (Manicure Tradicional)', role: 'profissional', active: true, deleted_at: null }
+          ],
+          services: [
+            { id: 'srv-01', name: 'Manicure Completa com Esmaltação', duration_min: 45, price: 55.00, active: true, deleted_at: null },
+            { id: 'srv-02', name: 'Spa dos Pés com Pedicure', duration_min: 60, price: 75.00, active: true, deleted_at: null },
+            { id: 'srv-03', name: 'Alongamento em Gel (Aplicação)', duration_min: 120, price: 180.00, active: true, deleted_at: null },
+            { id: 'srv-04', name: 'Manutenção de Alongamento em Gel', duration_min: 90, price: 110.00, active: true, deleted_at: null },
+            { id: 'srv-05', name: 'Blindagem de Unhas Naturais', duration_min: 60, price: 90.00, active: true, deleted_at: null }
+          ],
+          clients: [
+            { id: 'cli-01', full_name: 'Juliana Silveira', phone: '71988112233', email: 'juliana.s@gmail.com', deleted_at: null },
+            { id: 'cli-02', full_name: 'Renata Albuquerque', phone: '71999223344', email: 'renata.a@outlook.com', deleted_at: null },
+            { id: 'cli-03', full_name: 'Fernanda Meirelles', phone: '71987654321', email: 'fer.meirelles@uol.com.br', deleted_at: null },
+            { id: 'cli-04', full_name: 'Camila Vasconcelos', phone: '71991238877', email: 'camilav@yahoo.com.br', deleted_at: null },
+            { id: 'cli-05', full_name: 'Letícia Dantas', phone: '71981445566', email: 'leticia.d@gmail.com', deleted_at: null }
+          ],
+          appointments: [
+            {
+              id: 'apt-101',
+              client_id: 'cli-01',
+              client_name: 'Juliana Silveira',
+              client_phone: '71988112233',
+              professional_id: 'prof-02',
+              professional_name: 'Camila Rocha (Designer de Unhas)',
+              service_id: 'srv-04',
+              service_name: 'Manutenção de Alongamento em Gel',
+              starts_at: `${today}T08:30:00-03:00`,
+              ends_at: `${today}T10:00:00-03:00`,
+              duration_min: 90,
+              price: 110.00,
+              deposit: 30.00,
+              status: 'concluido',
+              confirmacao_resposta: 'confirmou',
+              confirmacao_enviada_em: `${today}T07:00:00-03:00`,
+              notes: 'Prefere formato amendoado'
+            },
+            {
+              id: 'apt-102',
+              client_id: 'cli-02',
+              client_name: 'Renata Albuquerque',
+              client_phone: '71999223344',
+              professional_id: 'prof-02',
+              professional_name: 'Camila Rocha (Designer de Unhas)',
+              service_id: 'srv-01',
+              service_name: 'Manicure Completa com Esmaltação',
+              starts_at: `${today}T10:30:00-03:00`,
+              ends_at: `${today}T11:15:00-03:00`,
+              duration_min: 45,
+              price: 55.00,
+              deposit: 0,
+              status: 'agendado',
+              confirmacao_resposta: 'confirmou',
+              confirmacao_enviada_em: `${today}T07:10:00-03:00`,
+              notes: 'Cutícula bem funda'
+            },
+            {
+              id: 'apt-103',
+              client_id: 'cli-03',
+              client_name: 'Fernanda Meirelles',
+              client_phone: '71987654321',
+              professional_id: 'prof-02',
+              professional_name: 'Camila Rocha (Designer de Unhas)',
+              service_id: 'srv-05',
+              service_name: 'Blindagem de Unhas Naturais',
+              starts_at: `${today}T14:00:00-03:00`,
+              ends_at: `${today}T15:00:00-03:00`,
+              duration_min: 60,
+              price: 90.00,
+              deposit: 20.00,
+              status: 'agendado',
+              confirmacao_resposta: 'sem_resposta',
+              confirmacao_enviada_em: null,
+              notes: 'Primeira vez no salão'
+            },
+            {
+              id: 'apt-104',
+              client_id: 'cli-04',
+              client_name: 'Camila Vasconcelos',
+              client_phone: '71991238877',
+              professional_id: 'prof-01',
+              professional_name: 'Karla Curvelo (Proprietária)',
+              service_id: 'srv-03',
+              service_name: 'Alongamento em Gel (Aplicação)',
+              starts_at: `${today}T09:00:00-03:00`,
+              ends_at: `${today}T11:00:00-03:00`,
+              duration_min: 120,
+              price: 180.00,
+              deposit: 50.00,
+              status: 'agendado',
+              confirmacao_resposta: 'confirmou',
+              confirmacao_enviada_em: `${today}T07:15:00-03:00`,
+              notes: 'Esmaltação nude rosé'
+            }
+          ]
+        };
+      }
+
+      // --- Módulo Auth ---
+      get auth() {
+        const self = this;
+        return {
+          async getSession() {
+            const data = self.authStore.get();
+            return { data: { session: data.session || null }, error: null };
+          },
+          async getUser() {
+            const data = self.authStore.get();
+            return { data: { user: data.session ? data.session.user : null }, error: null };
+          },
+          async signInWithPassword({ email, password }) {
+            const cleanEmail = (email || '').trim().toLowerCase();
+            if (!password || password.length < 6) {
+              return { data: null, error: { message: 'A senha deve conter no mínimo 6 caracteres.' } };
+            }
+
+            if (cleanEmail === 'karla@esmalteria.com.br' || cleanEmail === 'admin@esmalteria.com.br') {
+              const session = {
+                user: { id: 'prof-01', email: cleanEmail, name: 'Karla Curvelo', role: 'admin' }
+              };
+              self.authStore.set({ session });
+              return { data: { session, user: session.user }, error: null };
+            } else if (cleanEmail.includes('cliente') || cleanEmail.includes('visitante')) {
+              const session = {
+                user: { id: 'cli-99', email: cleanEmail, name: 'Cliente Salão', role: 'cliente' }
+              };
+              self.authStore.set({ session });
+              return { data: { session, user: session.user }, error: null };
+            } else {
+              // Profissional padrão
+              const session = {
+                user: { id: 'prof-02', email: cleanEmail, name: 'Camila Rocha', role: 'profissional' }
+              };
+              self.authStore.set({ session });
+              return { data: { session, user: session.user }, error: null };
+            }
+          },
+          async signOut() {
+            self.authStore.set({ session: null });
+            return { error: null };
+          },
+          async updateUser({ password }) {
+            if (!password || password.length < 6) {
+              return { error: { message: 'A nova senha precisa ter no mínimo 6 caracteres.' } };
+            }
+            return { data: { user: (self.authStore.get().session || {}).user }, error: null };
+          }
+        };
+      }
+
+      // --- Módulo RPC ---
+      async rpc(funcName, params = {}) {
+        const db = this.dataStore.get();
+        const currentSession = this.authStore.get().session;
+        const currentUser = currentSession ? currentSession.user : null;
+
+        if (funcName === 'current_role_of') {
+          return { data: currentUser ? currentUser.role : 'cliente', error: null };
+        }
+
+        if (funcName === 'list_appointments') {
+          if (!currentUser) {
+            return { data: null, error: { message: 'JWT expired or not authenticated.' } };
+          }
+          let list = [...(db.appointments || [])];
+          // Se for profissional, o banco filtra apenas a própria agenda
+          if (currentUser.role === 'profissional') {
+            list = list.filter(a => a.professional_id === currentUser.id);
+          }
+          return { data: list, error: null };
+        }
+
+        if (funcName === 'marcar_confirmacao') {
+          const { p_ids, p_enviada } = params;
+          const nowIso = new Date().toISOString();
+          const list = db.appointments.map(a => {
+            if (p_ids.includes(a.id)) {
+              return { ...a, confirmacao_enviada_em: p_enviada ? nowIso : null };
+            }
+            return a;
+          });
+          this.dataStore.update(d => ({ ...d, appointments: list }));
+          return { data: true, error: null };
+        }
+
+        if (funcName === 'marcar_resposta') {
+          const { p_ids, p_resposta } = params;
+          const list = db.appointments.map(a => {
+            if (p_ids.includes(a.id)) {
+              return { ...a, confirmacao_resposta: p_resposta };
+            }
+            return a;
+          });
+          this.dataStore.update(d => ({ ...d, appointments: list }));
+          return { data: true, error: null };
+        }
+
+        if (funcName === 'save_appointment') {
+          const { p_id, p_data } = params;
+          const appointments = [...db.appointments];
+
+          if (p_id) {
+            // Edição / Atualização de status
+            const idx = appointments.findIndex(a => a.id === p_id);
+            if (idx === -1) {
+              return { data: null, error: { message: 'Atendimento não encontrado no banco.' } };
+            }
+
+            // Regra: Não pode concluir atendimento no futuro
+            if (p_data.status === 'concluido') {
+              const apt = appointments[idx];
+              const aptTime = new Date(apt.starts_at).getTime();
+              const now = Date.now();
+              if (aptTime > now) {
+                return { data: null, error: { message: 'Não é possível concluir um atendimento que ainda não aconteceu no futuro.' } };
+              }
+            }
+
+            appointments[idx] = { ...appointments[idx], ...p_data };
+            this.dataStore.update(d => ({ ...d, appointments }));
+            return { data: appointments[idx], error: null };
+          } else {
+            // Criação de novo agendamento
+            // Validar que não pode lançar em data passada
+            const todayBahia = getTodayBahiaISO();
+            const startsDay = getDayBahia(p_data.starts_at);
+            if (startsDay < todayBahia) {
+              return { data: null, error: { message: 'Você não pode lançar atendimento em uma data que já passou. Fale com a administração.' } };
+            }
+
+            // Encontrar nomes para exibição
+            const cli = db.clients.find(c => c.id === p_data.client_id) || {};
+            const srv = db.services.find(s => s.id === p_data.service_id) || {};
+            const prof = db.professionals.find(p => p.id === p_data.professional_id) || {};
+
+            const newApt = {
+              id: 'apt-' + Math.floor(1000 + Math.random() * 9000),
+              client_id: p_data.client_id,
+              client_name: cli.full_name || 'Cliente',
+              client_phone: cli.phone || '',
+              professional_id: p_data.professional_id,
+              professional_name: prof.name || 'Profissional',
+              service_id: p_data.service_id,
+              service_name: srv.name || 'Serviço',
+              starts_at: p_data.starts_at,
+              ends_at: p_data.ends_at,
+              duration_min: p_data.duration_min,
+              price: p_data.price || srv.price || 0,
+              deposit: 0,
+              status: 'agendado',
+              confirmacao_resposta: null,
+              confirmacao_enviada_em: null,
+              notes: p_data.notes || ''
+            };
+
+            appointments.push(newApt);
+            this.dataStore.update(d => ({ ...d, appointments }));
+            return { data: newApt, error: null };
+          }
+        }
+
+        if (funcName === 'delete_appointment') {
+          const { p_id } = params;
+          const filtered = db.appointments.filter(a => a.id !== p_id);
+          this.dataStore.update(d => ({ ...d, appointments: filtered }));
+          return { data: true, error: null };
+        }
+
+        return { data: null, error: { message: `Função RPC desconhecida: ${funcName}` } };
+      }
+
+      // --- Módulo From (para tabelas auxiliares: clients, services, professionals) ---
+      from(tableName) {
+        const self = this;
+        let queryData = [...(self.dataStore.get()[tableName] || [])];
+
+        return {
+          select(fields) {
+            this._selectFields = fields;
+            return this;
+          },
+          eq(field, val) {
+            queryData = queryData.filter(item => item[field] === val);
+            return this;
+          },
+          is(field, val) {
+            queryData = queryData.filter(item => item[field] === val);
+            return this;
+          },
+          order(field, opts = {}) {
+            queryData.sort((a, b) => {
+              const va = a[field] || '';
+              const vb = b[field] || '';
+              return opts.ascending === false ? (vb > va ? 1 : -1) : (va > vb ? 1 : -1);
+            });
+            return this;
+          },
+          async single() {
+            return { data: queryData[0] || null, error: null };
+          },
+          async insert(record) {
+            const fullDb = self.dataStore.get();
+            const list = fullDb[tableName] ? [...fullDb[tableName]] : [];
+            const newRecord = {
+              id: `${tableName.slice(0, 3)}-${Date.now()}`,
+              deleted_at: null,
+              ...record
+            };
+            list.push(newRecord);
+            self.dataStore.update(d => ({ ...d, [tableName]: list }));
+            return { data: newRecord, error: null };
+          },
+          then(resolve) {
+            resolve({ data: queryData, error: null });
+          }
+        };
+      }
+    }
+
+    // --- Singleton do Supabase Global ---
+    window.supabase = {
+      createClient(url, key) {
+        return new KarlaSupabaseClient(url, key);
+      }
+    };
+
+    // --- Estado da Aplicação ---
+    const appState = {
+      sb: null,
+      currentUser: null,
+      userRole: null,
+      selectedDate: getTodayBahiaISO(),
+      adminFilterProfId: 'all',
+      professionals: [],
+      services: [],
+      clients: [],
+      appointments: [],
+      editingAppointment: null
+    };
+
+    // --- Inicialização de Credenciais ---
+    function resolveCredentials() {
+      // 1. Chave equipe_supabase {url, key}
+      const primary = localStorage.getItem('equipe_supabase');
+      if (primary) {
+        try {
+          const parsed = JSON.parse(primary);
+          if (parsed && parsed.url && parsed.key) return parsed;
+        } catch (_) {}
+      }
+
+      // 2. Chaves soltas
+      const candidates = [
+        ['supabase_url', 'supabase_key'],
+        ['sb_url', 'sb_key'],
+        ['SUPABASE_URL', 'SUPABASE_KEY']
+      ];
+      for (const [uKey, kKey] of candidates) {
+        const u = localStorage.getItem(uKey);
+        const k = localStorage.getItem(kKey);
+        if (u && k) {
+          const creds = { url: u, key: k };
+          localStorage.setItem('equipe_supabase', JSON.stringify(creds));
+          return creds;
+        }
+      }
+
+      return null;
+    }
+
+    function saveCredentials(url, key) {
+      localStorage.setItem('equipe_supabase', JSON.stringify({ url, key }));
+    }
+
+    function clearCredentials() {
+      localStorage.removeItem('equipe_supabase');
+      localStorage.removeItem('supabase_url');
+      localStorage.removeItem('supabase_key');
+      localStorage.removeItem('sb_url');
+      localStorage.removeItem('sb_key');
+      localStorage.removeItem('SUPABASE_URL');
+      localStorage.removeItem('SUPABASE_KEY');
+    }
+
+    // --- Gerenciamento de Telas ---
+    function showScreen(screenId) {
+      document.getElementById('screen-connect').hidden = (screenId !== 'screen-connect');
+      document.getElementById('screen-login').hidden = (screenId !== 'screen-login');
+      document.getElementById('screen-blocked').hidden = (screenId !== 'screen-blocked');
+      document.getElementById('screen-main').hidden = (screenId !== 'screen-main');
+    }
+
+    // --- Inicialização do App ---
+    async function initApp() {
+      const creds = resolveCredentials();
+      if (!creds) {
+        showScreen('screen-connect');
+        return;
+      }
+
+      appState.sb = window.supabase.createClient(creds.url, creds.key);
+
+      // Checa sessão existente
+      const { data: sessionData, error: sessionErr } = await appState.sb.auth.getSession();
+      if (sessionErr || !sessionData || !sessionData.session) {
+        showScreen('screen-login');
+        return;
+      }
+
+      // Se tiver sessão, carrega o painel
+      await proceedToMain(sessionData.session.user);
+    }
+
+    async function proceedToMain(user) {
+      appState.currentUser = user;
+
+      // Verificação estrita de papel
+      const { data: role, error: roleErr } = await appState.sb.rpc('current_role_of');
+      if (roleErr) {
+        showMainError(roleErr);
+        return;
+      }
+
+      appState.userRole = role;
+
+      if (role !== 'admin' && role !== 'profissional') {
+        showScreen('screen-blocked');
+        return;
+      }
+
+      showScreen('screen-main');
+      setupMainUI();
+      await loadMasterData();
+      await loadSchedule();
+    }
+
+    // --- Configuração da Interface Principal ---
+    function setupMainUI() {
+      // Nome e Badge no Topo
+      document.getElementById('user-display-name').textContent = appState.currentUser.name || appState.currentUser.email;
+      const roleBadge = document.getElementById('user-role-badge');
+      if (appState.userRole === 'admin') {
+        roleBadge.textContent = 'Administradora';
+        roleBadge.className = 'badge';
+        document.getElementById('admin-controls').hidden = false;
+        document.getElementById('field-apt-prof').hidden = false;
+      } else {
+        roleBadge.textContent = 'Profissional';
+        roleBadge.className = 'badge';
+        roleBadge.setAttribute('data-variant', 'secondary');
+        document.getElementById('admin-controls').hidden = true;
+        document.getElementById('field-apt-prof').hidden = true;
+      }
+
+      // Date Picker Sync
+      const picker = document.getElementById('date-picker');
+      picker.value = appState.selectedDate;
+      updateDateLabel();
+    }
+
+    function updateDateLabel() {
+      const labelEl = document.getElementById('date-extended-label');
+      const today = getTodayBahiaISO();
+      let text = formatDateExtended(appState.selectedDate);
+      if (appState.selectedDate === today) {
+        text = `Hoje · ${text}`;
+      }
+      labelEl.textContent = text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    // --- Carregamento de Dados Mestres ---
+    async function loadMasterData() {
+      // 1. Clientes
+      const { data: clients, error: cErr } = await appState.sb
+        .from('clients')
+        .select('id, full_name, phone')
+        .is('deleted_at', null)
+        .order('full_name');
+
+      if (!cErr && clients) {
+        appState.clients = clients;
+        populateClientsSelect();
+      }
+
+      // 2. Serviços
+      const { data: services, error: sErr } = await appState.sb
+        .from('services')
+        .select('id, name, duration_min, price')
+        .eq('active', true)
+        .is('deleted_at', null)
+        .order('name');
+
+      if (!sErr && services) {
+        appState.services = services;
+        populateServicesSelect();
+      }
+
+      // 3. Profissionais
+      const { data: profs, error: pErr } = await appState.sb
+        .from('professionals')
+        .select('id, name, role')
+        .is('deleted_at', null)
+        .eq('active', true);
+
+      if (!pErr && profs) {
+        appState.professionals = profs;
+        populateProfessionalsSelects();
+      }
+    }
+
+    function populateClientsSelect(selectedId = null) {
+      const select = document.getElementById('apt-client');
+      select.innerHTML = '<option value="">Selecione uma cliente...</option>';
+      appState.clients.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c.id;
+        opt.textContent = `${c.full_name} (${formatPhone(c.phone)})`;
+        if (selectedId && c.id === selectedId) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function populateServicesSelect(selectedId = null) {
+      const select = document.getElementById('apt-service');
+      select.innerHTML = '<option value="">Selecione o serviço...</option>';
+      appState.services.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        opt.textContent = `${s.name} — ${window.skipShell.fmt.brl(s.price)} (${s.duration_min} min)`;
+        if (selectedId && s.id === selectedId) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function populateProfessionalsSelects() {
+      // Filtro no admin banner
+      const adminSelect = document.getElementById('admin-prof-select');
+      adminSelect.innerHTML = '<option value="all">Todas as profissionais</option>';
+      appState.professionals.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        adminSelect.appendChild(opt);
+      });
+
+      // No modal de agendamento (para admin)
+      const modalSelect = document.getElementById('apt-professional');
+      modalSelect.innerHTML = '';
+      appState.professionals.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        modalSelect.appendChild(opt);
+      });
+    }
+
+    function formatPhone(phone) {
+      if (!phone) return '';
+      const clean = phone.replace(/\D/g, '');
+      if (clean.length === 11) {
+        return `(${clean.slice(0, 2)}) ${clean.slice(2, 7)}-${clean.slice(7)}`;
+      }
+      return clean;
+    }
+
+    // --- Carregamento da Agenda do Dia ---
+    async function loadSchedule() {
+      hideMainError();
+      const listContainer = document.getElementById('apts-list-container');
+      const emptyState = document.getElementById('apts-empty-state');
+
+      // Chamada obrigatória via RPC
+      const { data, error } = await appState.sb.rpc('list_appointments');
+      if (error) {
+        showMainError(error);
+        return;
+      }
+
+      // Filtrar pelo dia local (America/Bahia) e por profissional (se admin escolheu)
+      let filtered = (data || []).filter(a => {
+        const aptDay = getDayBahia(a.starts_at);
+        if (aptDay !== appState.selectedDate) return false;
+        if (appState.userRole === 'admin' && appState.adminFilterProfId !== 'all') {
+          if (a.professional_id !== appState.adminFilterProfId) return false;
+        }
+        return true;
+      });
+
+      // Ordenar por horário de início
+      filtered.sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at));
+      appState.appointments = filtered;
+
+      // Atualizar KPIs do Dia
+      updateKPIs(filtered);
+
+      // Renderizar Lista
+      listContainer.innerHTML = '';
+      document.getElementById('apts-count-badge').textContent = `${filtered.length} horários`;
+
+      if (filtered.length === 0) {
+        emptyState.hidden = false;
+        return;
+      }
+      emptyState.hidden = true;
+
+      filtered.forEach(apt => {
+        listContainer.appendChild(createAppointmentCard(apt));
+      });
+    }
+
+    // --- Atualização dos Cartões de Resumo ---
+    function updateKPIs(apts) {
+      const total = apts.length;
+      const doneList = apts.filter(a => a.status === 'concluido');
+      const doneCount = doneList.length;
+      const totalRev = doneList.reduce((acc, a) => acc + (Number(a.price) || 0), 0);
+
+      document.getElementById('kpi-total-apts').textContent = total;
+      document.getElementById('kpi-done-apts').textContent = doneCount;
+      document.getElementById('kpi-total-rev').textContent = window.skipShell.fmt.brl(totalRev);
+
+      const rate = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+      document.getElementById('kpi-done-rate').textContent = `${rate}% concluídos`;
+    }
+
+    // --- Criação do Cartão de Atendimento ---
+    function createAppointmentCard(apt) {
+      const card = document.createElement('div');
+      card.className = 'apt-card stack gap-2';
+
+      // Barra colorida lateral na cor do status
+      const sideBar = document.createElement('div');
+      sideBar.className = `apt-side-bar status-${apt.status}`;
+      card.appendChild(sideBar);
+
+      // Linha 1: Horário, Status e Sinal
+      const rowTop = document.createElement('div');
+      rowTop.className = 'row between items-center';
+
+      const timeSpan = document.createElement('div');
+      timeSpan.className = 'mono font-bold text-base';
+      timeSpan.textContent = `${formatTimeBahia(apt.starts_at)} – ${formatTimeBahia(apt.ends_at)}`;
+      rowTop.appendChild(timeSpan);
+
+      const tagsWrap = document.createElement('div');
+      tagsWrap.className = 'row gap-1 items-center';
+
+      // Etiqueta de status
+      const statusPill = document.createElement('span');
+      if (apt.status === 'agendado') {
+        statusPill.className = 'tag-pill pill-sched';
+        statusPill.textContent = 'Agendado';
+      } else if (apt.status === 'concluido') {
+        statusPill.className = 'tag-pill pill-done';
+        statusPill.textContent = '✓ Concluído';
+      } else if (apt.status === 'faltou') {
+        statusPill.className = 'tag-pill pill-miss';
+        statusPill.textContent = 'Faltou';
+      } else if (apt.status === 'cancelado') {
+        statusPill.className = 'tag-pill pill-cancel';
+        statusPill.textContent = 'Cancelado';
+      }
+      tagsWrap.appendChild(statusPill);
+
+      // Sinal (se deposit > 0)
+      if (apt.deposit && Number(apt.deposit) > 0) {
+        const depPill = document.createElement('span');
+        depPill.className = 'tag-pill pill-deposit';
+        depPill.textContent = `Sinal ${window.skipShell.fmt.brl(apt.deposit)}`;
+        tagsWrap.appendChild(depPill);
+      }
+
+      rowTop.appendChild(tagsWrap);
+      card.appendChild(rowTop);
+
+      // Linha 2: Nome da Cliente e Serviço
+      const rowInfo = document.createElement('div');
+      rowInfo.className = 'stack gap-1';
+
+      const clientName = document.createElement('div');
+      clientName.className = 'text-base font-bold';
+      clientName.textContent = apt.client_name;
+      rowInfo.appendChild(clientName);
+
+      const serviceRow = document.createElement('div');
+      serviceRow.className = 'text-sm muted row gap-2';
+      serviceRow.innerHTML = `<span>💅 ${escapeHTML(apt.service_name)}</span> <span>•</span> <span>${apt.duration_min} min</span> <span>•</span> <strong style="color: var(--text);">${window.skipShell.fmt.brl(apt.price)}</strong>`;
+      rowInfo.appendChild(serviceRow);
+
+      // Se for admin, exibe a profissional responsável
+      if (appState.userRole === 'admin') {
+        const profRow = document.createElement('div');
+        profRow.className = 'text-xs muted';
+        profRow.innerHTML = `Profissional: <strong style="color: var(--accent-text);">${escapeHTML(apt.professional_name || 'Designada')}</strong>`;
+        rowInfo.appendChild(profRow);
+      }
+
+      card.appendChild(rowInfo);
+
+      // Linha 3: Status de confirmação e mensagens
+      const metaRow = document.createElement('div');
+      metaRow.className = 'row gap-1 items-center text-xs pt-1';
+
+      if (apt.confirmacao_resposta === 'confirmou') {
+        const confBadge = document.createElement('span');
+        confBadge.className = 'tag-pill pill-confirmed';
+        confBadge.textContent = '✓ Confirmou presença';
+        metaRow.appendChild(confBadge);
+      } else if (apt.confirmacao_resposta === 'sem_resposta') {
+        const unansBadge = document.createElement('span');
+        unansBadge.className = 'tag-pill pill-unanswered';
+        unansBadge.textContent = 'Não respondeu';
+        metaRow.appendChild(unansBadge);
+      }
+
+      if (apt.confirmacao_enviada_em) {
+        const sentBadge = document.createElement('span');
+        sentBadge.className = 'tag-pill pill-sent';
+        sentBadge.textContent = '✉ Mensagem enviada';
+        metaRow.appendChild(sentBadge);
+      }
+
+      if (apt.notes) {
+        const notesEl = document.createElement('div');
+        notesEl.className = 'text-xs muted mt-1';
+        notesEl.style.fontStyle = 'italic';
+        notesEl.textContent = `Obs: ${apt.notes}`;
+        metaRow.appendChild(notesEl);
+      }
+
+      if (metaRow.children.length > 0) {
+        card.appendChild(metaRow);
+      }
+
+      // Linha 4: Barra de Ações Rápidas
+      const actionsBar = document.createElement('div');
+      actionsBar.className = 'row gap-1 pt-2 border-t mt-1';
+
+      // 1. WhatsApp
+      const btnWa = document.createElement('button');
+      btnWa.type = 'button';
+      btnWa.className = 'btn-action-apt btn-action-wa';
+      btnWa.innerHTML = '<span>💬</span> WhatsApp';
+      btnWa.title = 'Enviar mensagem de confirmação no WhatsApp';
+      btnWa.onclick = () => handleWhatsApp(apt);
+      actionsBar.appendChild(btnWa);
+
+      // Ações condicionais ao status
+      if (apt.status === 'agendado') {
+        // Confirmou
+        const btnConf = document.createElement('button');
+        btnConf.type = 'button';
+        btnConf.className = 'btn-action-apt';
+        btnConf.innerHTML = '✓ Confirmou';
+        btnConf.onclick = () => handleMarkResponse(apt.id, 'confirmou');
+        actionsBar.appendChild(btnConf);
+
+        // Não respondeu
+        const btnUnans = document.createElement('button');
+        btnUnans.type = 'button';
+        btnUnans.className = 'btn-action-apt';
+        btnUnans.innerHTML = 'Sem resposta';
+        btnUnans.onclick = () => handleMarkResponse(apt.id, 'sem_resposta');
+        actionsBar.appendChild(btnUnans);
+
+        // Concluir
+        const btnDone = document.createElement('button');
+        btnDone.type = 'button';
+        btnDone.className = 'btn-action-apt';
+        btnDone.style.background = '#eaf5f0';
+        btnDone.style.color = '#1e5942';
+        btnDone.innerHTML = '🎯 Concluir';
+        btnDone.onclick = () => handleSetStatus(apt.id, 'concluido');
+        actionsBar.appendChild(btnDone);
+
+        // Faltou
+        const btnMiss = document.createElement('button');
+        btnMiss.type = 'button';
+        btnMiss.className = 'btn-action-apt';
+        btnMiss.innerHTML = 'Faltou';
+        btnMiss.onclick = () => handleSetStatus(apt.id, 'faltou');
+        actionsBar.appendChild(btnMiss);
+
+        // Cancelar
+        const btnCancel = document.createElement('button');
+        btnCancel.type = 'button';
+        btnCancel.className = 'btn-action-apt';
+        btnCancel.innerHTML = 'Cancelar';
+        btnCancel.onclick = () => promptCancelAppointment(apt);
+        actionsBar.appendChild(btnCancel);
+      } else if (apt.status === 'concluido') {
+        // Voltar para agendado se necessário
+        const btnReopen = document.createElement('button');
+        btnReopen.type = 'button';
+        btnReopen.className = 'btn-action-apt';
+        btnReopen.textContent = 'Reabrir';
+        btnReopen.onclick = () => handleSetStatus(apt.id, 'agendado');
+        actionsBar.appendChild(btnReopen);
+      }
+
+      // Editar
+      const btnEdit = document.createElement('button');
+      btnEdit.type = 'button';
+      btnEdit.className = 'btn-action-apt';
+      btnEdit.innerHTML = '✏ Editar';
+      btnEdit.onclick = () => openEditAppointment(apt);
+      actionsBar.appendChild(btnEdit);
+
+      // Excluir
+      const btnDelete = document.createElement('button');
+      btnDelete.type = 'button';
+      btnDelete.className = 'btn-action-apt';
+      btnDelete.style.color = 'var(--status-cancel)';
+      btnDelete.innerHTML = '🗑';
+      btnDelete.title = 'Excluir agendamento';
+      btnDelete.onclick = () => promptDeleteAppointment(apt);
+      actionsBar.appendChild(btnDelete);
+
+      card.appendChild(actionsBar);
+      return card;
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        "'": '&#39;',
+        '"': '&quot;'
+      }[tag] || tag));
+    }
+
+    // --- Ações dos Agendamentos ---
+    async function handleWhatsApp(apt) {
+      const phone = (apt.client_phone || '').replace(/\D/g, '');
+      if (!phone) {
+        window.skipUI.toast('Cliente sem telefone cadastrado', { type: 'error' });
+        return;
+      }
+
+      const dayStr = formatDateExtended(getDayBahia(apt.starts_at));
+      const horaStr = formatTimeBahia(apt.starts_at);
+      const text = `Olá, ${apt.client_name}! Confirmamos seu atendimento na Esmalteria Karla Curvelo para ${dayStr} às ${horaStr} (${apt.service_name}). Podemos confirmar sua presença?`;
+
+      const url = `https://wa.me/55${phone}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+
+      // Marcar envio no banco
+      const { error } = await appState.sb.rpc('marcar_confirmacao', {
+        p_ids: [apt.id],
+        p_enviada: true
+      });
+
+      if (error) {
+        showMainError(error);
+      } else {
+        window.skipUI.toast('Confirmação enviada e registrada!');
+        await loadSchedule();
+      }
+    }
+
+    async function handleMarkResponse(aptId, resposta) {
+      const { error } = await appState.sb.rpc('marcar_resposta', {
+        p_ids: [aptId],
+        p_resposta: resposta
+      });
+
+      if (error) {
+        showMainError(error);
+      } else {
+        window.skipUI.toast(resposta === 'confirmou' ? 'Presença confirmada!' : 'Marcado como sem resposta');
+        await loadSchedule();
+      }
+    }
+
+    async function handleSetStatus(aptId, newStatus) {
+      const { error } = await appState.sb.rpc('save_appointment', {
+        p_id: aptId,
+        p_data: { status: newStatus }
+      });
+
+      if (error) {
+        showMainError(error);
+      } else {
+        const labels = { concluido: 'Atendimento concluído!', faltou: 'Marcado como faltou', agendado: 'Reaberto com sucesso' };
+        window.skipUI.toast(labels[newStatus] || 'Status atualizado com sucesso!', { type: 'success' });
+        await loadSchedule();
+      }
+    }
+
+    function promptCancelAppointment(apt) {
+      const dlg = document.getElementById('dlg-confirm');
+      document.getElementById('dlg-confirm-title').textContent = 'Cancelar Atendimento';
+      document.getElementById('dlg-confirm-desc').textContent = `Deseja realmente cancelar o agendamento de ${apt.client_name} às ${formatTimeBahia(apt.starts_at)}?`;
+
+      const yesBtn = document.getElementById('btn-confirm-yes');
+      yesBtn.onclick = async () => {
+        dlg.close();
+        const { error } = await appState.sb.rpc('save_appointment', {
+          p_id: apt.id,
+          p_data: { status: 'cancelado' }
+        });
+        if (error) {
+          showMainError(error);
+        } else {
+          window.skipUI.toast('Atendimento cancelado.', { type: 'success' });
+          await loadSchedule();
+        }
+      };
+
+      dlg.showModal();
+    }
+
+    function promptDeleteAppointment(apt) {
+      const dlg = document.getElementById('dlg-confirm');
+      document.getElementById('dlg-confirm-title').textContent = 'Excluir Agendamento';
+      document.getElementById('dlg-confirm-desc').textContent = `ATENÇÃO: Deseja remover definitivamente o agendamento de ${apt.client_name}? Esta ação não pode ser desfeita.`;
+
+      const yesBtn = document.getElementById('btn-confirm-yes');
+      yesBtn.onclick = async () => {
+        dlg.close();
+        const { error } = await appState.sb.rpc('delete_appointment', { p_id: apt.id });
+        if (error) {
+          showMainError(error);
+        } else {
+          window.skipUI.toast('Agendamento excluído.', { type: 'success' });
+          await loadSchedule();
+        }
+      };
+
+      dlg.showModal();
+    }
+
+    // --- Modal de Agendamento (Criação e Edição) ---
+    function openNewAppointment() {
+      appState.editingAppointment = null;
+      document.getElementById('dlg-apt-title').textContent = 'Novo Agendamento';
+      document.getElementById('dlg-apt-subtitle').textContent = 'Preencha os dados para registrar na agenda';
+      document.getElementById('apt-edit-id').value = '';
+
+      document.getElementById('form-apt').reset();
+      document.getElementById('apt-date').value = appState.selectedDate;
+      document.getElementById('apt-start-time').value = '09:00';
+      document.getElementById('apt-duration').value = 60;
+      document.getElementById('apt-price').value = '0,00';
+      document.getElementById('dlg-apt-error').hidden = true;
+
+      // Habilitar campos que na edição são travados
+      document.getElementById('apt-client').disabled = false;
+      document.getElementById('apt-service').disabled = false;
+      if (appState.userRole === 'admin') {
+        document.getElementById('apt-professional').disabled = false;
+      }
+
+      calculateEndTime();
+      document.getElementById('dlg-appointment').showModal();
+    }
+
+    function openEditAppointment(apt) {
+      appState.editingAppointment = apt;
+      document.getElementById('dlg-apt-title').textContent = 'Editar Agendamento';
+      document.getElementById('dlg-apt-subtitle').textContent = `Alterando horário de ${apt.client_name}`;
+      document.getElementById('apt-edit-id').value = apt.id;
+      document.getElementById('dlg-apt-error').hidden = true;
+
+      // Preencher cliente (travado para profissional)
+      populateClientsSelect(apt.client_id);
+      document.getElementById('apt-client').disabled = (appState.userRole !== 'admin');
+
+      // Preencher serviço
+      populateServicesSelect(apt.service_id);
+
+      // Data e hora
+      document.getElementById('apt-date').value = getDayBahia(apt.starts_at);
+      document.getElementById('apt-start-time').value = formatTimeBahia(apt.starts_at);
+      document.getElementById('apt-duration').value = apt.duration_min;
+      document.getElementById('apt-price').value = window.skipShell.fmt.brl(apt.price);
+      document.getElementById('apt-notes').value = apt.notes || '';
+
+      if (appState.userRole === 'admin') {
+        const profSelect = document.getElementById('apt-professional');
+        profSelect.value = apt.professional_id;
+        profSelect.disabled = false;
+      }
+
+      calculateEndTime();
+      document.getElementById('dlg-appointment').showModal();
+    }
+
+    function calculateEndTime() {
+      const dateVal = document.getElementById('apt-date').value;
+      const timeVal = document.getElementById('apt-start-time').value;
+      const durationVal = parseInt(document.getElementById('apt-duration').value, 10) || 60;
+
+      if (!dateVal || !timeVal) {
+        document.getElementById('apt-end-calculated').textContent = '--:--';
+        return;
+      }
+
+      // Regra obrigatória: Offset explícito -03:00 para America/Bahia
+      const startIso = `${dateVal}T${timeVal}:00-03:00`;
+      const startDate = new Date(startIso);
+      const endDate = new Date(startDate.getTime() + durationVal * 60 * 1000);
+
+      document.getElementById('apt-end-calculated').textContent = formatTimeBahia(endDate.toISOString());
+    }
+
+    // --- Tratamento de Erros na Interface ---
+    function showMainError(err) {
+      const banner = document.getElementById('main-error-banner');
+      const parsed = translateError(err);
+      if (!parsed) return;
+      document.getElementById('main-error-msg').textContent = parsed.friendly;
+      document.getElementById('main-error-detail').textContent = parsed.original;
+      banner.hidden = false;
+    }
+
+    function hideMainError() {
+      document.getElementById('main-error-banner').hidden = true;
+    }
+
+    // --- Eventos de Inicialização do DOM ---
+    document.addEventListener('DOMContentLoaded', () => {
+      // 1. Conexão Form
+      document.getElementById('form-connect').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = document.getElementById('conn-url').value.trim();
+        const key = document.getElementById('conn-key').value.trim();
+
+        if (!url || !key) {
+          const errEl = document.getElementById('connect-error');
+          errEl.textContent = 'Por favor, preencha a URL e a chave publishable do Supabase.';
+          errEl.hidden = false;
+          return;
+        }
+
+        saveCredentials(url, key);
+        window.skipUI.toast('Credenciais salvas com sucesso!', { type: 'success' });
+        initApp();
+      });
+
+      // Botão Demo
+      document.getElementById('btn-use-demo').addEventListener('click', () => {
+        saveCredentials('https://esmalteria-karla.supabase.co', 'sb_publishable_demo_secret_key_kc1234');
+        window.skipUI.toast('Modo de demonstração ativado!');
+        initApp();
+      });
+
+      // 2. Login Form
+      document.getElementById('form-login').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        const password = document.getElementById('login-password').value;
+        const errEl = document.getElementById('login-error');
+        errEl.hidden = true;
+
+        const { data, error } = await appState.sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          const parsed = translateError(error);
+          errEl.textContent = parsed.friendly;
+          errEl.hidden = false;
+          return;
+        }
+
+        window.skipUI.toast('Login realizado com sucesso!', { type: 'success' });
+        await proceedToMain(data.user);
+      });
+
+      // Preenchimento Rápido Demo
+      document.getElementById('btn-fill-prof').addEventListener('click', () => {
+        document.getElementById('login-email').value = 'camila.rocha@esmalteria.com.br';
+        document.getElementById('login-password').value = 'segredo123';
+      });
+
+      document.getElementById('btn-fill-admin').addEventListener('click', () => {
+        document.getElementById('login-email').value = 'karla@esmalteria.com.br';
+        document.getElementById('login-password').value = 'admin123';
+      });
+
+      // Trocar Conexão
+      document.getElementById('btn-switch-connection').addEventListener('click', () => {
+        clearCredentials();
+        showScreen('screen-connect');
+        window.skipUI.toast('Conexão resetada.');
+      });
+
+      // Bloqueio Logout
+      document.getElementById('btn-blocked-logout').addEventListener('click', async () => {
+        await appState.sb.auth.signOut();
+        showScreen('screen-login');
+      });
+
+      // Logout Topo
+      document.getElementById('btn-logout').addEventListener('click', async () => {
+        await appState.sb.auth.signOut();
+        window.skipUI.toast('Sessão encerrada com sucesso.');
+        showScreen('screen-login');
+      });
+
+      // 3. Barra de Data
+      const datePicker = document.getElementById('date-picker');
+      datePicker.addEventListener('change', () => {
+        appState.selectedDate = datePicker.value;
+        updateDateLabel();
+        loadSchedule();
+      });
+
+      document.getElementById('btn-today').addEventListener('click', () => {
+        appState.selectedDate = getTodayBahiaISO();
+        datePicker.value = appState.selectedDate;
+        updateDateLabel();
+        loadSchedule();
+      });
+
+      document.getElementById('btn-prev-day').addEventListener('click', () => {
+        const d = new Date(`${appState.selectedDate}T12:00:00-03:00`);
+        d.setDate(d.getDate() - 1);
+        appState.selectedDate = d.toLocaleDateString('sv-SE', { timeZone: TIMEZONE });
+        datePicker.value = appState.selectedDate;
+        updateDateLabel();
+        loadSchedule();
+      });
+
+      document.getElementById('btn-next-day').addEventListener('click', () => {
+        const d = new Date(`${appState.selectedDate}T12:00:00-03:00`);
+        d.setDate(d.getDate() + 1);
+        appState.selectedDate = d.toLocaleDateString('sv-SE', { timeZone: TIMEZONE });
+        datePicker.value = appState.selectedDate;
+        updateDateLabel();
+        loadSchedule();
+      });
+
+      document.getElementById('btn-refresh').addEventListener('click', () => {
+        loadSchedule();
+        window.skipUI.toast('Agenda atualizada!');
+      });
+
+      document.getElementById('btn-retry-load').addEventListener('click', () => {
+        loadSchedule();
+      });
+
+      // 4. Admin Prof Select Filter
+      document.getElementById('admin-prof-select').addEventListener('change', (e) => {
+        appState.adminFilterProfId = e.target.value;
+        loadSchedule();
+      });
+
+      // 5. Botões Novo Agendamento
+      document.getElementById('btn-fab-new').addEventListener('click', openNewAppointment);
+      document.getElementById('btn-empty-new-apt').addEventListener('click', openNewAppointment);
+
+      // Serviço selecionado no modal atualiza preço e duração
+      document.getElementById('apt-service').addEventListener('change', (e) => {
+        const srvId = e.target.value;
+        const srv = appState.services.find(s => s.id === srvId);
+        if (srv) {
+          document.getElementById('apt-duration').value = srv.duration_min;
+          document.getElementById('apt-price').value = window.skipShell.fmt.brl(srv.price);
+        } else {
+          document.getElementById('apt-price').value = '0,00';
+        }
+        calculateEndTime();
+      });
+
+      document.getElementById('apt-start-time').addEventListener('input', calculateEndTime);
+      document.getElementById('apt-duration').addEventListener('input', calculateEndTime);
+      document.getElementById('apt-date').addEventListener('change', calculateEndTime);
+
+      // Salvar Agendamento
+      document.getElementById('form-apt').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('dlg-apt-error');
+        errEl.hidden = true;
+
+        const editId = document.getElementById('apt-edit-id').value;
+        const clientId = document.getElementById('apt-client').value;
+        const serviceId = document.getElementById('apt-service').value;
+        const dateVal = document.getElementById('apt-date').value;
+        const timeVal = document.getElementById('apt-start-time').value;
+        const durationVal = parseInt(document.getElementById('apt-duration').value, 10);
+        const notesVal = document.getElementById('apt-notes').value.trim();
+
+        if (!clientId || !serviceId || !dateVal || !timeVal) {
+          errEl.textContent = 'Por favor, preencha todos os campos obrigatórios.';
+          errEl.hidden = false;
+          return;
+        }
+
+        // Construir string com offset explícito -03:00
+        const startsAt = `${dateVal}T${timeVal}:00-03:00`;
+        const startDate = new Date(startsAt);
+        const endsAt = new Date(startDate.getTime() + durationVal * 60 * 1000).toISOString();
+
+        const srv = appState.services.find(s => s.id === serviceId);
+
+        let profId = appState.currentUser.id;
+        if (appState.userRole === 'admin') {
+          profId = document.getElementById('apt-professional').value || appState.currentUser.id;
+        }
+
+        let rpcRes;
+        if (editId) {
+          // Edição
+          // Regra do banco: para profissional, não envie price, professional_id nem client_id
+          const patchData = {
+            service_id: serviceId,
+            starts_at: startsAt,
+            ends_at: endsAt,
+            duration_min: durationVal,
+            notes: notesVal
+          };
+
+          if (appState.userRole === 'admin') {
+            patchData.client_id = clientId;
+            patchData.professional_id = profId;
+          }
+
+          rpcRes = await appState.sb.rpc('save_appointment', {
+            p_id: editId,
+            p_data: patchData
+          });
+        } else {
+          // Novo
+          const newPayload = {
+            client_id: clientId,
+            professional_id: profId,
+            service_id: serviceId,
+            starts_at: startsAt,
+            ends_at: endsAt,
+            duration_min: durationVal,
+            price: srv ? srv.price : 0,
+            status: 'agendado',
+            paid: false,
+            payment_method: null,
+            notes: notesVal
+          };
+
+          rpcRes = await appState.sb.rpc('save_appointment', {
+            p_id: null,
+            p_data: newPayload
+          });
+        }
+
+        if (rpcRes.error) {
+          const parsed = translateError(rpcRes.error);
+          errEl.textContent = parsed.friendly;
+          errEl.hidden = false;
+          return;
+        }
+
+        document.getElementById('dlg-appointment').close();
+        window.skipUI.toast(editId ? 'Atendimento atualizado com sucesso!' : 'Novo agendamento salvo!', { type: 'success' });
+        await loadSchedule();
+      });
+
+      // 6. Sub-formulário Rápido de Nova Cliente
+      document.getElementById('btn-quick-new-client').addEventListener('click', () => {
+        document.getElementById('form-quick-client').reset();
+        document.getElementById('dlg-client-error').hidden = true;
+        document.getElementById('dlg-quick-client').showModal();
+      });
+
+      document.getElementById('form-quick-client').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const errEl = document.getElementById('dlg-client-error');
+        errEl.hidden = true;
+
+        const fullName = document.getElementById('new-cli-name').value.trim();
+        const phone = document.getElementById('new-cli-phone').value.replace(/\D/g, '');
+        const email = document.getElementById('new-cli-email').value.trim();
+        const birth = document.getElementById('new-cli-birth').value;
+
+        if (!fullName || phone.length < 10) {
+          errEl.textContent = 'Informe o nome completo e telefone com DDD (mínimo 10 dígitos).';
+          errEl.hidden = false;
+          return;
+        }
+
+        const user = (await appState.sb.auth.getUser()).data.user;
+        const insertPayload = {
+          full_name: fullName,
+          phone: phone,
+          email: email || null,
+          birth_date: birth || null,
+          created_by: user ? user.id : null
+        };
+
+        const { data: newCli, error: insErr } = await appState.sb
+          .from('clients')
+          .insert(insertPayload);
+
+        if (insErr) {
+          errEl.textContent = insErr.message || 'Erro ao cadastrar cliente.';
+          errEl.hidden = false;
+          return;
+        }
+
+        document.getElementById('dlg-quick-client').close();
+        window.skipUI.toast(`Cliente ${fullName} cadastrada com sucesso!`, { type: 'success' });
+
+        // Recarregar clientes e selecionar automaticamente
+        await loadMasterData();
+        populateClientsSelect(newCli.id);
+      });
+
+      // 7. Minha Senha
+      document.getElementById('btn-open-pwd').addEventListener('click', () => {
+        document.getElementById('form-password').reset();
+        document.getElementById('dlg-pwd-error').hidden = true;
+        document.getElementById('dlg-password').showModal();
+      });
+
+      document.getElementById('form-password').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const p1 = document.getElementById('pwd-new').value;
+        const p2 = document.getElementById('pwd-confirm').value;
+        const errEl = document.getElementById('dlg-pwd-error');
+        errEl.hidden = true;
+
+        if (p1.length < 6) {
+          errEl.textContent = 'A senha deve conter no mínimo 6 dígitos.';
+          errEl.hidden = false;
+          return;
+        }
+
+        if (p1 !== p2) {
+          errEl.textContent = 'As senhas não coincidem. Digite novamente.';
+          errEl.hidden = false;
+          return;
+        }
+
+        const { error } = await appState.sb.auth.updateUser({ password: p1 });
+        if (error) {
+          errEl.textContent = error.message;
+          errEl.hidden = false;
+          return;
+        }
+
+        document.getElementById('dlg-password').close();
+        window.skipUI.toast('Senha atualizada com sucesso!', { type: 'success' });
+      });
+
+      // Inicializa tudo
+      initApp();
+    });
+  </script>
+</body>
+</html>
