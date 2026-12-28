@@ -1394,13 +1394,13 @@ async function refreshSession() {
 
 // ---------- Fuso horário ----------
 function todayLocal() { return new Date().toLocaleDateString('sv-SE', { timeZone: TZ }); }
-function localDay(iso) { return String(iso).slice(0, 10); }
-function localTime(iso) { return String(iso).slice(11, 16); }
+function localDay(iso) { return new Date(iso).toLocaleDateString('sv-SE', { timeZone: TZ }); }
+function localTime(iso) { return new Date(iso).toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }); }
 function longDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }); }
 function addDays(d, n) {
-  const dt = new Date(d + 'T12:00:00Z');
-  dt.setUTCDate(dt.getUTCDate() + n);
-  return dt.toISOString().slice(0, 10);
+  const dt = new Date(d + 'T12:00:00-03:00');
+  dt.setTime(dt.getTime() + n * 86400000);
+  return dt.toLocaleDateString('sv-SE', { timeZone: TZ });
 }
 function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 
@@ -1737,11 +1737,8 @@ function updateEndPreview() {
   const dur = Number(document.getElementById('appt-dur').value) || 0;
   const out = document.getElementById('appt-end');
   if (!d || !t) { out.textContent = 'Término: —'; return; }
-  const [hh, mm] = t.split(':').map(Number);
-  const total = hh * 60 + mm + dur;
-  const eh = String(Math.floor(total / 60) % 24).padStart(2, '0');
-  const em = String(total % 60).padStart(2, '0');
-  out.textContent = `Término: ${eh}:${em}`;
+  const start = new Date(`${d}T${t}:00-03:00`).getTime();
+  out.textContent = `Término: ${localTime(new Date(start + dur * 60000).toISOString())}`;
 }
 
 function openApptDialog(appt) {
@@ -1824,13 +1821,8 @@ async function saveAppt() {
   if (!d || !t) { showErr('appt-error', 'Informe data e horário.'); return; }
   if (!dur || dur < 5) { showErr('appt-error', 'Duração inválida.'); return; }
 
-  const startsAt = `${d}T${t}:00`;
-  const [hh, mm] = t.split(':').map(Number);
-  const totalMin = hh * 60 + mm + dur;
-  const dayOffset = Math.floor(totalMin / 1440);
-  const endMin = totalMin % 1440;
-  const endDay = dayOffset ? addDays(d, dayOffset) : d;
-  const endsAt = `${endDay}T${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}:00`;
+  const startsAt = `${d}T${t}:00-03:00`;
+  const endsAt = new Date(new Date(startsAt).getTime() + dur * 60000).toISOString();
   const editing = STATE.editingRow;
 
   let data;
