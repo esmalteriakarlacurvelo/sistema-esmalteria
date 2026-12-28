@@ -5525,6 +5525,47 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 })();
+/* ============================================================
+   FUSO HORÁRIO — grava UTC de verdade e exibe na hora da Bahia
+   ============================================================ */
+(function () {
+  'use strict';
+  var TZ = 'America/Bahia';
+
+  function comFuso(v) {
+    if (typeof v !== 'string' || !v) return v;
+    if (/[+-]\d{2}:?\d{2}$|Z$/i.test(v)) return v;  // já tem fuso
+    return v + '-03:00';                             // sem fuso = hora local
+  }
+
+  // Exibição: converte o instante real para a hora da Bahia
+  window.apptDate = function (a) {
+    try { return new Date(a.starts_at).toLocaleDateString('sv-SE', { timeZone: TZ }); }
+    catch (e) { return String(a.starts_at).slice(0, 10); }
+  };
+  window.apptTime = function (a) {
+    try {
+      return new Date(a.starts_at).toLocaleTimeString('pt-BR',
+        { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return String(a.starts_at).slice(11, 16); }
+  };
+  window.apptStartMin = function (a) {
+    var t = window.apptTime(a).split(':');
+    return Number(t[0]) * 60 + Number(t[1]);
+  };
+
+  // Gravação: acrescenta -03:00 ao horário montado pela tela
+  var original = window.saveRecord;
+  if (typeof original === 'function') {
+    window.saveRecord = function (table, id, payload, bucket, label, statusLabel) {
+      if (table === 'appointments' && payload) {
+        payload.starts_at = comFuso(payload.starts_at);
+        payload.ends_at   = comFuso(payload.ends_at);
+      }
+      return original.call(this, table, id, payload, bucket, label, statusLabel);
+    };
+  }
+})();
 </script>
 </body>
 </html>
