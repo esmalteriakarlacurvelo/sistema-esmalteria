@@ -5345,6 +5345,186 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
   }
 })();
+/* ============================================================
+   SERVIÇOS POR PROFISSIONAL — lista no cadastro da profissional
+   ============================================================ */
+(function () {
+  'use strict';
+  var BOX_ID = 'pro-servicos-box';
+
+  async function carregarServicos() {
+    try {
+      return await api('/rest/v1/services?select=id,name,active,deleted_at&deleted_at=is.null&order=name');
+    } catch (e) { return []; }
+  }
+
+  async function carregarVinculos(proId) {
+    if (!proId) return [];
+    try {
+      var rows = await api('/rest/v1/professional_services?select=service_id&professional_id=eq.' + proId);
+      return (rows || []).map(function (r) { return r.service_id; });
+    } catch (e) {
+      return null;   // tabela ainda não existe no banco
+    }
+  }
+
+  async function montar(proId) {
+    var form = document.getElementById('form-pro');
+    if (!form) return;
+    var antigo = document.getElementById(BOX_ID);
+    if (antigo) antigo.remove();
+
+    var box = h('div', 'field');
+    box.id = BOX_ID;
+    box.style.gridColumn = '1/-1';
+    box.append(h('label', '', 'Serviços que atende'));
+
+    var host = h('div', 'stack gap-1');
+    host.append(h('span', 'helper', 'Carregando…'));
+    box.append(host);
+    box.append(h('span', 'helper', 'Marque só o que ela faz. Se deixar tudo desmarcado, ela atende todos os serviços.'));
+
+    var rodape = form.querySelector('.row.justify-end');
+    if (rodape) form.insertBefore(box, rodape); else form.append(box);
+
+    var servicos = await carregarServicos();
+    var marcados = await carregarVinculos(proId);
+
+    host.replaceChildren();
+    if (marcados === null) {
+      host.append(h('span', 'helper', 'Não consegui ler os vínculos. Rode o SQL de serviços por profissional no Supabase.'));
+      return;
+    }
+    if (!servicos.length) {
+      host.append(h('span', 'helper', 'Nenhum serviço cadastrado ainda.'));
+      return;
+    }
+    servicos.forEach(function (s) {
+      var linha = h('label', 'row gap-2');
+      linha.style.cursor = 'pointer';
+      var cb = h('input');
+      cb.type = 'checkbox';
+      cb.className = 'pro-servico';
+      cb.value = s.id;
+      cb.checked = marcados.indexOf(s.id) >= 0;
+      linha.append(cb, h('span', 'text-sm', s.name + (s.active ? '' : ' (inativo)')));
+      host.append(linha);
+    });
+  }
+
+  // Ao abrir o cadastro, monta a lista já marcada
+  var abrirOriginal = window.openProDialog;
+  if (typeof abrirOriginal === 'function') {
+    window.openProDialog = function (p) {
+      var r = abrirOriginal.apply(this, arguments);
+      try { montar(p ? p.id : null); } catch (e) {}
+      return r;
+    };
+  }
+
+  // Ao salvar, grava os vínculos
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || form.id !== 'form-pro') return;
+
+    var marcados = Array.prototype.slice.call(form.querySelectorAll('.pro-servico'))
+      .filter(function (c) { return c.checked; })
+      .map(function (c) { return c.value; });
+
+    var id = (document.getElementById('pro-id') || {}).value || '';
+    var nome = ((document.getElementById('pro-name') || {}).value || '').trim();
+
+    setTimeout(async function () {
+      try {
+        var proId = id;
+        if (!proId && nome) {
+          var achou = await api('/rest/v1/professionals?select=id&display_name=eq.' + encodeURIComponent(nome) + '&order=created_at.desc&limit=1');
+          proId = achou && achou[0] ? achou[0].id : '';
+        }
+        if (!proId) return;
+
+        await api('/rest/v1/professional_services?professional_id=eq.' + proId, { method: 'DELETE' });
+        if (marcados.length) {
+          await api('/rest/v1/professional_services', {
+            method: 'POST',
+            headers: { Prefer: 'return=minimal' },
+            body: JSON.stringify(marcados.map(function (sid) {
+              return { professional_id: proId, service_id: sid };
+            }))
+          });
+        }
+        window.skipUI.toast('Serviços da profissional atualizados.', { type: 'success' });
+      } catch (err) {
+        showError('Não foi possível salvar os serviços da profissional: ' + err.message);
+      }
+    }, 900);
+  }, true);
+})();
+/* ============================================================
+   LIMITE DE ATENDIMENTOS SIMULTÂNEOS — campo nas Configurações
+   ============================================================ */
+(function () {
+  'use strict';
+  var CAMPO_ID = 'cfg-max-concurrent';
+  var original = window.renderConfig;
+  if (typeof original !== 'function') return;
+
+  window.renderConfig = async function (root) {
+    await original.apply(this, arguments);
+    try { montarCampo(root); } catch (e) {}
+  };
+
+  function montarCampo(root) {
+    var form = root.querySelector('form.field-grid');
+    if (!form || form.querySelector('#' + CAMPO_ID)) return;
+
+    var atual = (state.settings && state.settings.max_concurrent) || 5;
+
+    var input = h('input', 'input');
+    input.id = CAMPO_ID;
+    input.type = 'number';
+    input.min = '1';
+    input.max = '50';
+    input.step = '1';
+    input.value = atual;
+
+    var campo = h('div', 'field',
+      h('label', '', 'Atendimentos simultâneos (limite)'),
+      input,
+      h('span', 'helper',
+        'Quantas clientes podem ser atendidas ao mesmo tempo no salão. ' +
+        'Acima desse número, o horário some da agenda online. ' +
+        'Deixe igual ou maior que o número de profissionais ativas para não bloquear nada.')
+    );
+
+    // insere antes do bloco de horário por dia da semana
+    var ref = null;
+    form.querySelectorAll('.field').forEach(function (f) {
+      var lbl = f.querySelector('label');
+      if (lbl && /dia da semana/i.test(lbl.textContent)) ref = f;
+    });
+    if (ref) form.insertBefore(campo, ref); else form.append(campo);
+
+    // grava o limite junto com o resto das configurações
+    form.addEventListener('submit', async function () {
+      try {
+        var v = parseInt(input.value, 10) || 5;
+        if (v < 1) v = 1;
+        if (!state.useMock) {
+          await api('/rest/v1/settings?id=not.is.null', {
+            method: 'PATCH',
+            headers: { Prefer: 'return=representation' },
+            body: JSON.stringify({ max_concurrent: v })
+          });
+        }
+        state.settings.max_concurrent = v;
+      } catch (e) {
+        if (e.message === '__SESSION_EXPIRED__') return backToLogin();
+        showError(e.message);
+      }
+    });
+  }
+})();
 </script>
 </body>
 </html>
