@@ -5568,6 +5568,8 @@ document.addEventListener('DOMContentLoaded', async () => {
 })();
 /* ============================================================
    SERVIÇO ↔ PROFISSIONAL no modal de agendamento (admin)
+   Busca os vínculos ANTES de abrir o modal e aplica o filtro
+   no mesmo instante, sem passar pela lista completa.
    ============================================================ */
 (function () {
   'use strict';
@@ -5587,7 +5589,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function servicosDe(proId) {
     var l = mapa && mapa[proId];
-    return (l && l.length) ? l : null;
+    return (l && l.length) ? l : null;   // null = sem vínculo, atende todos
   }
   function faz(proId, serviceId) {
     var l = servicosDe(proId);
@@ -5608,7 +5610,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? todos.filter(function (s) { return permitidos.indexOf(s.id) >= 0; })
       : todos;
 
-    // só preserva o serviço fora da lista quando é um agendamento já salvo
     if (manterAtual && atual && !lista.some(function (s) { return s.id === atual; })) {
       var sv = todos.filter(function (s) { return s.id === atual; })[0];
       if (sv) lista = lista.concat([sv]);
@@ -5620,6 +5621,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     if (lista.some(function (s) { return s.id === atual; })) sSel.value = atual;
     else if (lista.length) sSel.value = lista[0].id;
+
+    var aviso = document.getElementById('appt-svc-aviso');
+    if (!aviso) {
+      aviso = h('span', 'helper');
+      aviso.id = 'appt-svc-aviso';
+      aviso.style.color = 'var(--danger)';
+      sSel.parentNode.append(aviso);
+    }
+    aviso.textContent = lista.length ? '' : 'Esta profissional não tem serviços vinculados.';
   }
 
   function filtrarProfissionais(serviceId, manterAtual) {
@@ -5663,20 +5673,37 @@ document.addEventListener('DOMContentLoaded', async () => {
     var sSel = document.getElementById('appt-service');
     var pSel = document.getElementById('appt-pro');
     if (!sSel || !pSel || !mapa) return;
+
     ocupado = true;
     try {
       filtrarServicos(pSel.value, isEdit);
       filtrarProfissionais(sSel.value, isEdit);
       if (!isEdit) sincronizarCampos();
     } finally { ocupado = false; }
+
+    // segunda passada curta: garante que nada do fluxo original sobrescreva depois
+    setTimeout(function () {
+      if (ocupado || !mapa) return;
+      var p2 = document.getElementById('appt-pro');
+      var s2 = document.getElementById('appt-service');
+      if (!p2 || !s2) return;
+      ocupado = true;
+      try {
+        filtrarServicos(p2.value, isEdit);
+        filtrarProfissionais(s2.value, isEdit);
+        if (!isEdit) sincronizarCampos();
+      } finally { ocupado = false; }
+    }, 60);
   }
 
   var original = window.openApptDialog;
   if (typeof original === 'function') {
-    window.openApptDialog = function (opts) {
+    window.openApptDialog = async function (opts) {
       var isEdit = !!(opts && opts.appt);
-      carregarMapa().then(function () { aplicar(isEdit); });
-      return original.apply(this, arguments);
+      await carregarMapa();                 // sempre busca de novo, antes de abrir
+      var r = original.apply(this, arguments);
+      aplicar(isEdit);                      // filtra no mesmo instante em que abre
+      return r;
     };
   }
 
