@@ -5696,6 +5696,109 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 })();
+/* ============================================================
+   HORÁRIO BLOQUEADO — clique abre a lista com opção Desbloquear
+   ============================================================ */
+(function () {
+  'use strict';
+
+  function horaDe(ts) { return String(ts).slice(11, 16); }
+  function diaDe(ts) { return String(ts).slice(0, 10); }
+
+  function blocosNoPonto(dateISO, cel) {
+    var proId = cel.dataset.pro;
+    var ini = timeToMin(cel.dataset.time);
+    return (state.blocks || []).filter(function (b) {
+      if (diaDe(b.starts_at) !== dateISO) return false;
+      if (b.professional_id && b.professional_id !== proId) return false;
+      var bs = timeToMin(horaDe(b.starts_at));
+      var be = timeToMin(horaDe(b.ends_at));
+      return bs <= ini && ini < be;
+    });
+  }
+
+  function abrirLista(dateISO, blocos, cel) {
+    var dlg = document.createElement('dialog');
+    dlg.className = 'dialog';
+
+    var corpo = h('div');
+    corpo.style.maxWidth = '460px';
+    corpo.style.width = '100%';
+
+    var lista = h('div', 'stack gap-2 mt-3');
+
+    blocos.forEach(function (b) {
+      var quem = b.professional_id ? nomeCurto(proById(b.professional_id)) : 'Salão inteiro';
+      var linha = h('div', 'card-soft');
+      linha.style.padding = '12px';
+      linha.append(
+        h('strong', '', horaDe(b.starts_at) + ' – ' + horaDe(b.ends_at)),
+        h('div', 'text-xs muted', quem + (b.reason ? ' · ' + b.reason : ''))
+      );
+
+      var btn = h('button', 'btn', 'Desbloquear');
+      btn.type = 'button';
+      btn.setAttribute('data-variant', 'destructive');
+      btn.setAttribute('data-size', 'sm');
+      btn.addEventListener('click', async function () {
+        btn.disabled = true;
+        try {
+          if (!state.useMock) {
+            await api('/rest/v1/blocks?id=eq.' + b.id, { method: 'DELETE' });
+          }
+          state.blocks = (state.blocks || []).filter(function (x) { return x.id !== b.id; });
+          window.skipUI.toast('Horário liberado.', { type: 'success' });
+          dlg.close(); dlg.remove();
+          await renderSection();
+        } catch (err) {
+          if (err.message === '__SESSION_EXPIRED__') return backToLogin();
+          btn.disabled = false;
+          showError(err.message);
+        }
+      });
+
+      linha.append(h('div', 'row gap-2 mt-2', btn));
+      lista.append(linha);
+    });
+
+    corpo.append(
+      h('header', '', h('h2', '', 'Horário bloqueado'), h('p', 'text-xs muted', fmtDate(dateISO))),
+      lista
+    );
+
+    var novo = h('button', 'btn', 'Bloquear outro horário');
+    novo.type = 'button';
+    novo.setAttribute('data-variant', 'outline');
+    novo.setAttribute('data-size', 'sm');
+    novo.addEventListener('click', function () {
+      dlg.close(); dlg.remove();
+      abrirBloqueioDialog({ date: dateISO, pro: cel.dataset.pro, inicio: cel.dataset.time });
+    });
+
+    var fechar = h('button', 'btn', 'Fechar');
+    fechar.type = 'button';
+    fechar.setAttribute('data-variant', 'ghost');
+    fechar.setAttribute('data-size', 'sm');
+    fechar.addEventListener('click', function () { dlg.close(); dlg.remove(); });
+
+    corpo.append(h('div', 'row gap-2 mt-3', novo, fechar));
+    dlg.append(corpo);
+    document.body.appendChild(dlg);
+    dlg.showModal();
+  }
+
+  document.addEventListener('click', function (e) {
+    if (!e.target || !e.target.closest) return;
+    var cel = e.target.closest('.cal-cell.bloqueado');
+    if (!cel) return;
+    var dateISO = state.agendaDate || todayISO();
+    var blocos = blocosNoPonto(dateISO, cel);
+    if (!blocos.length) return;   // não achou bloqueio: segue o comportamento antigo
+    e.preventDefault();
+    e.stopPropagation();
+    abrirLista(dateISO, blocos, cel);
+  }, true);
+})();
 </script>
 </body>
 </html>
