@@ -1398,9 +1398,9 @@ function localDay(iso) { return new Date(iso).toLocaleDateString('sv-SE', { time
 function localTime(iso) { return new Date(iso).toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }); }
 function longDate(d) { return new Date(d + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }); }
 function addDays(d, n) {
-  const dt = new Date(d + 'T12:00:00-03:00');
-  dt.setTime(dt.getTime() + n * 86400000);
-  return dt.toLocaleDateString('sv-SE', { timeZone: TZ });
+  const dt = new Date(d + 'T12:00:00Z');
+  dt.setUTCDate(dt.getUTCDate() + n);
+  return dt.toISOString().slice(0, 10);
 }
 function brl(v) { return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
 
@@ -1514,6 +1514,24 @@ async function loadBaseData() {
   STATE.payMethods = pays || [];
   STATE.myProfessional = (myProf && myProf[0]) || null;
   STATE.profId = STATE.myProfessional ? STATE.myProfessional.id : null;
+  await loadProfServices(STATE.profId);
+}
+
+async function loadProfServices(profId) {
+  STATE.profServiceIds = [];
+  if (!profId) return;
+  try {
+    const rows = await api(`/rest/v1/professional_services?select=service_id&professional_id=eq.${profId}`);
+    STATE.profServiceIds = (rows || []).map(r => r.service_id);
+  } catch (_) {
+    STATE.profServiceIds = [];
+  }
+}
+
+function servicesForProf(profId) {
+  const ids = profId === STATE.profId ? STATE.profServiceIds : (STATE.profServiceMap && STATE.profServiceMap[profId]) || null;
+  if (!ids || !ids.length) return STATE.services;
+  return STATE.services.filter(s => ids.includes(s.id));
 }
 
 async function loadAppointments() {
@@ -1698,10 +1716,32 @@ function fillClientSelect(filter = '') {
   if (current && [...sel.options].some(o => o.value === current)) sel.value = current;
 }
 
-function fillServiceSelect() {
+function fillServiceSelect(profId, currentServiceId) {
   const sel = document.getElementById('appt-service');
+  const wrap = sel.parentElement;
+  let notice = document.getElementById('appt-service-empty');
+  if (!notice) {
+    notice = document.createElement('p');
+    notice.id = 'appt-service-empty';
+    notice.className = 'err-box hidden';
+    wrap.appendChild(notice);
+  }
+  let list = servicesForProf(profId);
+  if (currentServiceId && !list.some(s => s.id === currentServiceId)) {
+    const extra = STATE.services.find(s => s.id === currentServiceId);
+    if (extra) list = [...list, extra];
+  }
   sel.innerHTML = '';
-  STATE.services.forEach(s => sel.appendChild(new Option(`${s.name} (${s.duration_min} min)`, s.id)));
+  list.forEach(s => sel.appendChild(new Option(`${s.name} (${s.duration_min} min)`, s.id)));
+  if (!list.length) {
+    sel.classList.add('hidden');
+    notice.classList.remove('hidden');
+    notice.textContent = 'Esta profissional não tem serviços configurados. Peça à administração para ajustar em Profissionais.';
+  } else {
+    sel.classList.remove('hidden');
+    notice.classList.add('hidden');
+    if (currentServiceId) sel.value = currentServiceId;
+  }
 }
 
 function fillPaySelect() {
@@ -1737,8 +1777,9 @@ function updateEndPreview() {
   const dur = Number(document.getElementById('appt-dur').value) || 0;
   const out = document.getElementById('appt-end');
   if (!d || !t) { out.textContent = 'Término: —'; return; }
-  const start = new Date(`${d}T${t}:00-03:00`).getTime();
-  out.textContent = `Término: ${localTime(new Date(start + dur * 60000).toISOString())}`;
+  const end = new Date(`${d}T${t}:00-03:00`);
+  end.setMinutes(end.getMinutes() + dur);
+  out.textContent = `Término: ${end.toLocaleTimeString('pt-BR', { timeZone: TZ, hour: '2-digit', minute: '2-digit' })}`;
 }
 
 function openApptDialog(appt) {
@@ -1749,7 +1790,6 @@ function openApptDialog(appt) {
   applyStatusField(appt);
   document.getElementById('appt-client-search').value = '';
   fillClientSelect();
-  fillServiceSelect();
   fillPaySelect();
 
   const profSel = document.getElementById('appt-prof');
@@ -1764,6 +1804,7 @@ function openApptDialog(appt) {
     profText.classList.add('hidden');
     STATE.profList.forEach(p => profSel.appendChild(new Option(p.display_name, p.id)));
   }
+  fillServiceSelect(isProf ? STATE.profId : (appt ? appt.professional_id : profSel.value), appt ? appt.service_id : null);
 
   const priceInput = document.getElementById('appt-price');
   priceInput.readOnly = isProf;
@@ -1773,10 +1814,11 @@ function openApptDialog(appt) {
     document.getElementById('appt-client').value = appt.client_id;
     document.getElementById('appt-service').value = appt.service_id;
     document.getElementById('appt-date').value = localDay(appt.starts_at);
-    document.getElementById('appt-time').value = localTime(appt.starts_at).replace(/^(\d{2}):(\d{2}).*/, '$1:$2');
+    document.getElementById('appt-time').value = localTime(appt.starts_at);
     document.getElementById('appt-dur').value = appt.duration_min;
     priceInput.value = appt.price;
     if (!isProf) profSel.value = appt.professional_id;
+    fillServiceSelect(isProf ? STATE.profId : appt.professional_id, appt.service_id);
     document.getElementById('appt-pay').value = appt.payment_method || '';
     document.getElementById('appt-notes').value = appt.notes || '';
   } else {
@@ -1785,6 +1827,7 @@ function openApptDialog(appt) {
     document.getElementById('appt-dur').value = STATE.services[0] ? STATE.services[0].duration_min : 60;
     priceInput.value = STATE.services[0] ? STATE.services[0].price : 0;
     if (!isProf) profSel.value = STATE.filterProf !== 'all' ? STATE.filterProf : (STATE.profList[0] && STATE.profList[0].id);
+    fillServiceSelect(isProf ? STATE.profId : profSel.value, null);
     document.getElementById('appt-notes').value = '';
   }
   updateEndPreview();
@@ -1792,6 +1835,25 @@ function openApptDialog(appt) {
 }
 
 document.getElementById('appt-client-search').addEventListener('input', e => fillClientSelect(e.target.value));
+document.getElementById('appt-prof').addEventListener('change', async e => {
+  const profId = e.target.value;
+  if (!STATE.profServiceMap) STATE.profServiceMap = {};
+  if (!(profId in STATE.profServiceMap)) {
+    try {
+      const rows = await api(`/rest/v1/professional_services?select=service_id&professional_id=eq.${profId}`);
+      STATE.profServiceMap[profId] = (rows || []).map(r => r.service_id);
+    } catch (_) {
+      STATE.profServiceMap[profId] = [];
+    }
+  }
+  fillServiceSelect(profId, null);
+  const s = STATE.services.find(x => x.id === document.getElementById('appt-service').value);
+  if (s) {
+    document.getElementById('appt-dur').value = s.duration_min;
+    document.getElementById('appt-price').value = s.price;
+    updateEndPreview();
+  }
+});
 document.getElementById('appt-service').addEventListener('change', e => {
   const s = STATE.services.find(x => x.id === e.target.value);
   if (!s) return;
@@ -1813,6 +1875,7 @@ async function saveAppt() {
   const dur = Number(document.getElementById('appt-dur').value);
   const price = Number(document.getElementById('appt-price').value);
   const profId = isProf ? (STATE.profId || STATE.editingRow?.professional_id) : document.getElementById('appt-prof').value;
+  if (!serviceId) { showErr('appt-error', 'Esta profissional não tem serviços configurados. Peça à administração para ajustar em Profissionais.'); return; }
   const pay = document.getElementById('appt-pay').value;
   const notes = document.getElementById('appt-notes').value.trim();
 
@@ -1822,7 +1885,12 @@ async function saveAppt() {
   if (!dur || dur < 5) { showErr('appt-error', 'Duração inválida.'); return; }
 
   const startsAt = `${d}T${t}:00-03:00`;
-  const endsAt = new Date(new Date(startsAt).getTime() + dur * 60000).toISOString();
+  const [hh, mm] = t.split(':').map(Number);
+  const totalMin = hh * 60 + mm + dur;
+  const dayOffset = Math.floor(totalMin / 1440);
+  const endMin = totalMin % 1440;
+  const endDay = dayOffset ? addDays(d, dayOffset) : d;
+  const endsAt = `${endDay}T${String(Math.floor(endMin / 60)).padStart(2, '0')}:${String(endMin % 60).padStart(2, '0')}:00-03:00`;
   const editing = STATE.editingRow;
 
   let data;

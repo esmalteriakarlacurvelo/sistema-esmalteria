@@ -5566,6 +5566,71 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
   }
 })();
+/* ============================================================
+   SERVIÇO ↔ PROFISSIONAL no modal de agendamento (admin)
+   ============================================================ */
+(function () {
+  'use strict';
+  var mapa = null;   // { professional_id: [service_id, ...] }
+
+  async function carregarMapa() {
+    try {
+      var rows = await api('/rest/v1/professional_services?select=professional_id,service_id');
+      var m = {};
+      (rows || []).forEach(function (r) {
+        (m[r.professional_id] = m[r.professional_id] || []).push(r.service_id);
+      });
+      mapa = m;
+    } catch (e) { mapa = {}; }
+  }
+
+  function faz(proId, serviceId) {
+    var lista = mapa && mapa[proId];
+    if (!lista || !lista.length) return true;   // sem vínculo = atende tudo
+    return lista.indexOf(serviceId) >= 0;
+  }
+
+  function ajustar() {
+    var sSel = document.getElementById('appt-service');
+    var pSel = document.getElementById('appt-pro');
+    if (!sSel || !pSel || !mapa) return;
+
+    var svc = sSel.value;
+    var atual = pSel.value;
+
+    var validos = (state.professionals || []).filter(function (p) {
+      return p.active && !p.deleted_at && faz(p.id, svc);
+    });
+
+    pSel.replaceChildren();
+    validos.forEach(function (p) { pSel.append(new Option(nomeCurto(p), p.id)); });
+    if (validos.some(function (p) { return p.id === atual; })) pSel.value = atual;
+
+    var aviso = document.getElementById('appt-pro-aviso');
+    if (!aviso) {
+      aviso = h('span', 'helper');
+      aviso.id = 'appt-pro-aviso';
+      aviso.style.color = 'var(--danger)';
+      pSel.parentNode.append(aviso);
+    }
+    aviso.textContent = validos.length ? ''
+      : 'Nenhuma profissional ativa atende este serviço. Ajuste em Profissionais.';
+  }
+
+  // Atualiza ao abrir o modal e ao trocar o serviço
+  var original = window.openApptDialog;
+  if (typeof original === 'function') {
+    window.openApptDialog = function () {
+      var r = original.apply(this, arguments);
+      carregarMapa().then(ajustar);
+      return r;
+    };
+  }
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'appt-service') ajustar();
+  });
+})();
 </script>
 </body>
 </html>
