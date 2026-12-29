@@ -5568,13 +5568,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 })();
 /* ============================================================
    SERVIÇO ↔ PROFISSIONAL no modal de agendamento (admin)
-   Busca os vínculos ANTES de abrir o modal e aplica o filtro
-   no mesmo instante, sem passar pela lista completa.
    ============================================================ */
 (function () {
   'use strict';
-  var mapa = null;
-  var ocupado = false;
+  var mapa = null, ocupado = false, instalado = false;
+
+  function log(m) { try { console.log('[filtro serviços] ' + m); } catch (e) {} }
 
   async function carregarMapa() {
     try {
@@ -5584,7 +5583,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         (m[r.professional_id] = m[r.professional_id] || []).push(r.service_id);
       });
       mapa = m;
-    } catch (e) { mapa = {}; }
+      log('vínculos lidos: ' + (rows || []).length);
+    } catch (e) {
+      mapa = {};
+      log('ERRO ao ler vínculos: ' + e.message);
+    }
   }
 
   function servicosDe(proId) {
@@ -5621,15 +5624,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     if (lista.some(function (s) { return s.id === atual; })) sSel.value = atual;
     else if (lista.length) sSel.value = lista[0].id;
-
-    var aviso = document.getElementById('appt-svc-aviso');
-    if (!aviso) {
-      aviso = h('span', 'helper');
-      aviso.id = 'appt-svc-aviso';
-      aviso.style.color = 'var(--danger)';
-      sSel.parentNode.append(aviso);
-    }
-    aviso.textContent = lista.length ? '' : 'Esta profissional não tem serviços vinculados.';
   }
 
   function filtrarProfissionais(serviceId, manterAtual) {
@@ -5673,55 +5667,68 @@ document.addEventListener('DOMContentLoaded', async () => {
     var sSel = document.getElementById('appt-service');
     var pSel = document.getElementById('appt-pro');
     if (!sSel || !pSel || !mapa) return;
-
     ocupado = true;
     try {
       filtrarServicos(pSel.value, isEdit);
       filtrarProfissionais(sSel.value, isEdit);
       if (!isEdit) sincronizarCampos();
     } finally { ocupado = false; }
-
-    // segunda passada curta: garante que nada do fluxo original sobrescreva depois
-    setTimeout(function () {
-      if (ocupado || !mapa) return;
-      var p2 = document.getElementById('appt-pro');
-      var s2 = document.getElementById('appt-service');
-      if (!p2 || !s2) return;
-      ocupado = true;
-      try {
-        filtrarServicos(p2.value, isEdit);
-        filtrarProfissionais(s2.value, isEdit);
-        if (!isEdit) sincronizarCampos();
-      } finally { ocupado = false; }
-    }, 60);
   }
 
-  var original = window.openApptDialog;
-  if (typeof original === 'function') {
+  function instalar() {
+    if (instalado) return;
+    instalado = true;
+    log('ATIVO');
+
+    var original = window.openApptDialog;
     window.openApptDialog = async function (opts) {
       var isEdit = !!(opts && opts.appt);
-      await carregarMapa();                 // sempre busca de novo, antes de abrir
+      await carregarMapa();
       var r = original.apply(this, arguments);
-      aplicar(isEdit);                      // filtra no mesmo instante em que abre
+      aplicar(isEdit);
+      setTimeout(function () {
+        if (ocupado || !mapa) return;
+        var p2 = document.getElementById('appt-pro');
+        var s2 = document.getElementById('appt-service');
+        if (!p2 || !s2) return;
+        ocupado = true;
+        try {
+          filtrarServicos(p2.value, isEdit);
+          filtrarProfissionais(s2.value, isEdit);
+          if (!isEdit) sincronizarCampos();
+        } finally { ocupado = false; }
+      }, 80);
       return r;
     };
+
+    document.addEventListener('change', function (e) {
+      if (!e.target || ocupado || !mapa) return;
+      if (e.target.id === 'appt-pro') {
+        ocupado = true;
+        try {
+          filtrarServicos(e.target.value, false);
+          filtrarProfissionais(document.getElementById('appt-service').value, false);
+          sincronizarCampos();
+        } finally { ocupado = false; }
+      } else if (e.target.id === 'appt-service') {
+        ocupado = true;
+        try { filtrarProfissionais(e.target.value, false); }
+        finally { ocupado = false; }
+      }
+    });
   }
 
-  document.addEventListener('change', function (e) {
-    if (!e.target || ocupado || !mapa) return;
-    if (e.target.id === 'appt-pro') {
-      ocupado = true;
-      try {
-        filtrarServicos(e.target.value, false);
-        filtrarProfissionais(document.getElementById('appt-service').value, false);
-        sincronizarCampos();
-      } finally { ocupado = false; }
-    } else if (e.target.id === 'appt-service') {
-      ocupado = true;
-      try { filtrarProfissionais(e.target.value, false); }
-      finally { ocupado = false; }
+  var tentativas = 0;
+  (function esperar() {
+    if (typeof window.openApptDialog === 'function' && typeof window.state === 'object') {
+      instalar(); return;
     }
-  });
+    if (++tentativas > 200) {
+      log('não achei openApptDialog — o bloco está dentro do <script> principal?');
+      return;
+    }
+    setTimeout(esperar, 50);
+  })();
 })();
 /* ============================================================
    HORÁRIO BLOQUEADO — clique abre a lista com opção Desbloquear
