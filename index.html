@@ -5718,15 +5718,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
   }
 
-  var tentativas = 0;
+    var tentativas = 0;
   (function esperar() {
-    if (typeof window.openApptDialog === 'function' && typeof window.state === 'object') {
-      instalar(); return;
-    }
-    if (++tentativas > 200) {
-      log('não achei openApptDialog — o bloco está dentro do <script> principal?');
-      return;
-    }
+    if (typeof window.openApptDialog === 'function') { instalar(); return; }
+    if (++tentativas > 200) { log('não achei openApptDialog'); return; }
     setTimeout(esperar, 50);
   })();
 })();
