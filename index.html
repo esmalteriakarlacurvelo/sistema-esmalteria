@@ -5568,9 +5568,6 @@ document.addEventListener('DOMContentLoaded', async () => {
 })();
 /* ============================================================
    SERVIÇO ↔ PROFISSIONAL no modal de agendamento (admin)
-   Filtra nos dois sentidos:
-     - escolher a profissional  → lista só os serviços dela
-     - escolher o serviço       → lista só as profissionais que fazem
    ============================================================ */
 (function () {
   'use strict';
@@ -5590,24 +5587,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function servicosDe(proId) {
     var l = mapa && mapa[proId];
-    return (l && l.length) ? l : null;      // null = não tem vínculo, atende todos
+    return (l && l.length) ? l : null;
   }
-
   function faz(proId, serviceId) {
     var l = servicosDe(proId);
     return !l || l.indexOf(serviceId) >= 0;
   }
-
   function servicosAtivos() {
     return (state.services || []).filter(function (s) { return s.active && !s.deleted_at; });
   }
 
-  function filtrarServicos(manterAtual) {
+  function filtrarServicos(proId, manterAtual) {
     var sSel = document.getElementById('appt-service');
-    var pSel = document.getElementById('appt-pro');
-    if (!sSel || !pSel || !mapa) return;
+    if (!sSel || !mapa) return;
 
-    var proId = pSel.value;
     var atual = sSel.value;
     var permitidos = servicosDe(proId);
     var todos = servicosAtivos();
@@ -5615,7 +5608,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       ? todos.filter(function (s) { return permitidos.indexOf(s.id) >= 0; })
       : todos;
 
-    // ao abrir um agendamento existente, o serviço gravado não pode sumir
+    // só preserva o serviço fora da lista quando é um agendamento já salvo
     if (manterAtual && atual && !lista.some(function (s) { return s.id === atual; })) {
       var sv = todos.filter(function (s) { return s.id === atual; })[0];
       if (sv) lista = lista.concat([sv]);
@@ -5626,23 +5619,27 @@ document.addEventListener('DOMContentLoaded', async () => {
       sSel.append(new Option(s.name + ' (' + s.duration_min + ' min)', s.id));
     });
     if (lista.some(function (s) { return s.id === atual; })) sSel.value = atual;
+    else if (lista.length) sSel.value = lista[0].id;
   }
 
-  function filtrarProfissionais() {
-    var sSel = document.getElementById('appt-service');
+  function filtrarProfissionais(serviceId, manterAtual) {
     var pSel = document.getElementById('appt-pro');
-    if (!sSel || !pSel || !mapa) return;
+    if (!pSel || !mapa) return;
 
-    var svc = sSel.value;
     var atual = pSel.value;
-
     var validos = (state.professionals || []).filter(function (p) {
-      return p.active && !p.deleted_at && faz(p.id, svc);
+      return p.active && !p.deleted_at && faz(p.id, serviceId);
     });
+
+    if (manterAtual && atual && !validos.some(function (p) { return p.id === atual; })) {
+      var p = (state.professionals || []).filter(function (x) { return x.id === atual; })[0];
+      if (p) validos = validos.concat([p]);
+    }
 
     pSel.replaceChildren();
     validos.forEach(function (p) { pSel.append(new Option(nomeCurto(p), p.id)); });
     if (validos.some(function (p) { return p.id === atual; })) pSel.value = atual;
+    else if (validos.length) pSel.value = validos[0].id;
 
     var aviso = document.getElementById('appt-pro-aviso');
     if (!aviso) {
@@ -5656,40 +5653,47 @@ document.addEventListener('DOMContentLoaded', async () => {
       : 'Nenhuma profissional ativa atende este serviço. Ajuste em Profissionais.';
   }
 
-  function aoAbrir() {
-    if (!mapa) return;
-    ocupado = true;
-    try { filtrarServicos(true); filtrarProfissionais(); }
-    finally { ocupado = false; }
+  function sincronizarCampos() {
+    var sSel = document.getElementById('appt-service');
+    if (!sSel || !sSel.value) return;
+    sSel.dispatchEvent(new Event('change', { bubbles: true }));
   }
 
-  function aoTrocarProfissional() {
-    if (ocupado || !mapa) return;
+  function aplicar(isEdit) {
+    var sSel = document.getElementById('appt-service');
+    var pSel = document.getElementById('appt-pro');
+    if (!sSel || !pSel || !mapa) return;
     ocupado = true;
-    try { filtrarServicos(false); filtrarProfissionais(); }
-    finally { ocupado = false; }
-  }
-
-  function aoTrocarServico() {
-    if (ocupado || !mapa) return;
-    ocupado = true;
-    try { filtrarProfissionais(); filtrarServicos(false); }
-    finally { ocupado = false; }
+    try {
+      filtrarServicos(pSel.value, isEdit);
+      filtrarProfissionais(sSel.value, isEdit);
+      if (!isEdit) sincronizarCampos();
+    } finally { ocupado = false; }
   }
 
   var original = window.openApptDialog;
   if (typeof original === 'function') {
-    window.openApptDialog = function () {
-      var r = original.apply(this, arguments);
-      carregarMapa().then(aoAbrir);
-      return r;
+    window.openApptDialog = function (opts) {
+      var isEdit = !!(opts && opts.appt);
+      carregarMapa().then(function () { aplicar(isEdit); });
+      return original.apply(this, arguments);
     };
   }
 
   document.addEventListener('change', function (e) {
-    if (!e.target) return;
-    if (e.target.id === 'appt-pro') aoTrocarProfissional();
-    else if (e.target.id === 'appt-service') aoTrocarServico();
+    if (!e.target || ocupado || !mapa) return;
+    if (e.target.id === 'appt-pro') {
+      ocupado = true;
+      try {
+        filtrarServicos(e.target.value, false);
+        filtrarProfissionais(document.getElementById('appt-service').value, false);
+        sincronizarCampos();
+      } finally { ocupado = false; }
+    } else if (e.target.id === 'appt-service') {
+      ocupado = true;
+      try { filtrarProfissionais(e.target.value, false); }
+      finally { ocupado = false; }
+    }
   });
 })();
 </script>
