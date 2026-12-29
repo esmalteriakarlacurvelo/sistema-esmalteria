@@ -5568,10 +5568,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 })();
 /* ============================================================
    SERVIÇO ↔ PROFISSIONAL no modal de agendamento (admin)
+   Filtra nos dois sentidos:
+     - escolher a profissional  → lista só os serviços dela
+     - escolher o serviço       → lista só as profissionais que fazem
    ============================================================ */
 (function () {
   'use strict';
-  var mapa = null;   // { professional_id: [service_id, ...] }
+  var mapa = null;
+  var ocupado = false;
 
   async function carregarMapa() {
     try {
@@ -5584,13 +5588,47 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (e) { mapa = {}; }
   }
 
-  function faz(proId, serviceId) {
-    var lista = mapa && mapa[proId];
-    if (!lista || !lista.length) return true;   // sem vínculo = atende tudo
-    return lista.indexOf(serviceId) >= 0;
+  function servicosDe(proId) {
+    var l = mapa && mapa[proId];
+    return (l && l.length) ? l : null;      // null = não tem vínculo, atende todos
   }
 
-  function ajustar() {
+  function faz(proId, serviceId) {
+    var l = servicosDe(proId);
+    return !l || l.indexOf(serviceId) >= 0;
+  }
+
+  function servicosAtivos() {
+    return (state.services || []).filter(function (s) { return s.active && !s.deleted_at; });
+  }
+
+  function filtrarServicos(manterAtual) {
+    var sSel = document.getElementById('appt-service');
+    var pSel = document.getElementById('appt-pro');
+    if (!sSel || !pSel || !mapa) return;
+
+    var proId = pSel.value;
+    var atual = sSel.value;
+    var permitidos = servicosDe(proId);
+    var todos = servicosAtivos();
+    var lista = permitidos
+      ? todos.filter(function (s) { return permitidos.indexOf(s.id) >= 0; })
+      : todos;
+
+    // ao abrir um agendamento existente, o serviço gravado não pode sumir
+    if (manterAtual && atual && !lista.some(function (s) { return s.id === atual; })) {
+      var sv = todos.filter(function (s) { return s.id === atual; })[0];
+      if (sv) lista = lista.concat([sv]);
+    }
+
+    sSel.replaceChildren();
+    lista.forEach(function (s) {
+      sSel.append(new Option(s.name + ' (' + s.duration_min + ' min)', s.id));
+    });
+    if (lista.some(function (s) { return s.id === atual; })) sSel.value = atual;
+  }
+
+  function filtrarProfissionais() {
     var sSel = document.getElementById('appt-service');
     var pSel = document.getElementById('appt-pro');
     if (!sSel || !pSel || !mapa) return;
@@ -5613,22 +5651,45 @@ document.addEventListener('DOMContentLoaded', async () => {
       aviso.style.color = 'var(--danger)';
       pSel.parentNode.append(aviso);
     }
-    aviso.textContent = validos.length ? ''
+    aviso.textContent = validos.length
+      ? ''
       : 'Nenhuma profissional ativa atende este serviço. Ajuste em Profissionais.';
   }
 
-  // Atualiza ao abrir o modal e ao trocar o serviço
+  function aoAbrir() {
+    if (!mapa) return;
+    ocupado = true;
+    try { filtrarServicos(true); filtrarProfissionais(); }
+    finally { ocupado = false; }
+  }
+
+  function aoTrocarProfissional() {
+    if (ocupado || !mapa) return;
+    ocupado = true;
+    try { filtrarServicos(false); filtrarProfissionais(); }
+    finally { ocupado = false; }
+  }
+
+  function aoTrocarServico() {
+    if (ocupado || !mapa) return;
+    ocupado = true;
+    try { filtrarProfissionais(); filtrarServicos(false); }
+    finally { ocupado = false; }
+  }
+
   var original = window.openApptDialog;
   if (typeof original === 'function') {
     window.openApptDialog = function () {
       var r = original.apply(this, arguments);
-      carregarMapa().then(ajustar);
+      carregarMapa().then(aoAbrir);
       return r;
     };
   }
 
   document.addEventListener('change', function (e) {
-    if (e.target && e.target.id === 'appt-service') ajustar();
+    if (!e.target) return;
+    if (e.target.id === 'appt-pro') aoTrocarProfissional();
+    else if (e.target.id === 'appt-service') aoTrocarServico();
   });
 })();
 </script>
