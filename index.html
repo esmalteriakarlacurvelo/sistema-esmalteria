@@ -5567,163 +5567,136 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 })();
 /* ============================================================
-   SERVIÇO ↔ PROFISSIONAL no modal de agendamento (admin)
+   FILTRO SERVIÇO ↔ PROFISSIONAL (admin) — watchdog
+   Reaplica enquanto o modal estiver aberto: não depende de acertar
+   o momento em que o index.html monta o select.
    ============================================================ */
 (function () {
   'use strict';
-  var mapa = null, ocupado = false, instalado = false;
+  var mapa = null, carregando = null, interno = false, estavaAberto = false;
 
-  function log(m) { try { console.log('[filtro serviços] ' + m); } catch (e) {} }
+  function log(m) { try { console.log('[filtro] ' + m); } catch (e) {} }
 
-  async function carregarMapa() {
-    try {
-      var rows = await api('/rest/v1/professional_services?select=professional_id,service_id');
-      var m = {};
-      (rows || []).forEach(function (r) {
-        (m[r.professional_id] = m[r.professional_id] || []).push(r.service_id);
-      });
-      mapa = m;
-      log('vínculos lidos: ' + (rows || []).length);
-    } catch (e) {
-      mapa = {};
-      log('ERRO ao ler vínculos: ' + e.message);
-    }
+  function carregar() {
+    if (carregando) return carregando;
+    carregando = api('/rest/v1/professional_services?select=professional_id,service_id')
+      .then(function (rows) {
+        var m = {};
+        (rows || []).forEach(function (r) {
+          (m[r.professional_id] = m[r.professional_id] || []).push(r.service_id);
+        });
+        mapa = m;
+        carregando = null;
+        log('vínculos: ' + (rows || []).length + ' · profissionais: ' + Object.keys(m).length);
+        return m;
+      })
+      .catch(function (e) { mapa = {}; carregando = null; log('erro: ' + e.message); return mapa; });
+    return carregando;
   }
 
-  function servicosDe(proId) {
+  function permitidos(proId) {
     var l = mapa && mapa[proId];
     return (l && l.length) ? l : null;   // null = sem vínculo, atende todos
   }
-  function faz(proId, serviceId) {
-    var l = servicosDe(proId);
-    return !l || l.indexOf(serviceId) >= 0;
-  }
-  function servicosAtivos() {
+  function ativos() {
     return (state.services || []).filter(function (s) { return s.active && !s.deleted_at; });
   }
 
-  function filtrarServicos(proId, manterAtual) {
-    var sSel = document.getElementById('appt-service');
-    if (!sSel || !mapa) return;
-
-    var atual = sSel.value;
-    var permitidos = servicosDe(proId);
-    var todos = servicosAtivos();
-    var lista = permitidos
-      ? todos.filter(function (s) { return permitidos.indexOf(s.id) >= 0; })
-      : todos;
-
-    if (manterAtual && atual && !lista.some(function (s) { return s.id === atual; })) {
+  function servicosDesejados(proId, isEdit, atual) {
+    var p = permitidos(proId);
+    var todos = ativos();
+    var lista = p ? todos.filter(function (s) { return p.indexOf(s.id) >= 0; }) : todos;
+    if (isEdit && atual && !lista.some(function (s) { return s.id === atual; })) {
       var sv = todos.filter(function (s) { return s.id === atual; })[0];
       if (sv) lista = lista.concat([sv]);
     }
-
-    sSel.replaceChildren();
-    lista.forEach(function (s) {
-      sSel.append(new Option(s.name + ' (' + s.duration_min + ' min)', s.id));
+    return lista.map(function (s) {
+      return { value: s.id, label: s.name + ' (' + s.duration_min + ' min)' };
     });
-    if (lista.some(function (s) { return s.id === atual; })) sSel.value = atual;
-    else if (lista.length) sSel.value = lista[0].id;
   }
 
-  function filtrarProfissionais(serviceId, manterAtual) {
-    var pSel = document.getElementById('appt-pro');
-    if (!pSel || !mapa) return;
-
-    var atual = pSel.value;
-    var validos = (state.professionals || []).filter(function (p) {
-      return p.active && !p.deleted_at && faz(p.id, serviceId);
+  function profissionaisDesejadas(serviceId, isEdit, atual) {
+    var ok = (state.professionals || []).filter(function (pr) {
+      if (!pr.active || pr.deleted_at) return false;
+      var p = permitidos(pr.id);
+      return !p || p.indexOf(serviceId) >= 0;
     });
-
-    if (manterAtual && atual && !validos.some(function (p) { return p.id === atual; })) {
-      var p = (state.professionals || []).filter(function (x) { return x.id === atual; })[0];
-      if (p) validos = validos.concat([p]);
+    if (isEdit && atual && !ok.some(function (pr) { return pr.id === atual; })) {
+      var pr = (state.professionals || []).filter(function (x) { return x.id === atual; })[0];
+      if (pr) ok = ok.concat([pr]);
     }
-
-    pSel.replaceChildren();
-    validos.forEach(function (p) { pSel.append(new Option(nomeCurto(p), p.id)); });
-    if (validos.some(function (p) { return p.id === atual; })) pSel.value = atual;
-    else if (validos.length) pSel.value = validos[0].id;
-
-    var aviso = document.getElementById('appt-pro-aviso');
-    if (!aviso) {
-      aviso = h('span', 'helper');
-      aviso.id = 'appt-pro-aviso';
-      aviso.style.color = 'var(--danger)';
-      pSel.parentNode.append(aviso);
-    }
-    aviso.textContent = validos.length
-      ? ''
-      : 'Nenhuma profissional ativa atende este serviço. Ajuste em Profissionais.';
+    return ok.map(function (pr) { return { value: pr.id, label: nomeCurto(pr) }; });
   }
 
-  function sincronizarCampos() {
-    var sSel = document.getElementById('appt-service');
-    if (!sSel || !sSel.value) return;
-    sSel.dispatchEvent(new Event('change', { bubbles: true }));
+  function assinatura(sel) {
+    return Array.prototype.map.call(sel.options, function (o) { return o.value; }).join('|');
+  }
+  function assinaturaLista(lista) {
+    return lista.map(function (i) { return i.value; }).join('|');
   }
 
-  function aplicar(isEdit) {
+  function pintar(sel, lista) {
+    var atual = sel.value;
+    sel.replaceChildren();
+    lista.forEach(function (i) { sel.append(new Option(i.label, i.value)); });
+    if (atual && lista.some(function (i) { return i.value === atual; })) sel.value = atual;
+    else if (lista.length) sel.value = lista[0].value;
+  }
+
+  function sincronizar() {
+    var s = document.getElementById('appt-service');
+    if (!s || !s.value) return;
+    interno = true;
+    try { s.dispatchEvent(new Event('change', { bubbles: true })); }
+    finally { interno = false; }
+  }
+
+  function ajustar() {
+    var dlg = document.getElementById('dlg-appt');
+    if (!dlg || !dlg.open || !mapa) return;
     var sSel = document.getElementById('appt-service');
     var pSel = document.getElementById('appt-pro');
-    if (!sSel || !pSel || !mapa) return;
-    ocupado = true;
-    try {
-      filtrarServicos(pSel.value, isEdit);
-      filtrarProfissionais(sSel.value, isEdit);
-      if (!isEdit) sincronizarCampos();
-    } finally { ocupado = false; }
+    if (!sSel || !pSel) return;
+
+    var isEdit = !!(document.getElementById('appt-id') || {}).value;
+
+    var desS = servicosDesejados(pSel.value, isEdit, sSel.value);
+    if (assinatura(sSel) !== assinaturaLista(desS)) {
+      pintar(sSel, desS);
+      sincronizar();
+      log('serviços ajustados → ' + sSel.options.length + ' opção(ões)');
+    }
+
+    var desP = profissionaisDesejadas(sSel.value, isEdit, pSel.value);
+    if (assinatura(pSel) !== assinaturaLista(desP)) {
+      pintar(pSel, desP);
+      log('profissionais ajustadas → ' + pSel.options.length + ' opção(ões)');
+    }
   }
 
-  function instalar() {
-    if (instalado) return;
-    instalado = true;
-    log('ATIVO');
-
-    var original = window.openApptDialog;
-    window.openApptDialog = async function (opts) {
-      var isEdit = !!(opts && opts.appt);
-      await carregarMapa();
-      var r = original.apply(this, arguments);
-      aplicar(isEdit);
-      setTimeout(function () {
-        if (ocupado || !mapa) return;
-        var p2 = document.getElementById('appt-pro');
-        var s2 = document.getElementById('appt-service');
-        if (!p2 || !s2) return;
-        ocupado = true;
-        try {
-          filtrarServicos(p2.value, isEdit);
-          filtrarProfissionais(s2.value, isEdit);
-          if (!isEdit) sincronizarCampos();
-        } finally { ocupado = false; }
-      }, 80);
-      return r;
-    };
-
-    document.addEventListener('change', function (e) {
-      if (!e.target || ocupado || !mapa) return;
-      if (e.target.id === 'appt-pro') {
-        ocupado = true;
-        try {
-          filtrarServicos(e.target.value, false);
-          filtrarProfissionais(document.getElementById('appt-service').value, false);
-          sincronizarCampos();
-        } finally { ocupado = false; }
-      } else if (e.target.id === 'appt-service') {
-        ocupado = true;
-        try { filtrarProfissionais(e.target.value, false); }
-        finally { ocupado = false; }
+  // Vigia o modal: enquanto estiver aberto, mantém o filtro aplicado
+  setInterval(function () {
+    var dlg = document.getElementById('dlg-appt');
+    if (!dlg) return;
+    if (dlg.open) {
+      if (!estavaAberto) {
+        estavaAberto = true;
+        mapa = null;              // relê os vínculos a cada abertura
+        carregar().then(ajustar);
+      } else {
+        ajustar();
       }
-    });
-  }
+    } else {
+      estavaAberto = false;
+    }
+  }, 250);
 
-    var tentativas = 0;
-  (function esperar() {
-    if (typeof window.openApptDialog === 'function') { instalar(); return; }
-    if (++tentativas > 200) { log('não achei openApptDialog'); return; }
-    setTimeout(esperar, 50);
-  })();
+  document.addEventListener('change', function (e) {
+    if (!e.target || interno) return;
+    if (e.target.id === 'appt-pro' || e.target.id === 'appt-service') ajustar();
+  });
+
+  log('watchdog ativo');
 })();
 /* ============================================================
    HORÁRIO BLOQUEADO — clique abre a lista com opção Desbloquear
