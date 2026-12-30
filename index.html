@@ -5899,6 +5899,51 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  function horaBonita(a) {
+    var t = String(apptTime(a) || '').split(':');
+    var h = Number(t[0]) || 0, m = Number(t[1]) || 0;
+    return m ? h + 'h' + String(m).padStart(2, '0') : h + 'h';
+  }
+
+  function msgConfirmacao(a) {
+    var d = new Date(apptDate(a) + 'T12:00:00');
+    var diaSem = DIAS_SEMANA[d.getDay()] || '';
+    var dia = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    var prof = proById(a.professional_id);
+    return '✨ Agendamento Confirmado ✨\n\n'
+      + 'Seu horário está confirmado com sucesso! 🥰\n\n'
+      + '📅 Data: ' + dia + ' (' + diaSem.charAt(0).toUpperCase() + diaSem.slice(1) + ')\n'
+      + '🕒 Horário: ' + horaBonita(a) + '\n'
+      + '💅 Serviço: ' + apptServiceLabel(a) + '\n'
+      + '👩‍🎨 Profissional: ' + (prof ? nomeCurto(prof) : 'Nossa equipe') + '\n\n'
+      + '💖 Para garantir o bom atendimento de todas as nossas clientes, trabalhamos com uma tolerância de até 10 minutos de atraso. Após esse período, poderá haver necessidade de remarcação ou até mesmo a impossibilidade de atendimento, conforme a disponibilidade da agenda.\n\n'
+      + 'Caso precise remarcar ou tenha qualquer dúvida, é só nos chamar por aqui. 💕\n\n'
+      + 'Agradecemos a preferência e será um prazer cuidar de você! ✨💅';
+  }
+
+  function msgAvaliacao(a, c) {
+    var d = new Date(apptDate(a) + 'T12:00:00');
+    var dia = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    var prof = proById(a.professional_id);
+    return '✨ Como foi seu atendimento? ✨\n\n'
+      + 'Oi ' + firstName(c.full_name) + '! Esperamos que você tenha amado seu ' +
+        apptServiceLabel(a).toLowerCase() + ' do dia ' + dia + ' 💅\n\n'
+      + 'Sua opinião é muito importante para nós. De 0 a 5, que nota você dá para o atendimento'
+      + (prof ? ' com a ' + nomeCurto(prof) : '') + '?\n\n'
+      + '⭐ 5 — Perfeito\n'
+      + '⭐ 4 — Muito bom\n'
+      + '⭐ 3 — Bom\n'
+      + '⭐ 2 — Regular\n'
+      + '⭐ 1 — Precisamos melhorar\n\n'
+      + 'É só responder aqui com a nota 💕 Se quiser, conte também o que podemos melhorar.\n\n'
+      + 'Obrigada pela confiança! — ' + (state.settings.salon_name || 'Esmalteria');
+  }
+
+  function msgFaltou(c) {
+    return 'Oi ' + firstName(c.full_name) + '! Sentimos sua falta hoje 💕\n\n'
+      + 'Quer remarcar seu horário? É só me responder aqui que eu vejo um dia bom para você.';
+  }
+
   function linha(a) {
     var c = clientById(a.client_id);
     var p = proById(a.professional_id);
@@ -5922,13 +5967,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     abrir.addEventListener('click', function () { openApptDialog({ appt: a }); });
     acoes.append(abrir);
 
-    if (c && digitsOnly(c.phone).length >= 10) {
-      var wa = h('a', 'btn', 'WhatsApp');
+        if (c && digitsOnly(c.phone).length >= 10) {
+      var texto, rotulo;
+      if (a.status === 'concluido') { texto = msgAvaliacao(a, c); rotulo = 'Pedir avaliação'; }
+      else if (a.status === 'agendado') { texto = msgConfirmacao(a); rotulo = 'Confirmar horário'; }
+      else { texto = msgFaltou(c); rotulo = 'Convite para remarcar'; }
+
+      var wa = h('a', 'btn', rotulo);
       wa.setAttribute('data-variant', 'ghost');
       wa.setAttribute('data-size', 'sm');
-      wa.href = waLink(c.phone,
-        'Oi ' + firstName(c.full_name) + '! Seu horário está marcado para ' +
-        fmtDate(apptDate(a)) + ' às ' + apptTime(a) + '.');
+      wa.href = waLink(c.phone, texto);
       wa.target = '_blank'; wa.rel = 'noopener';
       acoes.append(wa);
     }
