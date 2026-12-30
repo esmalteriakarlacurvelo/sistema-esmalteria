@@ -5674,22 +5674,39 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+    // Esconde o campo só enquanto os vínculos ainda não chegaram
+  function esconderServico(esconder) {
+    var sSel = document.getElementById('appt-service');
+    if (!sSel) return;
+    var campo = sSel.closest('.field') || sSel;
+    campo.style.visibility = esconder ? 'hidden' : '';
+  }
+
   // Vigia o modal: enquanto estiver aberto, mantém o filtro aplicado
   setInterval(function () {
     var dlg = document.getElementById('dlg-appt');
     if (!dlg) return;
-    if (dlg.open) {
-      if (!estavaAberto) {
-        estavaAberto = true;
-        mapa = null;              // relê os vínculos a cada abertura
-        carregar().then(ajustar);
+
+    if (!dlg.open) {
+      estavaAberto = false;
+      esconderServico(false);
+      return;
+    }
+
+    if (!estavaAberto) {
+      estavaAberto = true;
+      if (!mapa) {
+        // primeira abertura: esconde o campo e mostra já filtrado
+        esconderServico(true);
+        carregar().then(function () { ajustar(); esconderServico(false); });
       } else {
-        ajustar();
+        ajustar();                 // usa o cache: sem piscar
+        carregar().then(ajustar);  // e confere com o banco em seguida
       }
     } else {
-      estavaAberto = false;
+      ajustar();
     }
-  }, 250);
+  }, 200);
 
   document.addEventListener('change', function (e) {
     if (!e.target || interno) return;
@@ -5800,6 +5817,125 @@ document.addEventListener('DOMContentLoaded', async () => {
     e.stopPropagation();
     abrirLista(dateISO, blocos, cel);
   }, true);
+})();
+/* ============================================================
+   BUSCA DE AGENDAMENTO POR CLIENTE (aba Clientes)
+   ============================================================ */
+(function () {
+  'use strict';
+  var original = window.renderClients;
+  if (typeof original !== 'function') return;
+
+  window.renderClients = async function (root) {
+    await original.apply(this, arguments);
+    try { montar(root); } catch (e) {}
+  };
+
+  function normaliza(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function montar(root) {
+    if (document.getElementById('busca-agend-cliente')) return;
+
+    var box = h('div', 'card-soft');
+    box.id = 'busca-agend-cliente';
+    box.append(
+      h('h3', '', 'Buscar agendamento da cliente'),
+      h('p', 'sub', 'Digite o nome ou o telefone. Mostra os próximos agendamentos e os já passados.')
+    );
+
+    var inp = h('input', 'input');
+    inp.type = 'search';
+    inp.placeholder = 'Nome ou telefone da cliente';
+    inp.style.maxWidth = '340px';
+    box.append(h('div', 'toolbar', inp));
+
+    var res = h('div', 'stack gap-2');
+    box.append(res);
+    inp.addEventListener('input', function () { desenhar(res, inp.value); });
+    desenhar(res, '');
+
+    var head = root.querySelector('.page-head');
+    if (head && head.nextSibling) root.insertBefore(box, head.nextSibling);
+    else root.insertBefore(box, root.firstChild);
+  }
+
+  function desenhar(res, termo) {
+    res.replaceChildren();
+    var q = normaliza(termo).trim();
+    if (q.length < 2) {
+      res.append(h('span', 'helper', 'Digite pelo menos 2 letras do nome, ou parte do telefone.'));
+      return;
+    }
+    var dq = digitsOnly(q);
+    var achados = (state.appointments || []).filter(function (a) {
+      var c = clientById(a.client_id);
+      if (!c) return false;
+      if (normaliza(c.full_name).indexOf(q) >= 0) return true;
+      return dq.length >= 3 && digitsOnly(c.phone).indexOf(dq) >= 0;
+    });
+
+    if (!achados.length) {
+      res.append(h('span', 'helper', 'Nenhum agendamento encontrado para esse nome ou telefone.'));
+      return;
+    }
+
+    var hoje = todayISO();
+    var futuros = achados
+      .filter(function (a) { return apptDate(a) >= hoje && a.status !== 'cancelado'; })
+      .sort(function (a, b) { return new Date(a.starts_at) - new Date(b.starts_at); });
+    var passados = achados
+      .filter(function (a) { return !(apptDate(a) >= hoje && a.status !== 'cancelado'); })
+      .sort(function (a, b) { return new Date(b.starts_at) - new Date(a.starts_at); });
+
+    if (futuros.length) {
+      res.append(h('strong', 'text-sm', 'Próximos'));
+      futuros.forEach(function (a) { res.append(linha(a)); });
+    }
+    if (passados.length) {
+      res.append(h('strong', 'text-sm', 'Anteriores'));
+      passados.slice(0, 20).forEach(function (a) { res.append(linha(a)); });
+    }
+  }
+
+  function linha(a) {
+    var c = clientById(a.client_id);
+    var p = proById(a.professional_id);
+    var row = h('div', 'panel');
+    row.style.padding = '10px 12px';
+    row.append(
+      h('div', '',
+        h('strong', '', fmtDate(apptDate(a)) + ' · ' + apptTime(a) + ' — ' + (c ? c.full_name : 'Cliente')),
+        h('div', 'text-xs muted',
+          apptServiceLabel(a) + ' · ' + nomeCurto(p) + ' · ' + BRL(a.price) +
+          ' · ' + (STATUS_LABEL[a.status] || a.status))
+      )
+    );
+
+    var acoes = h('div', 'row gap-2 mt-1');
+
+    var abrir = h('button', 'btn', 'Abrir agendamento');
+    abrir.type = 'button';
+    abrir.setAttribute('data-variant', 'outline');
+    abrir.setAttribute('data-size', 'sm');
+    abrir.addEventListener('click', function () { openApptDialog({ appt: a }); });
+    acoes.append(abrir);
+
+    if (c && digitsOnly(c.phone).length >= 10) {
+      var wa = h('a', 'btn', 'WhatsApp');
+      wa.setAttribute('data-variant', 'ghost');
+      wa.setAttribute('data-size', 'sm');
+      wa.href = waLink(c.phone,
+        'Oi ' + firstName(c.full_name) + '! Seu horário está marcado para ' +
+        fmtDate(apptDate(a)) + ' às ' + apptTime(a) + '.');
+      wa.target = '_blank'; wa.rel = 'noopener';
+      acoes.append(wa);
+    }
+
+    row.append(acoes);
+    return row;
+  }
 })();
 </script>
 </body>
